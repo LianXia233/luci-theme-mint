@@ -21,10 +21,10 @@
 'require fs';
 'require request';
 
-var callMintSave = rpc.declare({
+var callMintEnable = rpc.declare({
 	object: 'mint',
-	method: 'save',
-	params: ['config', 'section', 'values'],
+	method: 'wp_enable',
+	params: ['enabled'],
 	expect: {}
 });
 
@@ -417,10 +417,11 @@ return view.extend({
 			'data-kind': 'random',
 			'click': function () { self.handleSelect('random'); }
 		}, [
-			E('div', {
-				'class': 'mz-wp-thumb mz-wp-thumb-random',
-				'style': randomThumb ? 'background-image:url("' + randomThumb + '")' : ''
-			}, []),
+			E('div', { 'class': 'mz-wp-thumb mz-wp-thumb-random' },
+				randomThumb ? [E('img', {
+					'src': randomThumb, 'alt': '',
+					'loading': 'lazy', 'decoding': 'async'
+				})] : []),
 			E('div', { 'class': 'mz-wp-meta' }, [
 				E('span', { 'class': 'mz-wp-name' }, [_('Random wallpaper')]),
 				E('span', { 'class': 'mz-wp-badge' }, [_('server cache')])
@@ -458,15 +459,10 @@ return view.extend({
 				'data-name': w.name,
 				'click': function () { self.handleSelect(w.name); }
 			}, [
-				E('div', {
-					'class': 'mz-wp-thumb',
-					'style': 'background-image:url("' + w.url + '")'
-				}, [
-					/* A real <img>, not the div's background-image: lazy loading
-					   only works for element images, and a library tile pointing
-					   at a multi-megabyte photo must not be fetched until it is
-					   about to scroll into view. The div keeps its background-
-					   image as the paint-while-decoding placeholder. */
+				E('div', { 'class': 'mz-wp-thumb' }, [
+					/* Only the <img> carries the URL. A background-image on
+					   the same tile bypassed loading="lazy" and made the
+					   browser download every library photo immediately. */
 					E('img', {
 						'src': w.url,
 						'alt': '',
@@ -533,7 +529,7 @@ return view.extend({
 				/* Gradient fallback: turn the wallpaper feature off (global).
 				   Library selections are left in place so re-enabling later
 				   restores the previous choice. */
-				return callMintSave('mint', 'wallpaper', [['enabled', '0']]).then(function () {
+				return callMintEnable('0').then(function () {
 					uci.unload('mint');
 					return uci.load('mint');
 				}).then(resolve, resolve);
@@ -541,11 +537,11 @@ return view.extend({
 			if (value === 'random') {
 				return callMintWpSet(target, 'random').then(function () {
 					/* Re-enable in case a previous “none” turned it off. */
-					return callMintSave('mint', 'wallpaper', [['enabled', '1']]);
+					return callMintEnable('1');
 				}).then(resolve, resolve);
 			}
 			return callMintWpSet(target, value).then(function () {
-				return callMintSave('mint', 'wallpaper', [['enabled', '1']]);
+				return callMintEnable('1');
 			}).then(resolve, resolve);
 		}).then(function () {
 			uci.unload('mint');
@@ -688,9 +684,9 @@ return view.extend({
 				try { reply = JSON.parse(res); } catch (e) { reply = {}; }
 			}
 			if (reply && reply.failure)
-				throw new Error((reply.failure[1] || 'upload failed') + ' (' + reply.failure[0] + ')');
+				throw new Error((reply.failure[1] || _('Upload failed')) + ' (' + reply.failure[0] + ')');
 			if (reply && typeof reply.result === 'number' && reply.result !== 0)
-				throw new Error('upload failed (' + reply.result + ')');
+				throw new Error(_('Upload failed') + ' (' + reply.result + ')');
 			/* File is on disk — immediately apply it to this device. */
 			return self.handleSelect(safeName, target).then(function () {
 				ui.addNotification(null, E('p',

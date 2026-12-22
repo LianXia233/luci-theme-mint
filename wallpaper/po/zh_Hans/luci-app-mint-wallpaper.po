@@ -293,3 +293,15 @@ msgstr "图片的 http(s) 直链。仅在未选择桌面端壁纸库图片时使
 #: htdocs/luci-static/resources/view/mint/wallpaper.js
 msgid "Direct http(s) link to an image. Used when no mobile library wallpaper is selected."
 msgstr "图片的 http(s) 直链。仅在未选择移动端壁纸库图片时使用。"
+
+#: htdocs/luci-static/resources/view/mint/wallpaper.js
+msgid "Scrim strength over the wallpaper (0.0 - 1.0). Lower values show more of the picture; the Aurora Glass default is 0.32."
+msgstr "壁纸遮罩强度（0.0 - 1.0）。数值越低，壁纸显示越多；Aurora Glass 默认值为 0.32。"
+
+#: htdocs/luci-static/resources/view/mint/wallpaper.js
+msgid "Upload failed"
+msgstr "上传失败"
+
+#: htdocs/luci-static/resources/view/mint/wallpaper.js
+msgid "Upload failed."
+msgstr "上传失败。"

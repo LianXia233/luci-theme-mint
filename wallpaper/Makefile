@@ -78,7 +78,7 @@ esac
 	# package. Uploaded custom images are left alone on purpose: they are
 	# user data and only /lib/upgrade/keep.d protects them across sysupgrade.
 	if [ -f /etc/crontabs/root ]; then
-		grep -v 'mz-wallpaper-fetch' /etc/crontabs/root > /tmp/mz-crontab.$$
+		grep -v -e 'mz-wallpaper-fetch' -e '#mz-wallpaper' /etc/crontabs/root > /tmp/mz-crontab.$$
 		mv /tmp/mz-crontab.$$ /etc/crontabs/root
 		/etc/init.d/cron restart >/dev/null 2>&1 || true
 	fi

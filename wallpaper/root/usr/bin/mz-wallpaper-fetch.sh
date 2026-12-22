@@ -21,6 +21,9 @@
 # the proxy files entirely.
 
 CACHE_DIR="/www/luci-static/mint"
+# Download and validate in tmpfs first; /www is overlay flash on most
+# routers, so an unchanged refresh must not rewrite the cache file.
+TMP_DIR="/tmp"
 LOCK="/tmp/mz-wallpaper-fetch.lock"
 UA="Mozilla/5.0 (X11; Linux) AppleWebKit/537.36 mint-wallpaper/1.0"
 # Hard cap on a single download. Without it a hostile or broken endpoint
@@ -47,7 +50,7 @@ fetch_one() {
 	kind="$1"
 	src="$2"
 	out="$CACHE_DIR/wallpaper-$kind.img"
-	tmp="$CACHE_DIR/.wallpaper-$kind.tmp"
+	tmp="$TMP_DIR/mz-wallpaper-$kind.$$.tmp"
 
 	[ -n "$src" ] || return 1
 
@@ -88,6 +91,13 @@ fetch_one() {
 		52494646*) ;;                              # WEBP (RIFF....WEBP)
 		*) rm -f "$tmp"; return 1 ;;
 	esac
+
+	# Identical bytes: keep the original file (and its mtime/ETag), so the
+	# browser keeps its cached copy and the overlay is not rewritten.
+	if [ -f "$out" ] && cmp -s "$tmp" "$out"; then
+		rm -f "$tmp"
+		return 0
+	fi
 
 	# World-readable: uhttpd serves the login page pre-auth, and the
 	# browser must be able to fetch this cache file without a session.
@@ -130,7 +140,20 @@ case "$KIND_FILTER" in
 	*) KINDS="pc mobile" ;;
 esac
 
+# Cron path only: no consumer fetches the random proxy unless the feature
+# is enabled AND the admin-page random opt-in is on. The login page uses
+# the built-in artwork and explicit selections, so refreshing the cache
+# every 5 minutes on a default install only burned overlay writes and
+# bandwidth. A manual refresh (kind argument) intentionally bypasses this.
+if [ -z "$KIND_FILTER" ]; then
+	_enabled=$(uci -q get mint.wallpaper.enabled 2>/dev/null)
+	[ "$_enabled" = "0" ] && exit 0
+	_ui_random=$(uci -q get mint.wallpaper.ui_random 2>/dev/null)
+	[ "${_ui_random:-0}" = "1" ] || exit 0
+fi
+
 # Simple lock: overlapping runs (cron + manual refresh) must not fight.
+mkdir -p /var/lock /tmp 2>/dev/null || true
 exec 9>"$LOCK"
 flock -n 9 || exit 0
 
@@ -142,6 +165,10 @@ for kind in $KINDS; do
 	lib=$(uci -q get "mint.wallpaper.${kind}_wallpaper" 2>/dev/null)
 	[ -n "$lib" ] && continue
 	[ "$mode" = "custom" ] && continue
+
+	# Only random mode is served by this proxy; any other/unknown mode
+	# (e.g. a half-written config) must not trigger a download.
+	[ -z "$mode" ] || [ "$mode" = "random" ] || continue
 
 	src=$(pick_source "$kind")
 	valid_src "$src" || {

@@ -1,11 +1,10 @@
 {
 	"luci-app-mint-wallpaper": {
-		"description": "Grant access to the Mint wallpaper settings (uci mint, rpcd mint save/wp_*, cgi-upload of wallpapers)",
+		"description": "Grant access to the Mint wallpaper settings (uci mint, rpcd mint wp_*, cgi-upload of wallpapers)",
 		"read": {
 			"ubus": {
 				"mint": [
 					"refresh",
-					"dashboard",
 					"wp_list",
 					"wp_refresh"
 				]
@@ -31,9 +30,9 @@
 		"write": {
 			"ubus": {
 				"mint": [
-					"save",
 					"wp_delete",
 					"wp_set",
+					"wp_enable",
 					"wp_refresh"
 				],
 				"cgi-io": [
