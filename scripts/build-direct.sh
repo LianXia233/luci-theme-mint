@@ -137,7 +137,8 @@ cp -a "$WALLPAPER_SRC/root/." "$WPAYLOAD/"
 # luci-app-mint-wallpaper (2026-09-11), so each payload is chmod'ed from its
 # own root - a rename can no longer silently drop the executable bit.
 for rel in \
-	etc/uci-defaults/30_luci-theme-mint
+	etc/uci-defaults/30_luci-theme-mint \
+	usr/libexec/rpcd/mintdash
 do
 	if [ -f "$PAYLOAD/$rel" ]; then
 		chmod 0755 "$PAYLOAD/$rel" 2>/dev/null || true
@@ -160,7 +161,10 @@ python3 - "$PAYLOAD" "$WPAYLOAD" <<'PY'
 import os, sys
 theme_root, app_root = sys.argv[1], sys.argv[2]
 for root, rels in (
-    (theme_root, ("etc/uci-defaults/30_luci-theme-mint",)),
+    (theme_root, (
+        "etc/uci-defaults/30_luci-theme-mint",
+        "usr/libexec/rpcd/mintdash",
+    )),
     (app_root, (
         "usr/bin/mz-wallpaper-fetch.sh",
         "usr/libexec/rpcd/mint",
@@ -175,6 +179,11 @@ for root, rels in (
             except OSError:
                 pass
 PY
+
+# ---------------------------------------------------------------------------
+# 1b. bundle + minify front-end assets (payload only; sources stay readable)
+# ---------------------------------------------------------------------------
+bash "$SCRIPT_DIR/optimize-assets.sh" "$PAYLOAD/www" "$WPAYLOAD/www"
 
 # ---------------------------------------------------------------------------
 # 2. assemble i18n payload (luci.mk LuciTranslation)
@@ -306,11 +315,9 @@ THEME_POSTINST='#!/bin/sh
 		rm -f /etc/uci-defaults/30_luci-theme-mint
 	fi
 	uci -q commit luci
-	# The wallpaper registrations moved to luci-app-mint-wallpaper
-	# (2026-09-11). This is the copy that matters on a version upgrade:
-	# opkg runs postrm with "upgrade" and it returns early, so ONLY postinst
-	# removes the stale "Mint Wallpaper" entry.
-	rm -f /usr/share/rpcd/acl.d/luci-theme-mint.json
+	# The wallpaper menu registration moved to luci-app-mint-wallpaper
+	# (2026-09-11). The rpcd ACL at luci-theme-mint.json is now shipped by
+	# THIS package for the mintdash backend, so remove only the legacy menu.
 	rm -f /usr/share/luci/menu.d/luci-theme-mint.json
 	cd /usr/lib/lua/luci/i18n 2>/dev/null && {
 		for f in luci-theme-mint.zh-cn.lmo; do
@@ -335,10 +342,9 @@ esac
 	uci -q delete luci.themes.MintzeroDark
 	uci commit luci
 	rm -f /usr/share/luci/acl.d/luci-theme-mint.json
-	# The wallpaper registrations moved to luci-app-mint-wallpaper
-	# (2026-09-11); drop the stale ones so an upgrade cannot end up showing
-	# the "Mint Wallpaper" entry twice.
-	rm -f /usr/share/rpcd/acl.d/luci-theme-mint.json
+	# The wallpaper menu registration moved to luci-app-mint-wallpaper
+	# (2026-09-11); drop only the stale menu file. The rpcd ACL is owned by
+	# this package and cleaned up by the package manager.
 	rm -f /usr/share/luci/menu.d/luci-theme-mint.json
 	# The uploaded wallpapers (custom-*.jpg), cache images (wallpaper-*.img)
 	# and the cron helper now belong to luci-app-mint-wallpaper; removing
@@ -403,7 +409,7 @@ esac
 
 [ -n "${IPKG_INSTROOT}" ] || {
 	if [ -f /etc/crontabs/root ]; then
-		grep -v "mz-wallpaper-fetch" /etc/crontabs/root > /tmp/mz-crontab.$$
+		grep -v -e "mz-wallpaper-fetch" -e "#mz-wallpaper" /etc/crontabs/root > /tmp/mz-crontab.$$
 		mv /tmp/mz-crontab.$$ /etc/crontabs/root
 		/etc/init.d/cron restart >/dev/null 2>&1 || true
 	fi
@@ -577,6 +583,7 @@ apk_script "$ASCRIPT/i18n-wp-post-upgrade" luci-i18n-mint-wallpaper-zh-cn 1 - \
 build_apk luci-theme-mint "$THEME_PKG_VERSION" "luci-base" \
 	"Mint Theme" "$APAYLOAD" "$THEME_APK" \
 	--exec etc/uci-defaults/30_luci-theme-mint \
+	--exec usr/libexec/rpcd/mintdash \
 	--script "post-install:$ASCRIPT/theme-post-install" \
 	--script "post-upgrade:$ASCRIPT/theme-post-upgrade" \
 	--script "post-deinstall:$ASCRIPT/theme-post-deinstall"

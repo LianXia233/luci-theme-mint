@@ -70,10 +70,13 @@ define Package/luci-theme-mint/postinst
 		uci -q delete luci.themes.MintzeroLight
 		uci -q delete luci.themes.MintzeroDark
 		# 2026-09-11: the wallpaper settings moved to
-		# luci-app-mint-wallpaper. Remove the registrations this package
-		# used to ship, otherwise an upgrade leaves a duplicate
+		# luci-app-mint-wallpaper. Remove the legacy menu registration this
+		# package used to ship, otherwise an upgrade leaves a duplicate
 		# "Mint Wallpaper" entry next to the app's own one.
-		rm -f /usr/share/rpcd/acl.d/luci-theme-mint.json
+		# Note: /usr/share/rpcd/acl.d/luci-theme-mint.json is now SHIPPED by
+		# this package (ACL for the mintdash rpcd backend), so it must NOT be
+		# deleted here any more - the old stale cleanup broke dashboard RPCs
+		# immediately after install.
 		rm -f /usr/share/luci/menu.d/luci-theme-mint.json
 		_mzbase=$$(uci -q get luci.main.mediaurlbase 2>/dev/null)
 		case "$$_mzbase" in
@@ -120,7 +123,8 @@ esac
 		uci -q delete luci.themes.MintzeroDark
 		uci commit luci
 	rm -f /usr/share/luci/acl.d/luci-theme-mint.json
-	rm -f /usr/share/rpcd/acl.d/luci-theme-mint.json
+	# /usr/share/rpcd/acl.d/luci-theme-mint.json is owned by this package and
+	# removed by the package manager; only drop the stale legacy menu file.
 	rm -f /usr/share/luci/menu.d/luci-theme-mint.json
 	# NOTE (2026-09-11): the uploaded wallpapers (custom-*.jpg), the cache
 	# images (wallpaper-*.img) and the cron helper belong to

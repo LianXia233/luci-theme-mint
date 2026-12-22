@@ -138,6 +138,9 @@ setup_feeds() {
 	mkdir -p "$THEME_FEED_DIR"
 	cp -a "$THEME_SRC/." "$THEME_FEED_DIR/"
 	[ -f "$THEME_FEED_DIR/Makefile" ] || die "theme Makefile missing after copy"
+	# Apply the same front-end bundling/minification as build-direct.sh so SDK
+	# builds also ship one CSS bundle per page class instead of 13 requests.
+	bash "$SCRIPT_DIR/optimize-assets.sh" "$THEME_FEED_DIR/htdocs"
 
 	# R-11: version the package by the THEME repository's own revision
 	# (same <yy>.<doy>.<secs>~<hash> scheme luci.mk's findrev uses), not by
@@ -198,7 +201,7 @@ configure_sdk() {
 	# ships only the theme leaves every theme string untranslated.
 	set_config "$sdk" CONFIG_PACKAGE_luci-i18n-mint-zh-cn "CONFIG_PACKAGE_luci-i18n-mint-zh-cn=m"
 	set_config "$sdk" CONFIG_LUCI_JSMIN      "CONFIG_LUCI_JSMIN=y"
-	set_config "$sdk" CONFIG_LUCI_CSSTIDY    "# CONFIG_LUCI_CSSTIDY is not set"
+	set_config "$sdk" CONFIG_LUCI_CSSTIDY    "CONFIG_LUCI_CSSTIDY=y"
 	set_config "$sdk" CONFIG_SIGNED_PACKAGES "CONFIG_SIGNED_PACKAGES=n"
 
 	if [ "$format" = apk ]; then

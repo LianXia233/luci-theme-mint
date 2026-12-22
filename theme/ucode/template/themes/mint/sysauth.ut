@@ -157,29 +157,23 @@
 	<div class="spinning">{{ _('Loading view…') }}</div>
 	<script>
 		/*
-		 * Stamp the theme revision onto LuCI's module loader - the same
-		 * thing footer.ut does for real pages, repeated here because the
-		 * login page IS a blank_page and footer.ut emits its version
-		 * script only for non-blank ones. Without it this view module
-		 * (resources/view/mint/sysauth.js) is fetched under LuCI's own
-		 * build string, which does not change when the theme does, so a
-		 * browser can keep running the previous login build - and the
-		 * previous build fetched the cron-cached RANDOM wallpaper onto
-		 * this page, straight through the character backdrop.
-		 *
-		 * Must run before the L.require('ui') below: the view module is
-		 * required inside its .then().
+		 * Load the Mint login view with the theme revision while keeping
+		 * LuCI's global resource_version untouched: mzRequireThemed()
+		 * preloads core deps under the original revision, then scopes the
+		 * override to this one module. The footer does the same for
+		 * menu-mint.js on admin pages.
 		 */
-		(function () {
-			var meta = document.querySelector('meta[name="mz-asset-rev"]');
-			var rev = meta && meta.getAttribute('content');
-			if (rev && window.L && L.env && L.env.resource_version !== rev)
-				L.env.resource_version = rev;
-		})();
-
-		L.require('ui').then(function(ui) {
-			ui.instantiateView('mint.sysauth');
-		});
+		if (window.L && L.require) {
+			L.require('ui').then(function (ui) {
+				if (window.mzRequireThemed) {
+					window.mzRequireThemed('view.mint.sysauth', ['view', 'ui']).then(function () {
+						ui.instantiateView('mint.sysauth');
+					});
+				} else {
+					ui.instantiateView('mint.sysauth');
+				}
+			});
+		}
 	</script>
 </div>
 

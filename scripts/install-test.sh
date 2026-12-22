@@ -118,8 +118,16 @@ REQUIRED=(
 	"usr/share/ucode/luci/template/themes/mint/footer.ut"
 	"usr/share/ucode/luci/template/themes/mint/sysauth.ut"
 	"usr/share/ucode/luci/mint/wallpaper.uc"
-	"www/luci-static/mint/cascade.css"
+	"www/luci-static/mint/css/mint-admin.min.css"
+	"www/luci-static/mint/css/mint-login.min.css"
+	"www/luci-static/mint/overview-dashboard.css"
+	"www/luci-static/mint/overview-dashboard.js"
+	"www/luci-static/mint/mz-ui.js"
+	"www/luci-static/mint/mz-nftables.js"
 	"www/luci-static/resources/menu-mint.js"
+	"www/luci-static/resources/view/mint/sysauth.js"
+	"usr/libexec/rpcd/mintdash"
+	"usr/share/rpcd/acl.d/luci-theme-mint.json"
 	"etc/uci-defaults/30_luci-theme-mint"
 )
 
@@ -177,6 +185,7 @@ if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ]; then
 	else
 		REQUIRED_EXEC=(
 			"etc/uci-defaults/30_luci-theme-mint"
+			"usr/libexec/rpcd/mintdash"
 		)
 	fi
 

@@ -80,7 +80,16 @@ REQUIRED_FILES=(
 	"usr/share/ucode/luci/template/themes/mint/footer.ut"
 	"usr/share/ucode/luci/template/themes/mint/sysauth.ut"
 	"usr/share/ucode/luci/mint/wallpaper.uc"
-	"www/luci-static/mint/cascade.css"
+	"www/luci-static/mint/css/mint-admin.min.css"
+	"www/luci-static/mint/css/mint-login.min.css"
+	"www/luci-static/mint/overview-dashboard.css"
+	"www/luci-static/mint/overview-dashboard.js"
+	"www/luci-static/mint/mz-ui.js"
+	"www/luci-static/mint/mz-nftables.js"
+	"www/luci-static/resources/menu-mint.js"
+	"www/luci-static/resources/view/mint/sysauth.js"
+	"usr/libexec/rpcd/mintdash"
+	"usr/share/rpcd/acl.d/luci-theme-mint.json"
 	"etc/uci-defaults/30_luci-theme-mint"
 )
 
@@ -116,6 +125,7 @@ I18N_WP_REQUIRED_FILES=(
 # assertion exists so that class of mistake can never ship silently again.
 REQUIRED_EXEC=(
 	"etc/uci-defaults/30_luci-theme-mint"
+	"usr/libexec/rpcd/mintdash"
 )
 
 WALLPAPER_REQUIRED_EXEC=(
@@ -291,6 +301,16 @@ for pkg in "${FILES[@]}"; do
 	fi
 
 	if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ] && [ "$WALLPAPER" = 0 ]; then
+		# The packaged theme ships the prebuilt bundles; raw layers and the
+		# legacy aggregate entry must not leak 13 requests back into payload.
+		for stale in \
+			www/luci-static/mint/cascade.css \
+			www/luci-static/mint/css/compat.css \
+			www/luci-static/mint/css/login.css; do
+			if printf '%s\n' "${payload[@]}" | grep -qx "$stale"; then
+				fail "$pkg still ships unpackaged legacy asset ${stale}"
+			fi
+		done
 		present_css="$(printf '%s\n' "${payload[@]}" | grep -c '^www/luci-static/mint/.*\.css$' || true)"
 		present_js="$(printf '%s\n' "${payload[@]}" | grep -c '^www/luci-static/.*\.js$' || true)"
 		[ "$present_css" -gt 0 ] || fail "$pkg ships no CSS"

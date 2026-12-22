@@ -38,11 +38,6 @@
 	   against the upstream nftables view's rendered h4 text, which
 	   follows the UI locale - translating them here would break the
 	   matching, not the translation.) */
-	var __ = function (s) {
-		try { return (typeof _ === 'function') ? (_(s) || s) : s; }
-		catch (e) { return s; }
-	};
-
 	/* 2026-10-19 external feedback, problem 5: this script must not rely
 	   on String.prototype.format. The engine does not provide it and
 	   neither do current LuCI builds, so any .format() call here would
@@ -59,12 +54,12 @@
 	}
 
 	var GROUPS = [
-		{ key: 'basic',    label: __('Base chains (input / forward / output / prerouting / postrouting)') },
-		{ key: 'nat',      label: __('NAT chains') },
-		{ key: 'mangle',   label: __('Routing / mangle chains') },
-		{ key: 'zone',     label: __('Zone and forwarding chains (LAN / WAN / UPnP)') },
-		{ key: 'helper',   label: __('Helper chains (syn_flood / handle_reject / accept_*)') },
-		{ key: 'third',    label: __('Other third-party table chains') }
+		{ key: 'basic',    label: _('Base chains (input / forward / output / prerouting / postrouting)') },
+		{ key: 'nat',      label: _('NAT chains') },
+		{ key: 'mangle',   label: _('Routing / mangle chains') },
+		{ key: 'zone',     label: _('Zone and forwarding chains (LAN / WAN / UPnP)') },
+		{ key: 'helper',   label: _('Helper chains (syn_flood / handle_reject / accept_*)') },
+		{ key: 'third',    label: _('Other third-party table chains') }
 	];
 
 	function ready(fn) {
@@ -225,16 +220,16 @@
 
 		var bar = el('div', 'mz-nft-toolbar');
 		bar.appendChild(el('div', 'mz-nft-tb-stats',
-			mzFmt(__('%s tables · %s chains · %s rules · %s with traffic (%s)'),
+			mzFmt(_('%s tables · %s chains · %s rules · %s with traffic (%s)'),
 				tables.length, totalChains, totalRules, nonZero, fmtBytes(totalBytes))));
 
 		var controls = el('div', 'mz-nft-tb-controls');
-		var btnAll = el('button', 'mz-nft-btn', __('Expand all'));
+		var btnAll = el('button', 'mz-nft-btn', _('Expand all'));
 		btnAll.type = 'button';
 		btnAll.dataset.action = 'expand-all';
 		controls.appendChild(btnAll);
 
-		var btnNone = el('button', 'mz-nft-btn', __('Collapse all'));
+		var btnNone = el('button', 'mz-nft-btn', _('Collapse all'));
 		btnNone.type = 'button';
 		btnNone.dataset.action = 'collapse-all';
 		controls.appendChild(btnNone);
@@ -245,12 +240,12 @@
 		cbZero.dataset.action = 'hide-zero';
 		cbZero.checked = true;
 		lblZero.appendChild(cbZero);
-		lblZero.appendChild(document.createTextNode(__('Hide zero-counter rules')));
+		lblZero.appendChild(document.createTextNode(_('Hide zero-counter rules')));
 		controls.appendChild(lblZero);
 
 		var search = el('input', 'mz-nft-search');
 		search.type = 'search';
-		search.placeholder = __('Search rules (chain, match, action)');
+		search.placeholder = _('Search rules (chain, match, action)');
 		search.dataset.action = 'search';
 		controls.appendChild(search);
 
@@ -265,7 +260,7 @@
 		var h3 = tbl.querySelector(':scope > h3');
 		var chains = tbl.querySelectorAll(':scope > .nft-chains > .nft-chain');
 		var sum = el('div', 'mz-nft-table-summary',
-			mzFmt(__('%s chains · %s rules'), chains.length, countRules(tbl)));
+			mzFmt(_('%s chains · %s rules'), chains.length, countRules(tbl)));
 		if (h3 && h3.nextSibling)
 			tbl.insertBefore(sum, h3.nextSibling);
 		else
@@ -305,7 +300,7 @@
 			var head = el('div', 'mz-nft-grouptitle');
 			head.dataset.bucket = g.key;
 			head.appendChild(el('span', null, g.label));
-			head.appendChild(el('span', 'mz-nft-grouptitle-count', mzFmt(__('%s chains'), members.length)));
+			head.appendChild(el('span', 'mz-nft-grouptitle-count', mzFmt(_('%s chains'), members.length)));
 			groupsEl.appendChild(head);
 			Array.prototype.forEach.call(members, function (m) { groupsEl.appendChild(m); });
 		});
@@ -357,12 +352,12 @@
 		   natural click target so we wrap the click on the h4. */
 		var stats = chainStats(chainEl);
 		var summary = el('span', 'mz-nft-chain-summary',
-			mzFmt(__('%s rules'), stats.ruleRows));
+			mzFmt(_('%s rules'), stats.ruleRows));
 		if (stats.nonZero > 0)
 			summary.appendChild(el('span', 'mz-nft-chain-nonzero',
-				' · ' + mzFmt(__('%s with traffic (%s)'), stats.nonZero, fmtBytes(stats.totalBytes))));
+				' · ' + mzFmt(_('%s with traffic (%s)'), stats.nonZero, fmtBytes(stats.totalBytes))));
 		else
-			summary.appendChild(el('span', 'mz-nft-chain-zero', ' · ' + __('0 traffic')));
+			summary.appendChild(el('span', 'mz-nft-chain-zero', ' · ' + _('0 traffic')));
 
 		var toggle = el('span', 'mz-nft-chain-toggle');
 		toggle.textContent = '▾';
@@ -477,12 +472,24 @@
 		bindToolbar(view);
 		enhance();
 
-		/* SPA navigation: the upstream 5s poll or click-router may swap
-		   the view contents. A child/subtree observer is enough since the
-		   #mz-view node itself is reused. */
+		/* The upstream page polls every 5 s and replaces its .nft-table
+		   subtree. Filter mutations to those nodes and debounce with rAF,
+		   so unrelated text/counter updates never trigger a full re-scan. */
 		var scheduled = false;
-		var mo = new MutationObserver(function () {
-			if (scheduled) return;
+		var mo = new MutationObserver(function (muts) {
+			var relevant = false;
+			for (var i = 0; i < muts.length && !relevant; i++) {
+				var added = muts[i].addedNodes;
+				for (var j = 0; j < added.length; j++) {
+					var n = added[j];
+					if (n.nodeType === 1 && (n.matches('.nft-table, .nft-chain, table.nft-rules') ||
+						(n.querySelector && n.querySelector('.nft-table, .nft-chain')))) {
+						relevant = true;
+						break;
+					}
+				}
+			}
+			if (!relevant || scheduled) return;
 			scheduled = true;
 			(requestAnimationFrame || setTimeout)(function () {
 				scheduled = false;

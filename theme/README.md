@@ -126,12 +126,13 @@ Directory layout (follows current LuCI master conventions):
 luci-theme-mint/
 ├── Makefile                  # luci.mk based package
 ├── htdocs/luci-static/mint/
-│   ├── cascade.css           # fallback aggregate (@import layers); pages
-│   │                         # load the layers directly via header.ut
+│   ├── cascade.css           # dev/fixture fallback aggregate (@import layers);
+│   │                         # packaged payload ships mint-admin.min.css +
+│   │                         # mint-login.min.css built by build-direct.sh
 │   ├── overview-dashboard.js # status overview dashboard
 │   ├── overview-banner.png   # topbar brand image
 │   ├── login-logo.png        # login page logo
-│   └── favicon/              # favicon.svg (vector) / -48.png / -180.png
+│   └── favicon/              # favicon-48.png / favicon-180.png
 ├── htdocs/luci-static/resources/
 │   ├── menu-mint.js      # sidebar/menu renderer (LuCI JS API)
 │   └── view/mint/
@@ -147,18 +148,18 @@ luci-theme-mint/
 ├── root/
 │   ├── etc/config/mint           # UCI config
 │   ├── etc/uci-defaults/30_luci-theme-mint
-│   ├── usr/libexec/rpcd/mint     # ubus compatibility stub
-│   ├── usr/share/luci/menu.d/luci-theme-mint.json
-│   ├── usr/share/luci/acl.d/luci-theme-mint.json
-│   └── usr/share/rpcd/acl.d/luci-theme-mint.json
+│   ├── usr/libexec/rpcd/mintdash # theme-owned read-only dashboard RPC
+│   └── usr/share/rpcd/acl.d/luci-theme-mint.json  # ACL: dashboard_fast/slow read
 └── po/ (templates + zh_Hans)
 ```
 
 ## Build
 
 Requires a current OpenWrt buildroot with the LuCI feed. The package uses the
-standard `luci.mk` build; CSS/JS minification is applied by the standard LuCI
-build options (`LUCI_MINIFY_CSS`, `LUCI_MINIFY_JS`). ucode template
+standard `luci.mk` build. The direct/release pipeline (`scripts/build-direct.sh`)
+bundles the 13 CSS layers with pinned esbuild into `mint-admin.min.css` and
+`mint-login.min.css` and minifies the front-end JS; the dev tree keeps readable
+layers and `header.ut` falls back to them when bundles are absent. ucode template
 precompilation is disabled (`LUCI_MINIFY_UT=0`) because `header.ut` imports
 the theme's own backend module `luci.mint.wallpaper`, which cannot be
 resolved by the build host's ucode compiler.

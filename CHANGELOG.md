@@ -8,6 +8,19 @@
 
 ---
 
+## [未发布] - 2026-12-23 · 性能、兼容性与可维护性全量优化
+
+### Changed 变更
+
+- **CSS/JS 交付管线**：`scripts/build-direct.sh` 固定使用 esbuild 0.25.0，将 13 层 CSS 合并压缩为后台 `mint-admin.min.css` 与登录页 `mint-login.min.css`（页面阻塞请求 13 → 1），并对 6 个前端 JS 压缩；原始分层文件仅保留在源码树/开发回退路径，不再进入安装包。`cascade.css` 与伪矢量 `favicon.svg` 从发布包移除。
+- **概览仪表盘后端拆分**：新增主题自持只读 rpcd 对象 `mintdash`（`dashboard_fast` 纯 shell 内置读取约 3ms、`dashboard_slow` 约 15s 刷新），配套 `luci-theme-mint.json` ACL；前端快慢独立轮询、3 次失败自动回退原生区块、移除后台定时器与全局 DOM 监听。
+- **模板与加载隔离**：`header.ut` 按页类选择 CSS bundle、修正 preconnect 判断、移除伪矢量 favicon、同步 `theme-color` 与明暗切换；`mzRequireThemed()` 仅对 Mint 模块局部使用主题资源版本，不再全局覆写 `L.env.resource_version`；footer 移除重复去重脚本与重复 CSS 链接。
+- **壁纸接口收缩与缓存改进**：`wallpaper` rpcd 移除 `save`/`dashboard`，新增严格校验 0/1 的 `wp_enable`；抓取脚本在 `/tmp` 原子下载并跳过相同文件、尊重关闭状态与固定模式；壁纸库/随机卡片改用惰性 `<img>`，不再内联 `background-image`。
+- **可维护性与兼容性**：统一使用 LuCI `_()` 翻译并补齐词条；`mz-ui.js` 重写动态列表编辑与下拉回退，限制观察器范围并去抖；`mz-nftables.js`、`menu-mint.js` 收窄 DOM 观察范围；后台/登录角色图按主题按需加载；`@supports` 兼容旧 WebKit。
+- **CI/测试**：新增静态 DOM 契约测试并接入构建工作流；包校验/安装测试期望清单同步 bundle、ACL 与 `mintdash` 可执行位；修复安装后误删新 ACL 与壁纸 cron 清理遗漏。
+
+---
+
 ## [未发布] - 2026-11-12 · CI：GitHub Actions 升级至 Node 24 运行时
 
 > 本条不含资产变更，**不生成新的 `MINT_ASSET_REV` 修订戳**；修订戳仍由文件 mtime 动态生成。

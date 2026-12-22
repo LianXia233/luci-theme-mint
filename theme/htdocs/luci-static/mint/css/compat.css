@@ -3100,7 +3100,7 @@ body.mz-has-wallpaper #maincontent .cbi-page-actions {
    would otherwise render a 0.84-alpha panel over a busy photo and lose the
    text. Fall back to a near-opaque surface so legibility never depends on
    an unsupported effect. */
-@supports not (backdrop-filter: blur(1px)) {
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 body.mz-has-wallpaper .mz-sidebar,
 body.mz-has-wallpaper .mz-topbar,
 body.mz-has-wallpaper .mz-footer,

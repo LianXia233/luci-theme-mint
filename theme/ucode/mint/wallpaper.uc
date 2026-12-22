@@ -406,7 +406,20 @@ function assetFileMtime(path) {
 	try { return stat(path)?.mtime ?? 0; } catch (e) { return 0; }
 }
 
+let assetRevCache = null;
+let assetRevCacheAt = 0;
+let assetRevCacheMedia = '';
+
 function assetRev(media) {
+	/* header.ut and footer.ut both need the revision in one request; cache
+	   the tree walk briefly in the worker process so a page render stats
+	   the tree once. A 2 s TTL keeps a newly installed package visible on
+	   the next request without waiting for a worker restart. */
+	const now_sec = time();
+	if (assetRevCache != null && assetRevCacheMedia == media &&
+	    (now_sec - assetRevCacheAt) < 2 && (now_sec - assetRevCacheAt) >= 0)
+		return assetRevCache;
+
 	let m = assetTreeMtime(ASSET_WEBROOT + media, 2);
 
 	/* The theme's class modules live OUTSIDE the media directory (they
@@ -425,7 +438,11 @@ function assetRev(media) {
 			m = mt;
 	}
 
-	return (m > 0) ? sprintf('%d', m) : ASSET_FALLBACK_REV;
+	const rev = (m > 0) ? sprintf('%d', m) : ASSET_FALLBACK_REV;
+	assetRevCache = rev;
+	assetRevCacheAt = now_sec;
+	assetRevCacheMedia = media;
+	return rev;
 }
 
 export { getWallpapers, isValidWallpaperName, wallpaperDir, assetRev };

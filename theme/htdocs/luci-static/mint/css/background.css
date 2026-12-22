@@ -59,9 +59,10 @@
  * script runs - and toggling the existing sidebar button only flips
  * `data-theme`, which the cross-fade below follows automatically.
  *
- * Because the two artwork rules live in a `@media` block, a phone
- * downloads only the two mobile assets and a desktop only the two PC
- * assets; a browser never fetches an image whose rule does not match.
+ * Because the artwork rules live in a `@media` block and are scoped to
+ * html[data-theme], a phone downloads only the active mobile artwork and
+ * a desktop only the active PC artwork; the inactive mode is not fetched
+ * until the user switches theme.
  *
  * ------------------------------------------------------------------
  * THE LOGIN SCREEN HAS ITS OWN, SINGLE-ARTWORK VARIANT
@@ -174,9 +175,12 @@ html[data-theme="dark"] .mint-background {
 /* ---------------------------------------------------------------- */
 /* 4. Character artwork - the four states                             */
 /* ---------------------------------------------------------------- */
-/* Two stacked layers. Both images are referenced from the same rule
-   set, so both are decoded once at page load and the mode switch is a
-   pure compositor operation - no request, no decode, no flash. */
+/* Two stacked layers, but only the ACTIVE theme's layer carries a
+   background-image. Previously both rules matched on load, so a light
+   desktop downloaded character-pc-dark.webp as well (and vice versa on
+   mobile), competing with the visible artwork for bandwidth. The inactive
+   node still cross-fades its opacity; its image is simply not requested
+   until the theme switches. */
 
 .mint-bg-character {
 	position: absolute;
@@ -190,17 +194,26 @@ html[data-theme="dark"] .mint-background {
 
 /* --- PC (default) --- */
 .mint-bg-character-light {
-	background-image: url("../images/character-pc-light.webp?v=20261019c");
+	background-image: none;
+	opacity: 1;
 }
 
 .mint-bg-character-dark {
-	background-image: url("../images/character-pc-dark.webp?v=20261019c");
+	background-image: none;
+	opacity: 0;
 }
 
-.mint-bg-character-light { opacity: 1; }
+/* data-theme is set to light/dark before first paint (header inline
+   script); "system" is kept as a no-JS light fallback. */
+html:not([data-theme="dark"]) .mint-bg-character-light {
+	background-image: url("../images/character-pc-light.webp?v=20261019c");
+}
 
 html[data-theme="dark"] .mint-bg-character-light { opacity: 0; }
-html[data-theme="dark"] .mint-bg-character-dark { opacity: 1; }
+html[data-theme="dark"] .mint-bg-character-dark {
+	background-image: url("../images/character-pc-dark.webp?v=20261019c");
+	opacity: 1;
+}
 
 /* ---------------------------------------------------------------- */
 /* 5. Scrim                                                           */
@@ -225,12 +238,13 @@ html[data-theme="dark"] .mint-bg-character-dark { opacity: 1; }
 
 @media (max-width: 854px) {
 	/* Mobile artwork: a portrait re-framing of the same two characters,
-	   not a scaled desktop square. */
-	.mint-bg-character-light {
+	   not a scaled desktop square. Only the active theme's image is
+	   requested here as well. */
+	html:not([data-theme="dark"]) .mint-bg-character-light {
 		background-image: url("../images/character-mobile-light.webp?v=20261019c");
 	}
 
-	.mint-bg-character-dark {
+	html[data-theme="dark"] .mint-bg-character-dark {
 		background-image: url("../images/character-mobile-dark.webp?v=20261019c");
 	}
 

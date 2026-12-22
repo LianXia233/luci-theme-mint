@@ -67,17 +67,11 @@ return baseclass.extend({
 		this.initSidebarToggle();
 		this.initMobileBar();
 		this.initPageTopbar();
+		this.initChromeSync();
 		this.initThemeToggle();
 		this.initLogout();
 		this.initGlobalWallpaper();
 		this.initZoneColors();
-		/* ensureCbiForm: the cbi-map is in the initial HTML, but the LuCI
-		   router may swap the view asynchronously after navigation. Try
-		   once now and again after a short delay so the form is in place
-		   before the user reaches for the save button. */
-		this.ensureCbiForm();
-		Promise.resolve().then(() => this.ensureCbiForm());
-		window.setTimeout(() => this.ensureCbiForm(), 1500);
 
 		/* OT-02 safety net: the FOUC guard (#mainmenu{display:none!important})
 		   is lifted by foldMenu(); if rendering ever failed, force it open
@@ -241,7 +235,6 @@ return baseclass.extend({
 
 	render(tree) {
 		this.renderMainMenu(tree);
-		this.ensureCbiForm();
 		/* Tab menu for pages with sub-views (2026-10-19 external feedback,
 		   problem 4: tabs disappeared for app sub-pages). The old code
 		   walked exactly THREE path segments and attached the tab bar to
@@ -288,12 +281,12 @@ return baseclass.extend({
 	renderMenuLevel(ul, tree, url, level) {
 		const children = ui.menu.getChildren(tree);
 
-		if (children.length == 0 || level > 2)
+		if (children.length == 0 || level > 6)
 			return;
 
 		children.forEach((child) => {
 			const childUrl = url + (url ? '/' : '') + child.name;
-			const hasChildren = ui.menu.getChildren(child).length > 0 && level < 2;
+			const hasChildren = ui.menu.getChildren(child).length > 0;
 			const isActive = L.env.dispatchpath[level] == child.name;
 
 			/* `data-node` is the stable, translation-independent key used
@@ -356,14 +349,22 @@ return baseclass.extend({
 	   the #mainmenu FOUC guard. Collapsed state persists per menu label. */
 	foldMenu() {
 		try {
-			const topLi = document.querySelector('#mainmenu > li');
+			const items = document.querySelectorAll('#mainmenu > li');
+			const topLi = items.length ? items[0] : null;
+			/* Flatten the LuCI "admin" wrapper only. Older code removed the
+			   first top-level <li> unconditionally, which deleted a real
+			   first menu entry (and its own page link) whenever the tree
+			   did not start with the wrapper. */
 			if (topLi) {
+				const topA = topLi.querySelector(':scope > a');
+				const topNode = topA ? topA.getAttribute('data-node') : null;
 				const topUl = topLi.querySelector(':scope > ul');
-				if (topUl) {
+				const isWrapper = topUl && (items.length === 1 || topNode === 'admin');
+				if (isWrapper) {
 					while (topUl.firstChild)
 						topLi.parentNode.insertBefore(topUl.firstChild, topLi);
+					topLi.parentNode.removeChild(topLi);
 				}
-				topLi.parentNode.removeChild(topLi);
 			}
 
 			document.querySelectorAll('#mainmenu > li').forEach((li) => {
@@ -375,9 +376,16 @@ return baseclass.extend({
 				if (!a)
 					return;
 				const label = a.textContent.trim();
+				const nodeKey = a.getAttribute('data-node');
+				const storageKey = 'mz-nav-' + (nodeKey || label);
 				const hasActive = sub.querySelector('.active, li.active > a, a.active') !== null;
 				let stored = null;
-				try { stored = localStorage.getItem('mz-nav-' + label); } catch (err) {}
+				try {
+					stored = localStorage.getItem(storageKey);
+					/* Migrate the old label-based preference once. */
+					if (stored === null && nodeKey)
+						stored = localStorage.getItem('mz-nav-' + label);
+				} catch (err) {}
 				const collapsed = stored !== null ? stored === '1' : !hasActive;
 				if (collapsed) {
 					li.classList.add('mz-collapsed');
@@ -387,7 +395,7 @@ return baseclass.extend({
 					e.preventDefault();
 					const nowCollapsed = li.classList.toggle('mz-collapsed');
 					sub.style.display = nowCollapsed ? 'none' : '';
-					try { localStorage.setItem('mz-nav-' + label, nowCollapsed ? '1' : '0'); } catch (err) {}
+					try { localStorage.setItem(storageKey, nowCollapsed ? '1' : '0'); } catch (err) {}
 				});
 			});
 		} catch (err) { /* folding must never break rendering */ }
@@ -557,7 +565,21 @@ return baseclass.extend({
 		let t = null;
 		const view = document.getElementById('mz-view');
 		if (view && window.MutationObserver) {
-			new MutationObserver(() => {
+			new MutationObserver((muts) => {
+				let relevant = false;
+				for (const m of muts) {
+					for (const n of m.addedNodes) {
+						if (n.nodeType === 1 && (n.matches('.ifacebox-head, .ifacebox') ||
+							(n.querySelector && n.querySelector('.ifacebox-head, .ifacebox')))) {
+							relevant = true;
+							break;
+						}
+					}
+					if (relevant)
+						break;
+				}
+				if (!relevant)
+					return;
 				if (t)
 					window.clearTimeout(t);
 				t = window.setTimeout(paint, 300);
@@ -595,18 +617,12 @@ return baseclass.extend({
 		const mq = window.matchMedia('(max-width: 854px)');
 
 		const sync = () => {
-			/* Title: mirror the current page heading (prefers the view h2,
-			   falls back to the document title segment). Re-evaluated on
-			   every navigation so it never goes stale. */
 			const h2 = document.querySelector('#mz-view h2, .mz-view h2');
 			const t = (h2 && h2.textContent.trim()) ||
 				(String(document.title || '').split(' - ')[0] || '');
 			if (t && t !== title.textContent)
 				title.textContent = t;
 
-			/* Refresh: relocate the dashboard refresh control between the
-			   bar (phones) and its overview header (desktop). Drop stale
-			   clones left behind by dashboard re-renders. */
 			const orig = document.querySelector('.mint-ovd-refresh');
 			bar.querySelectorAll('.mint-ovd-refresh').forEach((el) => {
 				if (el !== orig)
@@ -622,26 +638,14 @@ return baseclass.extend({
 			}
 		};
 
+		this._mzSyncMobileBar = sync;
 		sync();
 		if (mq.addEventListener)
 			mq.addEventListener('change', sync);
 		else
 			mq.addListener(sync);
-
-		/* LuCI swaps #mz-view content on every navigation (SPA); observe
-		   it so title + refresh placement follow without a reload. */
-		if (window.MutationObserver) {
-			const target = document.getElementById('mz-view') || main;
-			new MutationObserver(sync).observe(target, { childList: true, subtree: true });
-		}
 	},
 
-	/* ----- Desktop page topbar (page title) ---------------------- */
-
-	/* The server-rendered .mz-topbar carries the current page title and
-	   the LuCI #indicators slot. Fill the title from the active view and
-	   keep it in sync on SPA navigation; the topbar is hidden by CSS on
-	   phones where .mz-mobilebar already shows the title. */
 	initPageTopbar() {
 		const title = document.getElementById('mz-topbar-title');
 		if (!title)
@@ -655,10 +659,45 @@ return baseclass.extend({
 				title.textContent = t;
 		};
 
+		this._mzSyncPageTitle = sync;
 		sync();
+	},
+
+	/* One shared, filtered observer for the mobile bar and desktop topbar.
+	   They used to attach two separate subtree observers to #mz-view, and
+	   every dashboard tick re-ran both full-document heading queries. */
+	scheduleChromeSync() {
+		if (this._mzChromeRaf)
+			return;
+		this._mzChromeRaf = window.requestAnimationFrame(() => {
+			this._mzChromeRaf = null;
+			if (this._mzSyncMobileBar)
+				this._mzSyncMobileBar();
+			if (this._mzSyncPageTitle)
+				this._mzSyncPageTitle();
+		});
+	},
+
+	initChromeSync() {
+		if (this._mzChromeObserver)
+			return;
 		const target = document.getElementById('mz-view') || document.querySelector('.mz-main');
-		if (target && window.MutationObserver)
-			new MutationObserver(sync).observe(target, { childList: true, subtree: true });
+		if (!target || !window.MutationObserver)
+			return;
+		const relevantSel = 'h2, .mint-ovd-refresh, .mint-ovd-header, #mint-overview-dashboard';
+		this._mzChromeObserver = new MutationObserver((muts) => {
+			for (const m of muts) {
+				for (const n of m.addedNodes) {
+					if (n.nodeType === 1 && (n.matches(relevantSel) ||
+						(n.querySelector && n.querySelector(relevantSel)))) {
+						this.scheduleChromeSync();
+						return;
+					}
+				}
+			}
+		});
+		this._mzChromeObserver.observe(target, { childList: true, subtree: true });
+		window.setTimeout(() => this.scheduleChromeSync(), 400);
 	},
 
 	initSidebarToggle() {
@@ -715,6 +754,14 @@ return baseclass.extend({
 		this.initGlobalWallpaper();
 	},
 
+	syncThemeColor() {
+		const meta = document.querySelector('meta[name="theme-color"]');
+		if (!meta)
+			return;
+		const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+		meta.setAttribute('content', dark ? '#0f172a' : '#f5f6f8');
+	},
+
 	applyTheme(mode) {
 		/* OT-14: attach the OS-theme listener once; it only acts while the
 		   effective choice is 'system', so toggling back to system mode
@@ -726,6 +773,7 @@ return baseclass.extend({
 				try { saved = localStorage.getItem('mz-theme'); } catch (e) {}
 				if (saved === 'system' || (saved !== 'light' && saved !== 'dark')) {
 					document.documentElement.setAttribute('data-theme', ev.matches ? 'dark' : 'light');
+					this.syncThemeColor();
 					this.syncWallpaperTheme();
 				}
 			};
@@ -738,6 +786,7 @@ return baseclass.extend({
 			document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
 		else
 			document.documentElement.setAttribute('data-theme', mode);
+		this.syncThemeColor();
 
 		/* Persist the choice per browser (frontend-only override) */
 		try {
@@ -773,205 +822,4 @@ return baseclass.extend({
 			}) : window.location.assign(L.url('admin/logout'));
 		});
 	},
-
-	/* CBI form wrapper fallback + save fix. Some LuCI builds (notably the
-	   stripped cbi.js shipped by certain OpenWrt/ImmortalWrt snapshots)
-	   render the CBI view as a bare <div class="cbi-map"> without a
-	   surrounding <form>, so the save button's cbi_submit() returns false
-	   and toggles like "ui_random" never reach UCI. Worse, even once the
-	   form exists, the CBI map's JS save() only issues `uci set` over ubus
-	   and omits the `uci commit`, so the value is changed in memory but
-	   never persisted to /etc/config. We fix both here:
-	     1. inject a <form> around .cbi-map + the action bar,
-	     2. take over the Save/Apply click and perform a full
-	        `uci set` + `uci commit` via ubus (L.rpc), so the change sticks.
-	   Idempotent: pages whose cbi view is already correctly wrapped (most
-	   stock LuCI) are left alone; we only act when no <form> is present. */
-	ensureCbiForm() {
-		const map = document.querySelector('.cbi-map');
-		if (!map) return;
-		if (map.closest('form')) return;
-
-		const form = document.createElement('form');
-		form.method = 'post';
-		form.action = window.location.pathname + window.location.search;
-		form.enctype = 'multipart/form-data';
-		form.setAttribute('data-mint-injected', '1');
-
-		/* CSRF token: in this LuCI build L.config is not exposed, so the
-		   token only lives inside the inline "L = new LuCI({...})" JSON
-		   literal. Re-parse the page once (it's a few KB) to recover it.
-		   The regex matches the key/value pair across newlines; the
-		   token itself is a 32-char lowercase hex string. */
-		let tok = '';
-		try {
-			const m = (document.body.innerHTML || '').match(/"token"\s*:\s*"([a-f0-9]{16,})"/);
-			if (m) tok = m[1];
-		} catch (e) { tok = ''; }
-		const t1 = document.createElement('input');
-		t1.type = 'hidden'; t1.name = 'token'; t1.value = tok;
-		form.appendChild(t1);
-
-		const t2 = document.createElement('input');
-		t2.type = 'hidden'; t2.name = 'cbi.submit'; t2.value = '1';
-		form.appendChild(t2);
-
-		/* Wrap: move the .cbi-map and any sibling action bar (the
-		   .cbi-page-actions / .cbi-apply / .cbi-map-actions container that
-		   holds the Save button) into the new form, in document order. The
-		   map's parent (typically #view) keeps its other children (heading,
-		   description) above the form. */
-		const parent = map.parentNode;
-		if (!parent) return;
-		const moveNodes = [map];
-		Array.from(parent.children).forEach((ch) => {
-			if (ch === map) return;
-			if (ch.classList && (
-				ch.classList.contains('cbi-page-actions') ||
-				ch.classList.contains('cbi-apply') ||
-				ch.classList.contains('cbi-map-actions') ||
-				ch.classList.contains('cbi-map-descr'))) {
-				moveNodes.push(ch);
-			}
-		});
-		parent.insertBefore(form, moveNodes[0]);
-		moveNodes.forEach((n) => form.appendChild(n));
-
-		/* Snapshot every widget's rendered value. mintSave() later ships
-		   ONLY options the user actually changed, so a stale tab (rendered
-		   while uci held different values) can no longer silently rewrite
-		   old state when someone clicks Save without touching anything -
-		   the root cause of the mystery ui_random=0 flips (2026-09-09). */
-		this.snapshotCbiValues(form);
-
-		/* Take over Save / Save & Apply so the change is actually committed.
-		   The stock CBI button has type="submit" with an (often broken)
-		   onclick; we intercept the click, run a full ubus set+commit, then
-		   reload so the new state renders. */
-		form.querySelectorAll('button.cbi-button-save, input.cbi-button-save, ' +
-			'button.cbi-button-apply, input.cbi-button-apply').forEach((btn) => {
-			if (btn.getAttribute('data-mint-save-bound')) return;
-			btn.setAttribute('data-mint-save-bound', '1');
-			btn.addEventListener('click', (ev) => this.mintSave(ev));
-		});
-	},
-
-	/* Record each CBI control's rendered value as data-mint-init so
-	   collectCbiValues() can tell "user changed it" from "page happened
-	   to render this way". */
-	snapshotCbiValues(root) {
-		const snap = (inp) => {
-			if (!inp) return;
-			const v = (inp.type === 'checkbox' || inp.type === 'radio')
-				? (inp.checked ? '1' : '0') : inp.value;
-			try { inp.setAttribute('data-mint-init', v); } catch (e) {}
-		};
-		root.querySelectorAll('[data-widget-id*="cbid."]').forEach((w) => {
-			snap((w.matches && w.matches('input, select, textarea'))
-				? w : w.querySelector('input, select, textarea'));
-		});
-		root.querySelectorAll('input[name^="cbid."], select[name^="cbid."], ' +
-			'textarea[name^="cbid."]').forEach(snap);
-	},
-
-	/* Collect every CBI option from the injected form. Stock LuCI renders
-	   each field as a widget whose identity lives in data-widget-id
-	   ("widget.cbid.<config>.<section>.<option>"); on this build the raw
-	   <input>/<select> elements often carry an EMPTY name attribute, so we
-	   must read the value from the widget's inner control. We group options
-	   by config+section as [ [option, value], ... ] pairs (the shape the
-	   mint rpcd "save" method expects). Password widgets left blank are
-	   skipped so we never wipe an existing secret (mirrors stock LuCI).
-	   Options whose value equals the render-time snapshot are skipped as
-	   well: pressing Save without editing anything must not write ANY
-	   option back (a stale tab would otherwise re-write its rendered
-	   values over newer uci state). */
-	collectCbiValues(form) {
-		const groups = {};
-		const readWidget = (w) => {
-			const id = w.getAttribute('data-widget-id') || '';
-			const m = id.match(/cbid\.([^.]+)\.([^.]+)\.(.+)$/);
-			if (!m) return;
-			const config = m[1], section = m[2], option = m[3];
-			/* On this build the data-widget-id sits directly on the control
-			   element (an <input>/<select>/<textarea>); fall back to an inner
-			   control for wrappers. */
-			const inp = (w.matches && w.matches('input, select, textarea'))
-				? w : w.querySelector('input, select, textarea');
-			if (!inp) return;
-			const init = inp.getAttribute('data-mint-init');
-			let val;
-			if (inp.type === 'checkbox') val = inp.checked ? '1' : '0';
-			else if (inp.type === 'radio') {
-				val = inp.checked ? '1' : '0';
-				/* Unchecked radios are skipped - unless they were the
-				   rendered selection (init '1'), in which case they must
-				   ship '0' so a changed selection clears the old value. */
-				if (!inp.checked && init !== '1') return;
-			}
-			else if (inp.type === 'password') { if (!inp.value) return; val = inp.value; }
-			else val = inp.value;
-			if (init != null && init === val) return; /* untouched since render */
-			const key = config + '/' + section;
-			if (!groups[key]) groups[key] = { config: config, section: section, pairs: [] };
-			groups[key].pairs.push([option, val]);
-		};
-		form.querySelectorAll('[data-widget-id*="cbid."]').forEach(readWidget);
-		/* Fallback for builds that do set a proper name attribute. */
-		form.querySelectorAll('input[name^="cbid."], select[name^="cbid."], ' +
-			'textarea[name^="cbid."]').forEach((el) => {
-			const m = el.name.match(/^cbid\.([^.]+)\.([^.]+)\.(.+)$/);
-			if (!m) return;
-			const config = m[1], section = m[2], option = m[3];
-			const init = el.getAttribute('data-mint-init');
-			let val;
-			if (el.type === 'checkbox') val = el.checked ? '1' : '0';
-			else if (el.type === 'radio') {
-				val = el.checked ? '1' : '0';
-				if (!el.checked && init !== '1') return;
-			}
-			else if (el.type === 'password') { if (!el.value) return; val = el.value; }
-			else val = el.value;
-			if (init != null && init === val) return; /* untouched since render */
-			const key = config + '/' + section;
-			if (!groups[key]) groups[key] = { config: config, section: section, pairs: [] };
-			groups[key].pairs.push([option, val]);
-		});
-		return groups;
-	},
-
-	/* Full save: ship the collected cbid values to the mint rpcd "save"
-	   method, which runs as root inside the rpcd daemon and performs the
-	   uci set + commit that the browser session is not allowed to do on
-	   broken CBI builds. We use L.rpc.declare (the correct public API on
-	   this LuCI; L.rpc.call has a different low-level signature here) so the
-	   real ubus session is attached automatically. Reload afterwards. */
-	mintSave(ev) {
-		ev.preventDefault();
-		const form = ev.currentTarget.closest('form') ||
-			document.querySelector('form[data-mint-injected]');
-		if (!form) return;
-		const groups = this.collectCbiValues(form);
-		const keys = Object.keys(groups).filter((k) => groups[k].pairs.length);
-		if (!keys.length) { window.location.reload(); return; }
-
-		const rpcSave = (window.L && L.rpc && typeof L.rpc.declare === 'function')
-			? L.rpc.declare({ object: 'mint', method: 'save', params: ['config', 'section', 'values'] })
-			/* R-09: honour a relocated ubus mount point (luci.main.ubuspath)
-			   instead of hardcoding '/ubus/'. */
-			: (cfg, sec, vals) => fetch((window.L && L.env && L.env.ubuspath) || '/ubus/', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify([{ jsonrpc: '2.0', id: 'mint', method: 'call',
-					params: [L.env.sessionid || '', 'mint', 'save', { config: cfg, section: sec, values: vals }] }])
-			}).then((r) => r.json());
-
-		let chain = Promise.resolve();
-		keys.forEach((k) => {
-			const g = groups[k];
-			chain = chain.then(() => rpcSave(g.config, g.section, g.pairs));
-		});
-		chain.then(() => window.location.reload())
-			.catch(() => window.location.reload());
-	}
 });

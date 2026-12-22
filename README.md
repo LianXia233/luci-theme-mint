@@ -63,7 +63,7 @@
 - **单层视觉容器架构**：全站仅保留一个主视觉容器 `.mz-view`，统一绘制背景、边框、圆角与阴影；内部 Section / CBI / 表格 / 卡片全部透明扁平化，坚决杜绝“卡片套卡片”的视觉杂乱。
 - **单次模糊性能设计**：壁纸置于最底层，全页仅触发一次硬件级背景模糊计算，杜绝创建多重层叠上下文（Stacking Context），彻底消除下拉菜单被截断的顽疾；固定背景层使用 `contain: strict` 渲染隔离，移动端（$\le 854\text{px}$）自动降档模糊半径（10/12px），节约 50% GPU 开销。
 - **沉浸式独立底栏**：Action Bar（底部操作栏）作为独立功能层，底部全出血粘性吸附（Sticky），交互自然沉浸。
-- **解耦式 13 层 CSS 编排**：样式按职责严格拆分为 `compat / tokens / base / layout / navigation / container / components / wallpaper / background / dark / animations / responsive / login` 共十三层。`header.ut` 按级联顺序直接输出 13 个带独立动态版本戳的 `<link>`，全站资源受统一版本戳 `?v=<MINT_ASSET_REV>` 保护，更新后客户端零缓存残留。
+- **解耦式 13 层 CSS 编排 + 构建期合并**：源码按职责拆分为 `compat / tokens / base / layout / navigation / container / components / wallpaper / background / dark / animations / responsive / login` 共十三层，便于维护；发布包由 `scripts/build-direct.sh` 调用固定版本 esbuild 合并压缩为后台 `mint-admin.min.css` 与登录页 `mint-login.min.css` 两个入口（并对 JS 压缩），页面 CSS 请求从 13 个降为 1 个，全部资源仍由 `?v=<MINT_ASSET_REV>` 统一防缓存。
 - **明暗模式无缝切换**：原生支持 `跟随系统`、`明亮`、`暗黑` 三模循环切换，暗色模式基于深黑与磨砂质感优化，防止刺眼。
 
 ### 🎨 智能背景与壁纸生态
@@ -125,12 +125,12 @@ uci commit luci
 ```mermaid
 flowchart TD
     subgraph Templates["🏛️ ucode 模板渲染层"]
-        H["header.ut<br/>• 注入 MINT_ASSET_REV 动态版本戳<br/>• 级联输出 13 层 CSS & 顶栏导航"]
+        H["header.ut<br/>• 注入 MINT_ASSET_REV 动态版本戳<br/>• 按页类输出 CSS bundle & 顶栏导航"]
         S["sysauth.ut<br/>• 独立原生认证登录页"]
         F["footer.ut<br/>• 粘性操作底栏与资源挂载"]
     end
 
-    subgraph CSS["🎨 13 层解耦 CSS 设计系统"]
+    subgraph CSS["🎨 13 层 CSS 源码 → 双 CSS bundle"]
         C1["tokens.css: 色彩 / 间距 / 模糊度 Design Tokens"]
         C2["container.css: .mz-view 单层视效容器 (单一模糊)"]
         C3["background.css: 四态角色立绘层 (PC/移动 × 亮/暗)"]
@@ -147,7 +147,7 @@ flowchart TD
     subgraph WallpaperApp["⚙️ 壁纸扩展包 (luci-app-mint-wallpaper)"]
         CONF["/etc/config/mint (UCI 配置)"]
         CRON["mz-wallpaper-fetch.sh (定时缓存守护)"]
-        UBUS["rpcd/mint (ubus 接口: 状态/刷新/保存)"]
+        UBUS["rpcd/mintdash + rpcd/mint<br/>(监控 / 壁纸设置)"]
         PAGE["/admin/system/mint-wallpaper/settings"]
     end
 
@@ -280,7 +280,7 @@ make package/feeds/luci/luci-theme-mint/compile -j$(nproc) V=s
 | :--- | :---: | :--- |
 | `luci-base` | **必需** | 驱动 ucode 模板解析、ACL 权限校验、ubus 桥接及 cbi 核心组件 |
 | `curl` | **必需** | 服务端定时壁纸抓取脚本 `mz-wallpaper-fetch.sh` 必需组件 |
-| `rpcd` (`mint` 命名空间) | **必需** | 承载实时监控 dashboard 与壁纸强制刷新 API |
+| `rpcd` (`mintdash` / `mint` 命名空间) | **必需** | `mintdash` 承载后台监控快/慢接口（主题包 ACL 只读）；`mint` 承载壁纸设置接口（随扩展包安装） |
 | `luci-i18n-mint-zh-cn` | 推荐 | 主题简体中文语言包（需要中文界面时与主题包成对安装） |
 
 ---
@@ -349,7 +349,7 @@ luci-theme-mint/
 │   ├── ucode/template/themes/mint/               # ucode 核心模板 (header.ut / footer.ut / sysauth.ut)
 │   ├── ucode/mint/wallpaper.uc                   # 动态版本戳 MINT_ASSET_REV 与配置解析器
 │   ├── htdocs/luci-static/mint/
-│   │   ├── css/                                  # 13 层解耦 CSS 设计系统
+│   │   ├── css/                                  # 13 层 CSS 源码（发布包合并为双 bundle）
 │   │   ├── images/                               # 四态角色背景与三角网格资产
 │   │   ├── overview-dashboard.js                 # 响应式概览仪表盘组件
 │   │   └── mz-ui.js                              # 原生交互驱动层
@@ -358,7 +358,7 @@ luci-theme-mint/
 │   ├── Makefile                                  # 扩展包打包定义
 │   ├── htdocs/luci-static/resources/view/mint/   # 壁纸可视化管理界面 (wallpaper.js)
 │   ├── root/usr/bin/mz-wallpaper-fetch.sh        # 服务端壁纸定时抓取守护脚本
-│   └── root/usr/libexec/rpcd/mint                # ubus RPC 服务端接口
+│   └── root/usr/libexec/rpcd/mintdash            # 主题只读监控 ubus 接口
 ├── assets/logo.png                               # 主题 Logo 视觉资产
 ├── docs/previews/                                # 界面实际运行预览图
 └── README.md                                     # 项目详细使用指南
