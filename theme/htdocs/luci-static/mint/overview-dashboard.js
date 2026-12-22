@@ -22,72 +22,34 @@
 (function () {
 	'use strict';
 
-	/* ---- i18n (LuCI translator with a small zh fallback) ---- */
-	var _t = (typeof _ === 'function') ? _ : null;
-	var ZH = {
-		'Status': '状态',
-		'Refresh': '刷新',
-		'CPU Usage': 'CPU 使用率',
-		'Memory Usage': '内存使用率',
-		'Temperature': '温度',
-		'Storage': '存储',
-		'Load': '系统负载',
-		'Uptime': '运行时间',
-		'Connections': '活动连接',
-		'Uplink Interface': '上行接口',
-		'Upload': '上行',
-		'Download': '下行',
-		'Address': '地址',
-		'Gateway': '网关',
-		'Protocol': '协议',
-		'Real-time Throughput': '实时吞吐',
-		'System Information': '系统信息',
-		'Hostname': '主机名',
-		'Model': '型号',
-		'Architecture': '架构',
-		'Target Platform': '目标平台',
-		'Firmware Version': '固件版本',
-		'Kernel Version': '内核版本',
-		'OpenWrt Version': 'OpenWrt 版本',
-		'LuCI Version': 'LuCI 版本',
-		'No uplink': '无上行',
-		'N/A': 'N/A',
-		'Offline': '未联网',
-		'Refresh': '刷新',
-		'Status': '状态',
-		'cores': '核心',
-		'CPU / Memory (last ~3 min)': 'CPU / 内存（近 3 分钟）',
-		'Network RX / TX (last ~3 min)': '网络 RX / TX（近 3 分钟）',
-		'Temperature (last ~3 min)': '温度（近 3 分钟）',
-		'Connections': '活动连接'
-	};
-	function __(s) {
-		var t = _t ? _t(s) : s;
-		if (t === s && ZH[s]) return ZH[s];
-		return t;
-	}
-
 	/* ---- config ---- */
-	var REFRESH_FAST = 1000;   /* cpu, mem, temp, rx/tx, chart */
-	var REFRESH_MED = 3000;    /* conntrack, wan, ip/gw, load */
-	var REFRESH_SLOW = 10000;  /* storage, system info */
-	var HISTORY_LEN = 180;     /* ~3 min at 1s */
-	var TEMP_RING_MAX = 110;   /* °C used only for the gauge fill scale */
+	var REFRESH_FAST = 1000;    /* cpu, mem, temp, load, uptime, rx/tx, chart */
+	var REFRESH_SLOW = 15000;   /* storage, system info, uplink addresses */
+	var HISTORY_LEN = 180;      /* ~3 min at 1s */
+	var TEMP_RING_MAX = 110;    /* °C used only for the gauge fill scale */
 	var CIRC = 2 * Math.PI * 52;
+	var MAX_FAILURES = 3;
 
-	/* ---- RPC accessor (resolved lazily; L.rpc initializes after load) ---- */
-	var dashRpc = null;
-	function getRpc() {
-		if (dashRpc) return dashRpc;
+	/* ---- RPC accessors (resolved lazily; L.rpc initializes after load) ---- */
+	var rpcFast = null, rpcSlow = null;
+	function getRpc(kind) {
+		var isSlow = (kind === 'slow');
+		if (isSlow ? rpcSlow : rpcFast)
+			return isSlow ? rpcSlow : rpcFast;
 		var api = (window.L && window.L.rpc)
 			? window.L.rpc
 			: (typeof rpc !== 'undefined' && rpc && rpc.declare ? rpc : null);
 		if (api && api.declare) {
 			try {
-				dashRpc = api.declare({ object: 'mint', method: 'dashboard', params: [] });
-			} catch (e) { dashRpc = null; }
+				var fn = api.declare({
+					object: 'mintdash',
+					method: isSlow ? 'dashboard_slow' : 'dashboard_fast',
+					params: []
+				});
+				if (isSlow) rpcSlow = fn; else rpcFast = fn;
+			} catch (e) { /* retry on next tick */ }
 		}
-		return dashRpc;
+		return isSlow ? rpcSlow : rpcFast;
 	}
 
 	/* ---- state ---- */
@@ -97,8 +59,8 @@
 		history: { cpu: [], memory: [], rx: [], tx: [], temperature: [] },
 		prev: { statTotal: null, statIdle: null, rx: null, tx: null, ts: null }
 	};
-	var uptimeBase = 0, uptimeBaseTs = 0;
-	var lastMed = 0, lastSlow = 0, inFlight = false;
+	var lastSlow = 0, fastInFlight = false, slowInFlight = false;
+	var failCount = 0, slowReady = false, errorText = '';
 
 	/* ---- lifecycle handles ---- */
 	var root = null;
@@ -108,6 +70,7 @@
 	var visHandler = null;
 	var started = false;
 	var refs = {};
+	var hiddenSections = [];
 
 	/* ================================================================
 	 * Compute layer
@@ -214,7 +177,7 @@
 			'<span class="mint-ovd-ring-unit" data-unit="' + id + '">%</span>' +
 			'</div></div>' +
 			'<div class="mint-ovd-gauge-meta">' +
-			'<div class="mint-ovd-gauge-label">' + __(labelKey) + '</div>' +
+			'<div class="mint-ovd-gauge-label">' + _(labelKey) + '</div>' +
 			'<div class="mint-ovd-gauge-sub" data-sub="' + id + '">--</div>' +
 			'</div></div>';
 	}
@@ -223,7 +186,7 @@
 		opts = opts || {};
 		return '' +
 			'<div class="mint-ovd-stat" data-stat="' + id + '">' +
-			'<div class="mint-ovd-stat-label">' + __(labelKey) + '</div>' +
+			'<div class="mint-ovd-stat-label">' + _(labelKey) + '</div>' +
 			'<div class="mint-ovd-stat-value" data-val="' + id + '"' +
 			(opts.live ? ' aria-live="polite"' : '') + '>--</div>' +
 			(opts.sub ? '<div class="mint-ovd-stat-sub" data-sub="' + id + '">--</div>' : '') +
@@ -234,15 +197,15 @@
 		return '' +
 			'<div class="mint-ovd-chart" data-chart="' + id + '">' +
 			'<div class="mint-ovd-chart-head"><span class="mint-ovd-chart-title">' +
-			__(labelKey) + '</span><span class="mint-ovd-chart-now" data-now="' + id + '"></span></div>' +
+			_(labelKey) + '</span><span class="mint-ovd-chart-now" data-now="' + id + '"></span></div>' +
 			'<canvas class="mint-ovd-canvas" data-canvas="' + id + '"></canvas>' +
-			'<div class="mint-ovd-chart-sr">' + __(labelKey) + '</div>' +
+			'<div class="mint-ovd-chart-sr">' + _(labelKey) + '</div>' +
 			'</div>';
 	}
 
 	function sysItem(id, labelKey) {
 		return '<div class="mint-ovd-sys-item">' +
-			'<span class="mint-ovd-sys-label">' + __(labelKey) + '</span>' +
+			'<span class="mint-ovd-sys-label">' + _(labelKey) + '</span>' +
 			'<span class="mint-ovd-sys-value" data-sys="' + id + '" title="">--</span></div>';
 	}
 
@@ -250,17 +213,19 @@
 		root = document.createElement('section');
 		root.id = 'mint-overview-dashboard';
 		root.className = 'mint-overview-dashboard';
-		root.setAttribute('aria-label', __('Status'));
+		root.setAttribute('aria-label', _('Status'));
 
 		root.innerHTML = '' +
 			'<header class="mint-ovd-header">' +
-			'<h2 class="mint-ovd-title">' + __('Status') + '</h2>' +
+			'<h2 class="mint-ovd-title">' + _('Status') + '</h2>' +
 			'<button type="button" class="mint-ovd-refresh" data-refresh ' +
-			'aria-label="' + __('Refresh') + '">' +
+			'aria-label="' + _('Refresh') + '">' +
 			'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
 			'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
 			'<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>' +
-			'</button></header>' +
+			'</button>' +
+			'<span class="mint-ovd-error-text" role="status" hidden></span>' +
+			'</header>' +
 
 			'<section class="mint-ovd-gauges" aria-label="metrics">' +
 			gaugeCard('cpu', 'CPU Usage') +
@@ -285,7 +250,7 @@
 			'</section>' +
 
 			'<section class="mint-ovd-sys" aria-label="system">' +
-			'<h3 class="mint-ovd-sys-title">' + __('System Information') + '</h3>' +
+			'<h3 class="mint-ovd-sys-title">' + _('System Information') + '</h3>' +
 			'<div class="mint-ovd-sys-grid">' +
 			sysItem('hostname', 'Hostname') +
 			sysItem('model', 'Model') +
@@ -311,6 +276,7 @@
 				if (k) (refs[k] = refs[k] || {})[v] = el;
 			});
 		refs.refresh = root.querySelector('[data-refresh]');
+		refs.errorText = root.querySelector('.mint-ovd-error-text');
 		refs.canvas = {
 			cpumem: root.querySelector('[data-canvas="cpumem"]'),
 			net: root.querySelector('[data-canvas="net"]'),
@@ -348,7 +314,7 @@
 		setNum('cpu', cpuPct == null ? '--' : Math.round(cpuPct), '%');
 		if (refs.sub && refs.sub.cpu) {
 			var sub = [];
-			if (d.cpu && d.cpu.cores) sub.push(d.cpu.cores + ' ' + __('cores'));
+			if (d.cpu && d.cpu.cores) sub.push(d.cpu.cores + ' ' + _('cores'));
 			if (d.cpu && d.cpu.freq_khz) sub.push((d.cpu.freq_khz / 1000).toFixed(2) + ' GHz');
 			setText('sub', 'cpu', sub.join(' · '));
 		}
@@ -370,7 +336,7 @@
 		setRing('temperature', tPct);
 		setNum('temperature', t ? t.c.toFixed(1) : '--', '°C');
 		setText('sys', 'temperature', t ? t.c.toFixed(1) + ' °C' : '--');
-		if (refs.sub && refs.sub.temperature) setText('sub', 'temperature', t ? t.name : __('N/A'));
+		if (refs.sub && refs.sub.temperature) setText('sub', 'temperature', t ? t.name : _('N/A'));
 
 		/* Throughput (needs previous sample) */
 		var now = Date.now();
@@ -391,7 +357,7 @@
 			if (refs.val.throughput.textContent !== tv) refs.val.throughput.textContent = tv;
 		}
 		if (refs.sub && refs.sub.throughput)
-			setText('sub', 'throughput', up ? (up.device || '') : __('No uplink'));
+			setText('sub', 'throughput', up ? (up.device || '') : _('No uplink'));
 
 		pushHistory(cpuPct, memPct, rxRate, txRate, t ? t.c : null);
 		drawCharts();
@@ -405,11 +371,9 @@
 				.join(' / ');
 			setText('val', 'load', lv);
 		}
-		/* Uptime (resync base) */
-		if (d.uptime != null) {
-			uptimeBase = d.uptime; uptimeBaseTs = Date.now();
+		/* Uptime */
+		if (d.uptime != null)
 			setText('val', 'uptime', fmtUptime(d.uptime));
-		}
 		/* Connections */
 		if (d.conntrack) {
 			var cv = (d.conntrack.count == null) ? '--'
@@ -420,7 +384,7 @@
 		var up = d.network && d.network.uplink;
 		if (refs.val && refs.val.uplink) {
 			if (!up) {
-				if (refs.val.uplink.textContent !== __('No uplink')) refs.val.uplink.textContent = __('No uplink');
+				if (refs.val.uplink.textContent !== _('No uplink')) refs.val.uplink.textContent = _('No uplink');
 			} else {
 				var uv = up.name || (up.device || '--');
 				if (up.proto) uv += ' · ' + up.proto;
@@ -431,31 +395,32 @@
 		   IPv4 such as 10.x and the gateway belong here, not in Address. */
 		if (refs.sub && refs.sub.uplink) {
 			if (!up) {
-				setText('sub', 'uplink', __('N/A'));
+				setText('sub', 'uplink', _('N/A'));
 			} else {
 				/* Internal IPv4 + gateway only: the IPv6 address is already
 				   shown in the Address card and only clutters this line. */
 				var uparts = [];
 				if (up.ipv4) uparts.push(up.ipv4 + (up.ipv4_mask != null ? '/' + up.ipv4_mask : ''));
-				if (up.gateway) uparts.push(__('Gateway') + ' ' + up.gateway);
+				if (up.gateway) uparts.push(_('Gateway') + ' ' + up.gateway);
 				setText('sub', 'uplink', uparts.join(' · '));
 			}
 		}
-		/* Address: public (exit) IPv4 from ipv4.im, plus the device IPv6.
-		   When offline the backend reports the sentinel "未联网" (kept
-		   as the wire contract); the display string is translated here
-		   instead of echoing the raw sentinel (R-08). */
+		/* Address: public (exit) IPv4 when the non-blocking cache has it,
+		   plus the device IPv6. `online` is a structured boolean from the
+		   backend; no localized sentinel ever crosses the RPC boundary. */
 		if (refs.val && refs.val.address) {
-			var pub = (d.network && d.network.public_ipv4) ? d.network.public_ipv4 : null;
+			var net = d.network || {};
+			var pub = net.public_ipv4 || null;
 			if (!up && !pub) {
-				setText('val', 'address', __('N/A'));
-			} else if (pub === '未联网') {
-				setText('val', 'address', __('Offline'));
+				setText('val', 'address', _('N/A'));
+			} else if (!up && net.online === false) {
+				setText('val', 'address', _('Offline'));
 			} else {
 				var alines = [];
 				if (pub) alines.push(pub);
 				if (up && up.ipv6) alines.push(up.ipv6);
-				if (!alines.length) alines.push(__('N/A'));
+				if (!alines.length && up && up.ipv4) alines.push(up.ipv4);
+				if (!alines.length) alines.push(_('N/A'));
 				setText('val', 'address', alines.join('  '));
 			}
 		}
@@ -474,18 +439,18 @@
 		} else {
 			setRing('storage', 0); setNum('storage', '--', '%');
 		}
-		/* System info */
+		/* System info (temperature is owned by the 1 s fast renderer) */
 		var s = d.system || {};
-		var tm = pickTemp(d.temperature);
 		setText('sys', 'hostname', na(s.hostname));
 		setText('sys', 'model', na(s.model));
 		setText('sys', 'arch', na(s.arch));
-		setText('sys', 'temperature', tm ? tm.c.toFixed(1) + ' °C' : '--');
 		setText('sys', 'target', na(s.target));
-		setText('sys', 'firmware', na(s.openwrt));
+		var fw = s.openwrt || [s.distribution, s.version, s.revision].filter(Boolean).join(' ');
+		setText('sys', 'firmware', na(fw));
 		setText('sys', 'kernel', na(s.kernel));
-		setText('sys', 'openwrt', na(s.distribution) + (s.version ? ' ' + s.version : '') + (s.revision ? ' ' + s.revision : ''));
-		setText('sys', 'luci', na(s.luci));
+		var ow = [s.distribution || 'OpenWrt', s.version || ''].join(' ').trim();
+		setText('sys', 'openwrt', na(ow));
+		setText('sys', 'luci', na(s.luci || window.mintLuciVersion || ''));
 	}
 
 	/* ================================================================
@@ -624,8 +589,10 @@
 	/* ================================================================
 	 * Fetch + tick
 	 * ================================================================ */
-	function fetchData() {
-		var rpc = getRpc();
+	var fastFails = 0, slowFails = 0;
+
+	function fetchSnapshot(kind) {
+		var rpc = getRpc(kind);
 		if (!rpc) return Promise.reject(new Error('rpc-unavailable'));
 		return Promise.resolve(rpc()).then(function (data) {
 			if (!data || typeof data !== 'object') throw new Error('bad-payload');
@@ -633,25 +600,149 @@
 		});
 	}
 
-	function tick(forceAll) {
-		if (inFlight) return;
-		inFlight = true;
-		var now = Date.now();
-		fetchData().then(function (d) {
-			renderFast(d);
-			if (forceAll || now - lastMed >= REFRESH_MED) { renderMed(d); lastMed = now; }
-			if (forceAll || now - lastSlow >= REFRESH_SLOW) { renderSlow(d); lastSlow = now; }
+	function mergeFast(d) {
+		var slowNet = state.network || {};
+		var up = slowNet.uplink ? Object.assign({}, slowNet.uplink) : null;
+		var fn = d.network || {};
+		if (up) {
+			if (fn.rx_bytes != null) up.rx_bytes = fn.rx_bytes;
+			if (fn.tx_bytes != null) up.tx_bytes = fn.tx_bytes;
+			if (!up.device && fn.device) up.device = fn.device;
+		}
+		d.network = {
+			uplink: up,
+			public_ipv4: slowNet.public_ipv4 || null,
+			online: slowNet.online
+		};
+		return d;
+	}
+
+	function tickFast(force) {
+		if (!started || fastInFlight) return;
+		fastInFlight = true;
+		fetchSnapshot('fast').then(function (d) {
+			if (!started || document.hidden) return;
+			fastFails = 0;
 			clearError();
+			var m = mergeFast(d);
+			renderFast(m);
+			renderMed(m);
 		}).catch(function () {
+			if (!started) return;
+			fastFails++;
 			showError();
-		}).then(function () { inFlight = false; });
+			if (fastFails >= MAX_FAILURES) fallbackToNative();
+		}).then(function () { fastInFlight = false; });
+	}
+
+	function tickSlow(force) {
+		if (!started || slowInFlight) return;
+		var now = Date.now();
+		if (!force && lastSlow && (now - lastSlow) < REFRESH_SLOW - 250) return;
+		slowInFlight = true;
+		fetchSnapshot('slow').then(function (d) {
+			if (!started || document.hidden) return;
+			lastSlow = Date.now();
+			slowFails = 0;
+			clearError();
+			state.network = d.network || {};
+			state.system = d.system || {};
+			renderSlow(d);
+			if (!slowReady) {
+				slowReady = true;
+				hideNativeSections();
+			}
+		}).catch(function () {
+			if (!started) return;
+			slowFails++;
+			showError();
+			if (slowFails >= MAX_FAILURES) fallbackToNative();
+		}).then(function () { slowInFlight = false; });
 	}
 
 	function clearError() {
+		if (fastFails || slowFails)
+			return;
 		if (root) root.classList.remove('mint-ovd-error');
+		if (refs.errorText) {
+			refs.errorText.hidden = true;
+			refs.errorText.textContent = '';
+		}
 	}
 	function showError() {
 		if (root) root.classList.add('mint-ovd-error');
+		if (refs.errorText) {
+			refs.errorText.textContent = _('Dashboard data unavailable. Retrying…');
+			refs.errorText.hidden = false;
+		}
+	}
+
+	/* ================================================================
+	 * Native LuCI overview dedup (managed here, not by a global
+	 * document.documentElement observer in footer.ut)
+	 * ================================================================ */
+	var dedupObserver = null;
+
+	function nativeSectionKind(sec) {
+		var h = sec.querySelector(':scope > h3') || sec.querySelector('h3');
+		if (!h)
+			return null;
+		var txt = (h.textContent || '').replace(/[\u200b\u200c\u200d\ufeff\s]+/g, ' ').trim();
+		var groups = {
+			system: [_('System'), 'System', '系统'],
+			memory: [_('Memory'), 'Memory', '内存'],
+			storage: [_('Storage'), 'Storage', '存储']
+		};
+		for (var key in groups) {
+			if (groups[key].indexOf(txt) > -1)
+				return key;
+		}
+		return null;
+	}
+
+	function hideNativeSections() {
+		var v = document.getElementById('mz-view');
+		if (!v)
+			return;
+		var apply = function () {
+			v.querySelectorAll('.cbi-section').forEach(function (sec) {
+				if (!nativeSectionKind(sec))
+					return;
+				sec.classList.add('mint-dedup-hidden');
+				if (hiddenSections.indexOf(sec) < 0)
+					hiddenSections.push(sec);
+			});
+		};
+		apply();
+		if (window.MutationObserver && !dedupObserver) {
+			dedupObserver = new MutationObserver(function (muts) {
+				for (var i = 0; i < muts.length; i++) {
+					var added = muts[i].addedNodes;
+					for (var j = 0; j < added.length; j++) {
+						var n = added[j];
+						if (n.nodeType === 1 && (n.matches('.cbi-section') ||
+							(n.querySelector && n.querySelector('.cbi-section')))) {
+							apply();
+							return;
+						}
+					}
+				}
+			});
+			dedupObserver.observe(v, { childList: true, subtree: true });
+			observers.push(dedupObserver);
+		}
+	}
+
+	function restoreNativeSections() {
+		hiddenSections.forEach(function (sec) {
+			if (sec && sec.classList)
+				sec.classList.remove('mint-dedup-hidden');
+		});
+		hiddenSections = [];
+		if (dedupObserver) {
+			try { dedupObserver.disconnect(); } catch (e) {}
+			dedupObserver = null;
+		}
 	}
 
 	/* ================================================================
@@ -663,15 +754,11 @@
 		if (document.getElementById('mint-overview-dashboard')) return true;
 		buildDom();
 		view.insertBefore(root, view.firstChild);
-		/* signal the legacy overview.js enhancer to suppress its own
-		   core / system / network panels (this dashboard covers them).
-		   Set here so the flag is live even before start() wires timers. */
+		/* Kept for backwards compatibility with third-party page scripts
+		   that test this flag; the stock LuCI blocks stay in the DOM until
+		   the first successful slow snapshot (so a failed/denied RPC never
+		   blanks the overview). */
 		window.MintOverviewDashboardActive = true;
-		/* remove any legacy panels overview.js may have built first */
-		['mz-overview-panel', 'mz-sys-panel', 'mz-net-panel'].forEach(function (cls) {
-			var el = view.querySelector('.' + cls);
-			if (el && el.parentNode) el.parentNode.removeChild(el);
-		});
 		return true;
 	}
 
@@ -681,68 +768,53 @@
 		started = true;
 		window.MintOverviewDashboardActive = true;
 
-		/* refresh button */
-		if (refs.refresh) {
+		if (refs.refresh)
 			refs.refresh.addEventListener('click', onRefresh);
-		}
-		/* resize observer for canvases */
+
 		if (typeof ResizeObserver !== 'undefined') {
-			var ro = new ResizeObserver(function () { if (started) drawCharts(); });
+			var ro = new ResizeObserver(function () { if (started && !document.hidden) drawCharts(); });
 			ro.observe(root);
 			observers.push(ro);
 		} else {
-			var onRz = function () { if (started) drawCharts(); };
+			var onRz = function () { if (started && !document.hidden) drawCharts(); };
 			window.addEventListener('resize', onRz);
 			observers.push({ disconnect: function () { window.removeEventListener('resize', onRz); } });
 		}
-		/* navigation watcher: tear down when leaving Overview */
-		if (typeof MutationObserver !== 'undefined' && view) {
-			var mo = new MutationObserver(function () { watchdog(); });
-			mo.observe(view, { childList: true, subtree: false });
-			observers.push(mo);
-		}
-		/* visibility: throttle when hidden */
+
+		/* Hidden tabs must not keep polling. Stop both timers; on return
+		   paint immediately and restart the two cadences. */
 		visHandler = function () {
 			if (document.hidden) {
 				stopTimers();
-				timers.push(setInterval(function () { tick(true); }, REFRESH_SLOW));
-			} else {
+			} else if (started) {
 				stopTimers();
 				startTimers();
-				tick(true);
+				tickSlow(true);
+				tickFast(true);
 			}
 		};
 		document.addEventListener('visibilitychange', visHandler);
 
 		startTimers();
-		tick(true); /* immediate full paint */
+		tickSlow(true);   /* uplink, storage, board info */
+		tickFast(true);   /* immediate first paint */
 	}
 
 	function startTimers() {
-		timers.push(setInterval(function () { tick(false); }, REFRESH_FAST));
+		timers.push(setInterval(function () { tickFast(false); }, REFRESH_FAST));
+		timers.push(setInterval(function () { tickSlow(false); }, REFRESH_SLOW));
 	}
 	function stopTimers() {
 		timers.forEach(function (t) { clearInterval(t); });
 		timers = [];
 	}
 
-	function watchdog() {
-		var onOverview = document.body.getAttribute('data-page') === 'admin-status-overview';
-		if (!onOverview) {
-			/* left Overview (SPA nav or reload) - tear down fully so we
-			   never leak timers/observers and start clean next visit */
-			if (root && root.parentNode) destroy();
-		} else {
-			/* back on Overview and we are not mounted - restart */
-			if (!root || !root.parentNode) start();
-		}
-	}
-
 	function onRefresh() {
 		if (!refs.refresh || refs.refresh.disabled) return;
 		refs.refresh.disabled = true;
 		refs.refresh.classList.add('is-loading');
-		tick(true);
+		tickSlow(true);
+		tickFast(true);
 		setTimeout(function () {
 			if (refs.refresh) { refs.refresh.disabled = false; refs.refresh.classList.remove('is-loading'); }
 		}, 500);
@@ -752,6 +824,10 @@
 		stopTimers();
 		observers.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
 		observers = [];
+		if (dedupObserver) {
+			try { dedupObserver.disconnect(); } catch (e) {}
+			dedupObserver = null;
+		}
 		if (visHandler) { document.removeEventListener('visibilitychange', visHandler); visHandler = null; }
 		if (refs.refresh) refs.refresh.removeEventListener('click', onRefresh);
 		started = false;
@@ -760,8 +836,15 @@
 
 	function destroy() {
 		stop();
+		restoreNativeSections();
 		if (root && root.parentNode) root.parentNode.removeChild(root);
 		root = null; refs = {};
+	}
+
+	/* Three consecutive failures (including access denied) hand the page
+	   back to the stock LuCI overview with no dead dashboard left behind. */
+	function fallbackToNative() {
+		destroy();
 	}
 
 	/* ================================================================
@@ -776,21 +859,20 @@
 			return false;
 		}
 		if (tryStart()) return;
-		/* wait for overview content */
 		var bo = new MutationObserver(function () {
 			if (tryStart()) { bo.disconnect(); }
 		});
-		if (document.getElementById('mz-view')) {
-			bo.observe(document.getElementById('mz-view'), { childList: true, subtree: true });
+		var v = document.getElementById('mz-view');
+		if (v) {
+			bo.observe(v, { childList: true, subtree: true });
 			setTimeout(function () { bo.disconnect(); }, 20000);
 		} else {
 			document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 50); });
 		}
 	}
 
-	if (document.readyState === 'loading') {
+	if (document.readyState === 'loading')
 		document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 50); });
-	} else {
+	else
 		setTimeout(boot, 50);
-	}
 })();

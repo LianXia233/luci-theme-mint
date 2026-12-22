@@ -1,0 +1,24 @@
+{
+	"luci-mod-status": {
+		"description": "Mint theme dashboard telemetry (read-only system counters)",
+		"read": {
+			"ubus": {
+				"mintdash": [
+					"dashboard_fast",
+					"dashboard_slow"
+				]
+			}
+		}
+	},
+	"luci-theme-mint": {
+		"description": "Mint theme dashboard telemetry (read-only system counters)",
+		"read": {
+			"ubus": {
+				"mintdash": [
+					"dashboard_fast",
+					"dashboard_slow"
+				]
+			}
+		}
+	}
+}

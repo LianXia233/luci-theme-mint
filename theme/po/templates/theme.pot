@@ -440,3 +440,7 @@ msgstr ""
 #: htdocs/luci-static/mint/overview-mobile.js
 msgid "Model"
 msgstr ""
+
+#: htdocs/luci-static/mint/overview-dashboard.js
+msgid "Dashboard data unavailable. Retrying…"
+msgstr ""

@@ -281,8 +281,26 @@ so 3 columns
 }
 
 /* ---- error hint (RPC failing) ---- */
-.mint-overview-dashboard.mint-ovd-error .mint-ovd-title::after {
-	content: " · RPC " attr(data-x);
+.mint-ovd-error-text {
+	display: inline-flex;
+	align-items: center;
+	margin-left: auto;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	color: var(--mz-color-danger, #d9484f);
+	background: rgba(217, 72, 79, .10);
+}
+
+.mint-ovd-error-text[hidden] {
+	display: none;
+}
+
+/* Native LuCI overview sections superseded by this dashboard. Applied
+   only after the first successful slow snapshot, and removed on destroy
+   or fallback so the stock blocks are never left hidden. */
+.mint-dedup-hidden {
+	display: none !important;
 }
 
 /* ================================================================

@@ -445,3 +445,7 @@ msgstr "平均负载"
 #: htdocs/luci-static/mint/overview-mobile.js
 msgid "Model"
 msgstr "型号"
+
+#: htdocs/luci-static/mint/overview-dashboard.js
+msgid "Dashboard data unavailable. Retrying…"
+msgstr "仪表盘数据不可用，正在重试…"

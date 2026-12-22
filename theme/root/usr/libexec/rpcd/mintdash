@@ -1,0 +1,325 @@
+#!/bin/sh
+# mintdash - Mint Overview Dashboard ubus backend
+# Copyright (C) 2026 LianXia233
+# Licensed to the public under the GNU General Public License v3.0.
+#
+# Owned by luci-theme-mint so Status > Overview degrades to the stock LuCI
+# panels instead of failing when luci-app-mint-wallpaper is not installed.
+#
+# Methods:
+#   dashboard_fast - 1 s poll: /proc and /sys counters read with shell
+#                    builtins only (no fork per sample).
+#   dashboard_slow - 15 s poll: uplink/gateway, storage, board info cache
+#                    and a non-blocking background refresh of the public IP.
+#
+# The frontend merges the two snapshots. Network byte counters in the fast
+# payload use the uplink device cached by the last slow call.
+
+DEV_FILE="/tmp/mintdash-dev"
+SYS_CACHE="/tmp/mintdash-system.json"
+SYS_TS="/tmp/mintdash-system.ts"
+IP_CACHE="/tmp/mint_public_ip"
+IP_LOCK="/tmp/mintdash-ip.lock"
+SYS_TTL=3600
+IP_TTL=300
+
+json_escape() {
+	printf '%s' "$1" | sed -e 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037'
+}
+
+safe_name() {
+	case "$1" in
+		*[!A-Za-z0-9_.-]*)
+			printf '%s' "$1" | tr -cd 'A-Za-z0-9_.-'
+			;;
+		*)
+			printf '%s' "$1"
+			;;
+	esac
+}
+
+int_or_null() {
+	case "$1" in
+		''|*[!0-9-]*) printf 'null' ;;
+		*) printf '%s' "$1" ;;
+	esac
+}
+
+read_first() {
+	# read_first <file> -> RD; stays in the current shell (no fork/cat)
+	RD=""
+	[ -r "$1" ] || return 1
+	IFS= read -r RD < "$1" 2>/dev/null || [ -n "$RD" ] || return 1
+	return 0
+}
+
+mint_dash_fast() {
+	# ---- CPU (raw counters; frontend computes usage delta) ----
+	stat_json="null"
+	if [ -r /proc/stat ]; then
+		IFS= read -r _line < /proc/stat 2>/dev/null || _line=""
+		if [ -n "$_line" ]; then
+			set -- $_line
+			[ "${1:-}" = "cpu" ] && shift
+			_arr=""
+			_n=0
+			for _v in "$@"; do
+				case "$_v" in
+					''|*[!0-9]*) continue ;;
+				esac
+				[ "$_n" -ge 8 ] && break
+				[ -n "$_arr" ] && _arr="$_arr,"
+				_arr="$_arr$_v"
+				_n=$((_n + 1))
+			done
+			[ -n "$_arr" ] && stat_json="[$_arr]"
+		fi
+	fi
+
+	cores=0
+	if [ -r /proc/cpuinfo ]; then
+		while IFS= read -r _l; do
+			case "$_l" in
+				processor*) cores=$((cores + 1)) ;;
+			esac
+		done < /proc/cpuinfo
+	fi
+
+	freq=""
+	read_first /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq && freq="$RD"
+	[ -z "$freq" ] && read_first /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq && freq="$RD"
+
+	# ---- Memory (single bash/ash builtin read loop) ----
+	mem_total=0; mem_avail=""; mem_free=0; mem_buffers=0; mem_cached=0
+	if [ -r /proc/meminfo ]; then
+		while read -r _k _v _u; do
+			case "$_k" in
+				MemTotal:) mem_total="$_v" ;;
+				MemAvailable:) mem_avail="$_v" ;;
+				MemFree:) mem_free="$_v" ;;
+				Buffers:) mem_buffers="$_v" ;;
+				Cached:) mem_cached="$_v" ;;
+			esac
+		done < /proc/meminfo
+	fi
+	[ -z "$mem_avail" ] && mem_avail=$((mem_free + mem_buffers + mem_cached))
+
+	# ---- Temperature (thermal zones + hwmon; millidegrees) ----
+	temps=""
+	for _z in /sys/class/thermal/thermal_zone*/type; do
+		[ -f "$_z" ] || continue
+		read_first "$_z" || continue
+		_name="$(safe_name "$RD")"
+		_tf="${_z%/type}/temp"
+		read_first "$_tf" || continue
+		case "$RD" in
+			''|*[!0-9-]*) continue ;;
+		esac
+		[ -n "$temps" ] && temps="$temps,"
+		temps="$temps{\"name\":\"$_name\",\"temp_mc\":$RD}"
+	done
+	for _h in /sys/class/hwmon/hwmon*; do
+		[ -d "$_h" ] || continue
+		hn=""
+		read_first "$_h/name" && hn="$(safe_name "$RD")"
+		for _f in "$_h"/*_input; do
+			[ -f "$_f" ] || continue
+			_b="${_f##*/}"
+			_lbl="${_b%_input}"
+			case "$_lbl" in
+				temp*) ;;
+				*) continue ;;
+			esac
+			read_first "$_f" || continue
+			case "$RD" in
+				''|*[!0-9-]*) continue ;;
+			esac
+			[ -n "$temps" ] && temps="$temps,"
+			temps="$temps{\"name\":\"${hn:+${hn}_}${_lbl}\",\"temp_mc\":$RD}"
+		done
+	done
+
+	# ---- Load / Uptime / Conntrack ----
+	l1=0; l5=0; l15=0
+	if [ -r /proc/loadavg ]; then
+		IFS=' ' read -r l1 l5 l15 _rest < /proc/loadavg 2>/dev/null || true
+	fi
+	up=0
+	if [ -r /proc/uptime ]; then
+		IFS=' ' read -r _up _rest < /proc/uptime 2>/dev/null && up="${_up%%.*}"
+	fi
+	cc=""; cm=""
+	read_first /proc/sys/net/netfilter/nf_conntrack_count && cc="$RD"
+	read_first /proc/sys/net/netfilter/nf_conntrack_max && cm="$RD"
+
+	# ---- Network byte counters on the cached uplink device ----
+	dev=""
+	read_first "$DEV_FILE" && dev="$RD"
+	rxb="null"; txb="null"
+	if [ -n "$dev" ] && [ -r "/sys/class/net/$dev/statistics/rx_bytes" ]; then
+		read_first "/sys/class/net/$dev/statistics/rx_bytes" && rxb="$(int_or_null "$RD")"
+		read_first "/sys/class/net/$dev/statistics/tx_bytes" && txb="$(int_or_null "$RD")"
+	fi
+
+	printf '{"cpu":{"cores":%d,"freq_khz":%s,"stat":%s},"memory":{"total_kb":%s,"available_kb":%s,"free_kb":%s,"buffers_kb":%s,"cached_kb":%s},"temperature":[%s],"load":{"m1":%s,"m5":%s,"m15":%s},"uptime":%s,"conntrack":{"count":%s,"max":%s},"network":{"device":"%s","rx_bytes":%s,"tx_bytes":%s}}\n' \
+		"$cores" "$(int_or_null "$freq")" "$stat_json" \
+		"${mem_total:-0}" "${mem_avail:-0}" "${mem_free:-0}" "${mem_buffers:-0}" "${mem_cached:-0}" \
+		"$temps" "${l1:-0}" "${l5:-0}" "${l15:-0}" "${up:-0}" \
+		"$(int_or_null "$cc")" "$(int_or_null "$cm")" \
+		"$dev" "$rxb" "$txb"
+}
+
+# Background public-IP refresh: never blocks the RPC. The cached value is
+# returned immediately and a single curl runs at most once per IP_TTL.
+refresh_public_ip() {
+	[ -x /usr/bin/curl ] || return 0
+	curl -s --connect-timeout 2 --max-time 3 ipv4.im 2>/dev/null \
+		| tr -d '\r\n ' > /tmp/mintdash-ip.$$ 2>/dev/null || true
+	_ip="$(cat /tmp/mintdash-ip.$$ 2>/dev/null)"
+	case "$_ip" in
+		*[!0-9.]*|'') ;;
+		*.*.*.*)
+			_now="$(date +%s 2>/dev/null)"
+			printf '%s %s\n' "$_ip" "${_now:-0}" > "$IP_CACHE.tmp.$$" 2>/dev/null \
+				&& mv -f "$IP_CACHE.tmp.$$" "$IP_CACHE" 2>/dev/null
+			;;
+	esac
+	rm -f /tmp/mintdash-ip.$$
+	rmdir "$IP_LOCK" 2>/dev/null || true
+}
+
+get_public_ip() {
+	_now="$1"
+	pip=""
+	if [ -r "$IP_CACHE" ]; then
+		IFS=' ' read -r pip _pts < "$IP_CACHE" 2>/dev/null || true
+	fi
+	fresh=0
+	if [ -n "$pip" ] && [ -n "${_pts:-}" ] && [ -n "$_now" ]; then
+		_age=$((_now - _pts))
+		[ "$_age" -ge 0 ] && [ "$_age" -lt "$IP_TTL" ] && fresh=1
+	fi
+	if [ "$fresh" -eq 0 ] && mkdir "$IP_LOCK" 2>/dev/null; then
+		( refresh_public_ip ) >/dev/null 2>&1 &
+	fi
+	if [ -n "$pip" ]; then
+		printf '"%s"' "$(json_escape "$pip")"
+	else
+		printf 'null'
+	fi
+}
+
+load_system_json() {
+	_now="$1"
+	_ts=""
+	[ -r "$SYS_TS" ] && IFS= read -r _ts < "$SYS_TS" 2>/dev/null
+	if [ -s "$SYS_CACHE" ] && [ -n "$_ts" ] && [ -n "$_now" ] && [ $((_now - _ts)) -ge 0 ] && [ $((_now - _ts)) -lt "$SYS_TTL" ]; then
+		cat "$SYS_CACHE"
+		return
+	fi
+
+	board="$(ubus call system board 2>/dev/null)"
+	jf() { printf '%s' "$board" | jsonfilter -e "$1" 2>/dev/null; }
+	hostname="$(jf '@.hostname')"
+	model="$(jf '@.model')"
+	board_name="$(jf '@.board_name')"
+	system_arch="$(jf '@.system')"
+	target="$(jf '@.release.target')"
+	dist="$(jf '@.release.distribution')"
+	ver="$(jf '@.release.version')"
+	rev="$(jf '@.release.revision')"
+	kernel="$(jf '@.kernel')"
+	openwrt=""
+	if [ -r /etc/openwrt_release ]; then
+		openwrt="$(. /etc/openwrt_release 2>/dev/null; printf '%s' "${DISTRIB_DESCRIPTION:-}")"
+	fi
+	luci_ver=""
+	if [ -r /usr/lib/lua/luci/version.lua ]; then
+		luci_ver="$(grep '^luciversion' /usr/lib/lua/luci/version.lua 2>/dev/null | sed "s/.*= *//; s/[\"']//g")"
+	fi
+	system_json=$(printf '{"hostname":"%s","model":"%s","board_name":"%s","arch":"%s","target":"%s","distribution":"%s","version":"%s","revision":"%s","kernel":"%s","openwrt":"%s","luci":"%s"}' \
+		"$(json_escape "$hostname")" "$(json_escape "$model")" "$(json_escape "$board_name")" \
+		"$(json_escape "$system_arch")" "$(json_escape "$target")" "$(json_escape "$dist")" \
+		"$(json_escape "$ver")" "$(json_escape "$rev")" "$(json_escape "$kernel")" \
+		"$(json_escape "$openwrt")" "$(json_escape "$luci_ver")")
+	printf '%s\n' "$system_json" > "$SYS_CACHE.tmp.$$" 2>/dev/null \
+		&& mv -f "$SYS_CACHE.tmp.$$" "$SYS_CACHE" 2>/dev/null
+	[ -n "$_now" ] && printf '%s\n' "$_now" > "$SYS_TS" 2>/dev/null
+	printf '%s' "$system_json"
+}
+
+mint_dash_slow() {
+	now="$(date +%s 2>/dev/null)"
+
+	# ---- Storage (writable layer at /) ----
+	storage_json="null"
+	storage_line="$(df -k / 2>/dev/null | awk 'NR==2')"
+	if [ -n "$storage_line" ]; then
+		set -- $storage_line
+		_stotal="${2:-}"; _sused="${3:-}"; _savail="${4:-}"; _spct="${5:-0}"
+		_spct="${_spct%\%}"
+		case "$_stotal" in
+			''|*[!0-9]*) ;;
+			*)
+				storage_json=$(printf '{"filesystem":"%s","total_kb":%s,"used_kb":%s,"avail_kb":%s,"use_pct":%s,"mount":"/"}' \
+					"$(json_escape "${1:-/}")" "$_stotal" "${_sused:-0}" "${_savail:-0}" "${_spct:-0}")
+				;;
+		esac
+	fi
+
+	# ---- Network uplink (dynamic, never hard-coded) ----
+	dump="$(ubus call network.interface dump 2>/dev/null)"
+	uplink_json="null"
+	online=false
+	if [ -n "$dump" ]; then
+		ifname="$(printf '%s' "$dump" | jsonfilter -e '@.interface[@.route[@.target="0.0.0.0"]].interface' 2>/dev/null | head -n1)"
+		[ -z "$ifname" ] && ifname="$(printf '%s' "$dump" | jsonfilter -e '@.interface[@.route[@.target="::"]].interface' 2>/dev/null | head -n1)"
+		if [ -n "$ifname" ]; then
+			online=true
+			q() { printf '%s' "$dump" | jsonfilter -e "$1" 2>/dev/null; }
+			proto="$(q "@.interface[@.interface=\"$ifname\"].proto")"
+			dev="$(q "@.interface[@.interface=\"$ifname\"].l3_device")"
+			[ -z "$dev" ] && dev="$(q "@.interface[@.interface=\"$ifname\"].device")"
+			ipv4="$(q "@.interface[@.interface=\"$ifname\"][\"ipv4-address\"][0].address")"
+			ipv4m="$(q "@.interface[@.interface=\"$ifname\"][\"ipv4-address\"][0].mask")"
+			ipv6="$(q "@.interface[@.interface=\"$ifname\"][\"ipv6-address\"][0].address")"
+			[ -z "$ipv6" ] && [ -n "$dev" ] && ipv6="$(q "@.interface[@.l3_device=\"$dev\"][\"ipv6-address\"][0].address" | head -n1)"
+			gw="$(q "@.interface[@.interface=\"$ifname\"].route[@.target=\"0.0.0.0\"].nexthop")"
+			[ -z "$gw" ] && gw="$(q "@.interface[@.interface=\"$ifname\"].route[@.target=\"::\"].nexthop")"
+			metric="$(q "@.interface[@.interface=\"$ifname\"].metric")"
+			rxb="null"; txb="null"
+			if [ -n "$dev" ] && [ -r "/sys/class/net/$dev/statistics/rx_bytes" ]; then
+				read_first "/sys/class/net/$dev/statistics/rx_bytes" && rxb="$(int_or_null "$RD")"
+				read_first "/sys/class/net/$dev/statistics/tx_bytes" && txb="$(int_or_null "$RD")"
+			fi
+			uplink_json=$(printf '{"name":"%s","device":"%s","proto":"%s","ipv4":"%s","ipv4_mask":%s,"ipv6":"%s","gateway":"%s","metric":%s,"rx_bytes":%s,"tx_bytes":%s}' \
+				"$(json_escape "$ifname")" "$(json_escape "$dev")" "$(json_escape "$proto")" \
+				"$(json_escape "$ipv4")" "$(int_or_null "$ipv4m")" "$(json_escape "$ipv6")" "$(json_escape "$gw")" \
+				"$(int_or_null "$metric")" "$rxb" "$txb")
+			if [ -n "$dev" ]; then
+				printf '%s' "$dev" > "$DEV_FILE.tmp.$$" 2>/dev/null && mv -f "$DEV_FILE.tmp.$$" "$DEV_FILE" 2>/dev/null
+			fi
+		fi
+	fi
+	[ "$online" = true ] || rm -f "$DEV_FILE" 2>/dev/null
+
+	public_json="$(get_public_ip "$now")"
+	network_json=$(printf '{"uplink":%s,"public_ipv4":%s,"online":%s}' "$uplink_json" "$public_json" "$online")
+	system_json="$(load_system_json "$now")"
+
+	printf '{"storage":%s,"network":%s,"system":%s}\n' "$storage_json" "$network_json" "$system_json"
+}
+
+case "$1" in
+	list)
+		echo '{"dashboard_fast":{},"dashboard_slow":{}}'
+		;;
+	call)
+		case "$2" in
+			dashboard_fast) mint_dash_fast ;;
+			dashboard_slow) mint_dash_slow ;;
+			*) echo '{"error":"invalid method"}' ;;
+		esac
+		;;
+esac
+exit 0
