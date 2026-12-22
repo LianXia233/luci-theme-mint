@@ -42,8 +42,9 @@ CHECK_PAGES = [
 # 2026-10-19: pages load the CSS layers directly (header.ut <link> tags,
 # dynamic ?v=); cascade.css is only a fallback aggregate, so assert on
 # the layer link instead.
+# Packaged payloads ship mint-admin.min.css; unbuilt dev trees fall back to the
+# 13 layer links including css/tokens.css. Either one is healthy.
 MUST_HAVE = [
-    'css/tokens.css',
     'mz-sidebar',
     'mainmenu',
 ]
@@ -86,14 +87,15 @@ def inspect(c):
     cmd = r"""python3 - <<'PY'
 import io, sys
 s = io.open('/tmp/mz-page.html', encoding='utf-8', errors='replace').read()
-must = ['css/tokens.css', 'mz-sidebar', 'mainmenu']
+must = ['mz-sidebar', 'mainmenu']
 bad  = ['ucode:', 'Syntax error', 'Failed to render', 'Attempt to index']
 print('LEN', len(s))
 for m in must:
     print(('HAVE  ' if m in s else 'MISS  ') + m)
+print(('HAVE  ' if ('css/mint-admin.min.css' in s or 'css/tokens.css' in s) else 'MISS  ') + 'css bundle')
 for b in bad:
     print(('BAD!  ' if b in s else 'clean ') + b)
-for k in ['mintWallpaper', 'data-theme', 'mz-has-wallpaper', 'mz-menu-icon', 'css/tokens.css']:
+for k in ['mintWallpaper', 'data-theme', 'mz-has-wallpaper', 'mz-menu-icon', 'css/mint-admin.min.css', 'css/tokens.css']:
     print(('HAVE  ' if k in s else '----  ') + k)
 PY"""
     rc, out, err = run(c, cmd)

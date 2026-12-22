@@ -82,6 +82,9 @@ jobs:
             --out dist \
             --workdir build
 
+      - name: DOM / asset contract tests
+        run: node --test tests/dom-contract.test.mjs
+
       - name: Verify package metadata and payload
         run: bash scripts/verify-package.sh --dir dist --expect-arch all
 
