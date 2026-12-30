@@ -31,10 +31,14 @@ LUCI_DEPENDS:=+luci-base +curl
 PKG_LICENSE:=GPL-3.0-only
 PKG_MAINTAINER:=LianXia233 <LianXia233@users.noreply.github.com>
 
-# See theme/Makefile for the provenance rationale: PKG_VERSION left empty for
-# plain feed builds (stock findrev), CI injects this repository's revision.
-PKG_VERSION ?=
-PKG_PO_VERSION ?=
+# See theme/Makefile for the provenance rationale: PKG_VERSION and
+# PKG_PO_VERSION stay UNDEFINED here (an empty `?=` still counts as a
+# definition and suppresses luci.mk's PKG_SRC_VERSION / PKG_PO_VERSION
+# defaults), so plain in-feed builds derive findrev versions and
+# luci-i18n-mint-wallpaper-zh-cn gets a non-empty VERSION. SDK CI
+# (scripts/build-package.sh) only builds/injects the theme package; the
+# wallpaper release packages are versioned by scripts/build-direct.sh,
+# which does not include luci.mk.
 
 # /etc/config/mint is SHIPPED as defaults and WRITTEN AT RUNTIME by the
 # wallpaper settings page. Without this define the package manager owns it as
