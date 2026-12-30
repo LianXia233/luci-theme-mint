@@ -1,0 +1,750 @@
+/*
+ * mint - Mint dashboard Mint skin (refactored & beautified for Mint shell)
+ * Copyright (C) 2026 LianXia233
+ * SPDX-License-Identifier: GPL-3.0-only
+ *
+ * Scope: Mint's dashboard view (luci-app-mint-dashboard, .vt-app) running INSIDE
+ * Mint's native shell (menu-mint.js, Mint header/sidebar/topbar). No Mint
+ * theme shell, fonts or palette files are involved.
+ *
+ * Cascade notes:
+ *  - Mint loads app.css through document.adoptedStyleSheets, which sits
+ *    AFTER ordinary <link> sheets in the cascade. Every structural override
+ *    below therefore carries `html body .vt-app` specificity so it wins
+ *    over `.vt-app ...` rules inside app.css.
+ *  - app.css maps --v-* to --vt-* and never assigns --v-* itself, so setting
+ *    --v-* on <html> cleanly re-themes every surface, chip, wire and chart.
+ *  - All colours resolve through Mint's --mz-color-* tokens, so Mint's
+ *    light / dark / auto (data-theme) switch updates the dashboard live.
+ */
+
+/* ------------------------------------------------------------ 1. tokens */
+
+html {
+	--v-surface: var(--mz-color-surface);
+	--v-surface-2: var(--mz-color-surface-2);
+	--v-surface-3: var(--mz-color-surface-strong);
+	--v-surface-4: var(--mz-color-surface-strong);
+	--v-line: var(--mz-color-border);
+	--v-line-2: color-mix(in srgb, var(--mz-color-border) 55%, var(--mz-color-text-muted) 45%);
+	--v-text: var(--mz-color-text);
+	--v-text-2: color-mix(in srgb, var(--mz-color-text) 82%, var(--mz-color-text-muted) 18%);
+	--v-text-3: var(--mz-color-text-muted);
+
+	--v-accent: var(--mz-color-primary);
+	--v-accent-ink: #ffffff;
+	--v-accent-fill: var(--mz-color-primary);
+	--v-accent-fill-hover: var(--mz-color-primary-hover);
+	--v-accent-fill-ink: #ffffff;
+	--v-accent-soft: var(--mz-color-primary-soft);
+	--v-accent-line: rgba(15, 181, 165, .34);
+	--v-accent-text: var(--mz-color-primary-strong);
+	--v-focus: var(--mz-color-primary);
+
+	--v-ok: var(--mz-color-success);
+	--v-ok-soft: var(--mz-color-success-soft);
+	--v-warn: var(--mz-color-warning);
+	--v-warn-soft: var(--mz-color-warning-soft);
+	--v-err: var(--mz-color-danger);
+	--v-err-soft: var(--mz-color-danger-soft);
+	--v-info: var(--mz-color-info);
+	--v-info-soft: var(--mz-color-info-soft);
+	--v-meter: var(--mz-color-primary);
+
+	/* Mint chart palette: mint teal, sky cyan, sky blue, warm amber, violet */
+	--v-chart-1: #0fb5a5;
+	--v-chart-2: #19b6ed;
+	--v-chart-3: #f59e0b;
+	--v-chart-4: #6366f1;
+	--v-chart-5: #ec4899;
+	--v-chart-grid: rgba(15, 23, 42, .07);
+	--v-chart-fill-opacity: .18;
+
+	--v-font: var(--mz-font-sans, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif);
+	--v-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+	--v-fs-micro: .75rem;
+	--v-fs-sm: .8125rem;
+	--v-fs-base: .875rem;
+	--v-fs-md: .9375rem;
+	--v-fs-lg: 1.0625rem;
+	--v-fs-xl: 1.25rem;
+	--v-fs-2xl: 1.55rem;
+
+	--v-r-xs: 4px;
+	--v-r-sm: 7px;
+	--v-r: 10px;
+	--v-r-lg: 14px;
+	--v-r-xl: 16px;
+	--v-ctl-h: 2.25rem;
+	--v-card-px: 1.125rem;
+	--v-card-py: 1rem;
+
+	--v-hover: var(--mz-color-primary-soft);
+	--v-seg-bg: var(--mz-color-surface-2);
+	--v-seg-on: var(--mz-color-surface);
+	--v-seg-on-ring: 0 0 0 1px rgba(15, 181, 165, .4), 0 1px 3px rgba(15, 23, 42, .08);
+	--v-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(15, 181, 165, .06);
+	--v-shadow-raise: 0 8px 24px rgba(16, 24, 40, .10), 0 2px 8px rgba(15, 181, 165, .08);
+	--v-shadow-pop: 0 18px 48px rgba(16, 24, 40, .16), 0 4px 12px rgba(15, 181, 165, .10);
+	--v-scrim: rgba(15, 23, 42, .42);
+	--v-stick-top: 3rem;
+	--v-z-drawer: 2000;
+}
+
+html[data-theme="dark"] {
+	--v-accent: var(--mz-color-primary);
+	--v-accent-ink: #0b2420;
+	--v-accent-fill: var(--mz-color-primary);
+	--v-accent-fill-hover: var(--mz-color-primary-hover);
+	--v-accent-fill-ink: #0b2420;
+	--v-accent-text: var(--mz-color-primary);
+	--v-accent-line: rgba(79, 209, 197, .38);
+	--v-text-2: color-mix(in srgb, var(--mz-color-text) 86%, var(--mz-color-text-muted) 14%);
+	--v-chart-grid: rgba(255, 255, 255, .08);
+	--v-chart-1: #4fd1c5;
+	--v-chart-2: #57c8f0;
+	--v-chart-3: #fbbf24;
+	--v-chart-4: #818cf8;
+	--v-chart-5: #f472b6;
+	--v-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 14px rgba(0, 0, 0, .20);
+	--v-shadow-raise: 0 8px 24px rgba(0, 0, 0, .45);
+	--v-shadow-pop: 0 18px 48px rgba(0, 0, 0, .55);
+}
+
+/* ------------------------------------------ 2. outer Mint view wrapper */
+
+/* On pages hosting the Mint dashboard (admin/dashboard, firewall
+   overview), let the dashboard's own Mint glass tiles be the visual cards
+   instead of nesting a second card grid inside Mint's single-sheet frame.
+   backdrop-filter is explicitly cleared so position:fixed drawers anchor
+   to the viewport, never to the content sheet. */
+html body .mz-view:has(> .vt-app),
+html body .mz-view:has(.vt-app) {
+	background: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	padding: 0;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	transform: none !important;
+	filter: none !important;
+	overflow: visible;
+}
+
+html body .mz-view:has(.vt-app) > #tabmenu:empty {
+	display: none;
+}
+
+html body .vt-app {
+	max-width: 100%;
+	min-width: 0;
+	color: var(--v-text);
+	font-family: var(--v-font);
+}
+
+html body .vt-app .vt-body {
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* ---------------------------------------------- 3. header & health row */
+
+html body .vt-app .vt-head {
+	margin: .25rem 0 1rem;
+	gap: 1rem;
+	align-items: center;
+}
+
+html body .vt-app .vt-headline {
+	color: var(--mz-color-text);
+	font-weight: 700;
+	letter-spacing: -.02em;
+}
+
+html body .vt-app .vt-subline,
+html body .vt-app .vt-hint {
+	color: var(--mz-color-text-muted);
+}
+
+html body .vt-app .vt-health {
+	gap: .75rem;
+	margin-bottom: 1rem;
+}
+
+html body .vt-app .vt-health .vt-chip {
+	background: var(--mz-color-surface);
+	border: 1px solid var(--mz-color-border);
+	border-radius: var(--mz-radius-md);
+	box-shadow: var(--v-shadow);
+	padding: .8rem .95rem;
+	min-width: 0;
+	transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+html body .vt-app .vt-health .vt-chip:hover {
+	border-color: var(--v-accent-line);
+	box-shadow: var(--v-shadow-raise);
+}
+
+html body .vt-app .vt-health .vt-chip-value {
+	color: var(--mz-color-text);
+	font-variant-numeric: tabular-nums;
+}
+
+html body .vt-app .vt-health .vt-chip-bar {
+	border-radius: var(--mz-radius-pill);
+	overflow: hidden;
+}
+
+html body .vt-app .vt-health .vt-chip-bar .vt-bar-fill {
+	background-color: var(--mz-color-primary);
+}
+
+/* ------------------------------------------------------- 4. glass tiles */
+
+html body .vt-app .vt-tile {
+	background: var(--mz-color-surface);
+	border: 1px solid var(--mz-color-border);
+	border-radius: var(--mz-radius-lg);
+	box-shadow: var(--v-shadow);
+	min-width: 0;
+	transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+html body .vt-app .vt-tile:hover {
+	border-color: color-mix(in srgb, var(--mz-color-border) 40%, rgba(15, 181, 165, .38) 60%);
+}
+
+/* Hero (network path) carries Mint's signature asymmetric corner radius */
+html body .vt-app .vt-tile.vt-hero,
+html body .vt-app .vt-hero {
+	border-radius: var(--mz-radius-card);
+	box-shadow: var(--mz-lift-card), var(--mz-shadow-sm);
+}
+
+html body .vt-app .vt-tile-head {
+	border-bottom: 1px solid color-mix(in srgb, var(--mz-color-border) 65%, transparent);
+	padding-bottom: .6rem;
+	margin-bottom: .85rem;
+}
+
+html body .vt-app .vt-hero > .vt-tile-head {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+html body .vt-app .vt-tile-title {
+	color: var(--mz-color-text);
+	font-weight: 650;
+	letter-spacing: -.01em;
+}
+
+html body .vt-app .vt-tile-title .vt-ico {
+	color: var(--mz-color-primary);
+}
+
+html body .vt-app .vt-tile-extra {
+	color: var(--mz-color-text-muted);
+}
+
+/* Soft KPI / info inner cards inside tiles */
+html body .vt-app .vt-sens,
+html body .vt-app .vt-row,
+html body .vt-app .vt-leaf-row {
+	border-radius: var(--mz-radius-sm);
+}
+
+html body .vt-app .vt-cell,
+html body .vt-app .vt-kv {
+	min-width: 0;
+}
+
+html body .vt-app .vt-kv > dt,
+html body .vt-app .vt-kv > .vt-k {
+	color: var(--mz-color-text-muted);
+}
+
+html body .vt-app .vt-kv > dd,
+html body .vt-app .vt-kv > .vt-v {
+	color: var(--mz-color-text);
+}
+
+/* Topology nodes: Mint frosted pills/cards with teal active accents */
+html body .vt-app .vt-node {
+	background: var(--mz-color-surface-2);
+	border-color: var(--mz-color-border);
+	border-radius: var(--mz-radius-md);
+	box-shadow: var(--mz-shadow-sm);
+}
+
+html body .vt-app .vt-node:hover {
+	border-color: var(--v-accent-line);
+	background: var(--mz-color-surface);
+}
+
+html body .vt-app .vt-node-title {
+	color: var(--mz-color-text);
+	font-weight: 600;
+}
+
+html body .vt-app .vt-node-sub,
+html body .vt-app .vt-node-net,
+html body .vt-app .vt-link-label,
+html body .vt-app .vt-link-rate {
+	color: var(--mz-color-text-muted);
+}
+
+html body .vt-app .vt-ico,
+html body .vt-app .vt-node-ico {
+	color: var(--mz-color-primary);
+}
+html body .vt-app .vt-node-ico svg.vt-ico { color: inherit; }
+
+/* ---------------------------------------------------- 5. tables & links */
+
+html body .vt-app a {
+	color: var(--v-accent-text);
+	text-decoration: none;
+}
+
+html body .vt-app a:hover {
+	color: var(--mz-color-primary-hover);
+	text-decoration: underline;
+}
+
+html body .vt-app table,
+html body .vt-app .vt-ctable {
+	color: var(--mz-color-text);
+	border-color: var(--mz-color-border);
+}
+
+html body .vt-app th {
+	color: var(--mz-color-text-muted);
+	font-weight: 600;
+	border-bottom-color: var(--mz-color-border);
+	background: var(--mz-color-surface-2);
+}
+
+html body .vt-app td,
+html body .vt-app th {
+	border-color: color-mix(in srgb, var(--mz-color-border) 75%, transparent);
+}
+
+html body .vt-app tr:hover td,
+html body .vt-app .vt-row:hover {
+	background-color: color-mix(in srgb, var(--mz-color-primary-soft) 60%, transparent);
+}
+
+html body .vt-app code,
+html body .vt-app .vt-num,
+html body .vt-app .vt-cl-num {
+	font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------- 6. buttons & pills */
+
+html body .vt-app .vt-btn {
+	background: var(--mz-color-surface);
+	color: var(--mz-color-text);
+	border: 1px solid var(--mz-color-border);
+	border-radius: var(--mz-radius-sm);
+	min-height: var(--vt-ctl);
+	transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+html body .vt-app .vt-btn:hover:not(:disabled) {
+	background: var(--mz-color-primary-soft);
+	border-color: var(--v-accent-line);
+	color: var(--mz-color-primary-strong);
+}
+
+html[data-theme="dark"] body .vt-app .vt-btn:hover:not(:disabled) {
+	color: var(--mz-color-primary);
+}
+
+html body .vt-app .vt-btn.vt-pri,
+html body .vt-app .vt-btn-primary,
+html body .vt-app .vt-btn[data-pri] {
+	background: var(--mz-color-primary);
+	border-color: var(--mz-color-primary);
+	color: var(--v-accent-ink);
+}
+
+html body .vt-app .vt-btn:focus-visible,
+html body .vt-app button:focus-visible,
+html body .vt-app input:focus-visible,
+html body .vt-app select:focus-visible {
+	outline: 2px solid var(--mz-color-primary);
+	outline-offset: 2px;
+}
+
+html body .vt-app input[type="text"],
+html body .vt-app input[type="search"],
+html body .vt-app input:not([type]),
+html body .vt-app select {
+	background: var(--mz-color-surface-2);
+	color: var(--mz-color-text);
+	border: 1px solid var(--mz-color-border);
+	border-radius: var(--mz-radius-sm);
+	min-height: var(--vt-ctl);
+}
+
+html body .vt-app input:focus,
+html body .vt-app select:focus {
+	border-color: var(--mz-color-primary);
+	background: var(--mz-color-surface);
+}
+
+/* Drawer, modal and popovers keep opaque Mint surfaces */
+html body .vt-app .vt-drawer,
+html body .vt-app [role="dialog"] {
+	background: var(--mz-color-surface);
+	color: var(--mz-color-text);
+	border-color: var(--mz-color-border);
+	box-shadow: var(--v-shadow-pop);
+}
+
+/* ------------------------------------------------- 7. mobile & narrow */
+
+@media (max-width: 960px) {
+	html body .vt-app .vt-health {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .625rem;
+	}
+}
+
+@media (max-width: 720px) {
+	html body .vt-app .vt-head {
+		margin-top: 0;
+		gap: .625rem;
+		flex-wrap: wrap;
+	}
+	html body .vt-app .vt-health {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .5rem;
+	}
+	html body .vt-app .vt-health .vt-chip {
+		padding: .625rem .75rem;
+	}
+	html body .vt-app .vt-tile {
+		border-radius: var(--mz-radius-md);
+		padding: .875rem .875rem 1rem;
+	}
+	html body .vt-app .vt-tile.vt-hero {
+		border-radius: 14px 4px 16px 4px;
+	}
+	html body .vt-app .vt-tile-head {
+		gap: .35rem .5rem;
+	}
+}
+
+@media (max-width: 400px) {
+	html body .vt-app .vt-health {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Honour reduced motion and Mint's dark glass border treatment */
+@media (prefers-reduced-motion: reduce) {
+	html body .vt-app .vt-tile,
+	html body .vt-app .vt-btn {
+		transition: none;
+	}
+}
+
+html[data-theme="dark"] body .vt-app .vt-tile,
+html[data-theme="dark"] body .vt-app .vt-health .vt-chip {
+	border-color: rgba(255, 255, 255, .08);
+}
+
+html[data-theme="dark"] body .vt-app .vt-node {
+	border-color: rgba(255, 255, 255, .08);
+}
+
+
+/* ================================================ 8. MINT GRID FLOW OVERRIDE
+ * Replaces Mint's absolute column-flow slot positioning (which left large
+ * voids under shorter columns and tall stretched tiles) with a clean CSS Grid.
+ * Scoped to non-editing view so Customize drag handles keep working normally.
+ * grid.js appends cells in layout order on every pass, so DOM order here
+ * follows both the defaults and the viewer's custom tile order. */
+
+html body .vt-app .vt-tile,
+html body .vt-app .vt-health .vt-chip {
+	background: #ffffff;
+	border-color: rgba(15, 23, 42, .08);
+}
+
+html[data-theme="dark"] body .vt-app .vt-tile,
+html[data-theme="dark"] body .vt-app .vt-health .vt-chip {
+	background: #18212d;
+	border-color: rgba(255, 255, 255, .08);
+}
+
+html body .vt-app:not(.vt-editing) .vt-grid {
+	display: grid !important;
+	grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+	column-gap: 16px !important;
+	row-gap: 16px !important;
+	grid-auto-flow: row dense !important;
+	align-items: start !important;
+	height: auto !important;
+	min-height: 0 !important;
+	width: 100% !important;
+	position: relative !important;
+}
+
+html body .vt-app:not(.vt-editing) .vt-grid > .vt-cell {
+	position: relative !important;
+	top: auto !important;
+	left: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	width: auto !important;
+	max-width: 100% !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	transform: none !important;
+	grid-column: span 6;
+}
+
+html body .vt-app:not(.vt-editing) .vt-grid > .vt-cell-off {
+	display: none !important;
+}
+
+/* Wide desktop: 12-column balanced grid */
+@media (min-width: 1240px) {
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-hero { grid-column: span 12 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-chart { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-radios { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-clients { grid-column: span 8 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-sys { grid-column: span 4 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ssid-tile { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-talk { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-wg-tile { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-upnp-tile { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ports-tile { grid-column: span 6 !important; }
+}
+
+/* Mid / narrow desktop & landscape tablets */
+@media (min-width: 855px) and (max-width: 1239px) {
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-hero { grid-column: span 12 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-radios { grid-column: span 12 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-chart { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-sys { grid-column: span 6 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-clients { grid-column: span 12 !important; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ssid-tile,
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-talk,
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-wg-tile,
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-upnp-tile,
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ports-tile { grid-column: span 6 !important; }
+}
+
+/* Phones & portrait tablets: single column, intuitive priority order */
+@media (max-width: 854px) {
+	html body .vt-app:not(.vt-editing) .vt-grid {
+		grid-template-columns: minmax(0, 1fr) !important;
+		row-gap: 12px !important;
+		column-gap: 0 !important;
+	}
+
+	html body .vt-app:not(.vt-editing) .vt-grid > .vt-cell {
+		grid-column: 1 / -1 !important;
+		width: 100% !important;
+	}
+
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-hero { order: 1; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-clients { order: 2; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-sys { order: 3; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-chart { order: 4; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-radios { order: 5; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ssid-tile { order: 6; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-ports-tile { order: 7; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-upnp-tile { order: 8; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-talk { order: 9; }
+	html body .vt-app:not(.vt-editing) .vt-cell.vt-wg-tile { order: 10; }
+}
+
+/* Header row & buttons: never bleed off the right edge on phones */
+html body .vt-app .vt-head {
+	flex-wrap: wrap !important;
+	max-width: 100% !important;
+	padding-right: 0 !important;
+	margin-left: 0 !important;
+}
+
+html body .vt-app .vt-head-text {
+	flex: 1 1 160px !important;
+	min-width: 0 !important;
+}
+
+html body .vt-app .vt-layout-btn {
+	padding: .4rem .7rem !important;
+	height: auto !important;
+	flex: none !important;
+}
+
+html body .vt-app .vt-private-btn {
+	flex: none !important;
+}
+
+/* Clients toolbar: aligned 34px controls, compact sort select & key hint */
+html body .vt-app .vt-toolbar {
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: center !important;
+	gap: .5rem !important;
+	margin: 0 0 .75rem;
+}
+
+html body .vt-app .vt-filter-wrap {
+	flex: 1 1 180px !important;
+	max-width: 360px;
+	min-width: 0;
+}
+
+html body .vt-app .vt-filter {
+	height: 34px !important;
+	min-height: 34px !important;
+	box-sizing: border-box;
+}
+
+html body .vt-app .vt-filter .vt-filter-input {
+	height: 34px !important;
+	min-height: 34px !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	font-size: 13px !important;
+}
+
+html body .vt-app .vt-key-hint {
+	height: 18px !important;
+	min-height: 18px !important;
+	padding: 0 5px !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important;
+	border-radius: 4px !important;
+	background: transparent !important;
+	color: var(--mz-color-text-muted) !important;
+	font-size: 11px !important;
+	box-shadow: none !important;
+}
+
+html body .vt-app .vt-sort-bar {
+	flex: 0 1 auto !important;
+	align-items: center !important;
+	gap: .375rem !important;
+}
+
+html body .vt-app .vt-sort-field {
+	flex: 0 1 auto !important;
+	max-width: none !important;
+	gap: .4rem !important;
+}
+
+html body .vt-app .vt-sort-label {
+	font-size: 13px !important;
+	color: var(--mz-color-text-muted) !important;
+}
+
+html body .vt-app .vt-sort-bar .vt-sort-select {
+	width: auto !important;
+	min-width: 96px !important;
+	max-width: 140px !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	font-size: 13px !important;
+}
+
+html body .vt-app .vt-sort-dir {
+	width: 34px !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	border-radius: var(--mz-radius-sm) !important;
+}
+
+/* === v9-client-filter: single clean outline on .vt-filter, no nested input/button borders === */
+
+html body .vt-app .vt-filter-wrap { min-width: 0 !important; max-width: 100% !important; }
+html body .vt-app label.vt-filter {
+	box-sizing: border-box !important;
+	display: flex !important; align-items: center !important;
+	width: 100% !important; max-width: 100% !important;
+	height: 38px !important; min-height: 38px !important; max-height: 38px !important;
+	padding: 0 6px 0 10px !important; margin: 0 !important;
+	gap: 6px !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important;
+	border-radius: 10px !important;
+	background: #ffffff !important;
+	box-shadow: none !important;
+	outline: none !important;
+	overflow: hidden !important;
+}
+html body .vt-app label.vt-filter:focus-within { border-color: rgba(15, 181, 165, .55) !important; box-shadow: 0 0 0 3px rgba(15, 181, 165, .12) !important; }
+html body .vt-app label.vt-filter > svg:first-child {
+	flex: 0 0 auto !important; width: 16px !important; height: 16px !important;
+	margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+	color: var(--vt-text-3, #64748b) !important;
+}
+html body .vt-app label.vt-filter input.vt-filter-input,
+html body .vt-app .vt-filter-input {
+	box-sizing: border-box !important;
+	flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; max-width: 100% !important;
+	height: 36px !important; min-height: 0 !important; max-height: 36px !important;
+	padding: 0 !important; margin: 0 !important;
+	border: 0 !important; border-radius: 0 !important;
+	background: transparent !important; background-color: transparent !important;
+	box-shadow: none !important; outline: none !important;
+	font-size: 14px !important;
+	color: var(--vt-text, #1a222f) !important;
+}
+html body .vt-app label.vt-filter input.vt-filter-input:focus { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; }
+html body .vt-app label.vt-filter kbd.vt-key-hint { flex: 0 0 auto !important; margin: 0 !important; }
+html body .vt-app label.vt-filter .vt-filter-btn,
+html body .vt-app .vt-filter-btn {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 28px !important; min-width: 28px !important; max-width: 28px !important;
+	height: 28px !important; min-height: 0 !important; max-height: 28px !important;
+	padding: 0 !important; margin: 0 !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	border: 0 !important; border-radius: 7px !important;
+	background: transparent !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app label.vt-filter .vt-filter-btn:hover { background: rgba(15, 23, 42, .06) !important; }
+html body .vt-app label.vt-filter .vt-filter-btn[aria-expanded="true"] { background: rgba(15, 181, 165, .12) !important; color: #0d9488 !important; }
+html body .vt-app label.vt-filter .vt-filter-btn svg { width: 16px !important; height: 16px !important; }
+html body .vt-app label.vt-filter .vt-filter-clear {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 24px !important; min-width: 24px !important; max-width: 24px !important;
+	height: 24px !important; min-height: 0 !important; max-height: 24px !important;
+	padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 6px !important;
+	background: transparent !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app label.vt-filter .vt-ftag { flex: 0 0 auto !important; max-width: 40% !important; box-shadow: none !important; }
+@media (pointer: coarse) {
+	html body .vt-app label.vt-filter input.vt-filter-input { font-size: 16px !important; }
+}
+html body .vt-app .vt-sort-bar { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 8px !important; min-width: 0 !important; max-width: 100% !important; }
+html body .vt-app .vt-sort-field { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; margin: 0 !important; }
+html body .vt-app select.vt-sort-select {
+	box-sizing: border-box !important; width: auto !important; max-width: 180px !important;
+	height: 38px !important; min-height: 0 !important; max-height: 38px !important;
+	padding: 0 10px !important; margin: 0 !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important; border-radius: 10px !important;
+	background: #ffffff !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app .vt-sort-dir {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 38px !important; min-width: 38px !important; max-width: 38px !important;
+	height: 38px !important; min-height: 0 !important; max-height: 38px !important;
+	padding: 0 !important; margin: 0 !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important; border-radius: 10px !important;
+	background: #ffffff !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app .vt-sort-dir svg { width: 16px !important; height: 16px !important; }
+@media (max-width: 720px) {
+	html body .vt-app .vt-toolbar, html body .vt-app .vt-filter-wrap { width: 100% !important; max-width: 100% !important; }
+}

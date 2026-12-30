@@ -253,3 +253,34 @@ html[data-theme="dark"] .cbi-tabmenu > li.active > a {
 	border-color: var(--mz-color-primary);
 	color: var(--mz-color-primary);
 }
+
+/* ---------------------------------------------------------------- */
+/* Three-state colour scheme icon                                     */
+/* ---------------------------------------------------------------- */
+/* One inline SVG carries all three glyphs; html[data-theme-mode]
+   (system | light | dark) picks the visible one, so the button shows
+   the CURRENT mode instead of a fixed sun. */
+.mz-theme-icon g { display: none; }
+
+html[data-theme-mode="system"] .mz-theme-icon g[data-mode="system"],
+html:not([data-theme-mode]) .mz-theme-icon g[data-mode="system"] {
+	display: block;
+}
+
+html[data-theme-mode="light"] .mz-theme-icon g[data-mode="light"] {
+	display: block;
+}
+
+html[data-theme-mode="dark"] .mz-theme-icon g[data-mode="dark"] {
+	display: block;
+}
+
+.mz-mobilebar-theme {
+	flex: 0 0 auto;
+}
+
+/* A tab strip with a single entry is noise (e.g. the lone "Wallpaper
+   Settings" chip) - menu-mint.js#initTabMenuPolish tags it. */
+.mz-tabs-single {
+	display: none !important;
+}

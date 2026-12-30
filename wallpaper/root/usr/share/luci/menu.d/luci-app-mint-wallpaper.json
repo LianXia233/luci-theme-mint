@@ -1,25 +1,18 @@
 {
-	"admin/system/mint-wallpaper": {
-		"title": "Mint Wallpaper",
-		"order": 65,
-		"action": {
-			"type": "firstchild"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-mint-wallpaper"
-			],
-			"uci": {
-				"mint": true
-			}
-		}
-	},
-	"admin/system/mint-wallpaper/settings": {
-		"title": "Wallpaper Settings",
-		"order": 1,
-		"action": {
-			"type": "view",
-			"path": "mint/wallpaper"
-		}
-	}
+  "admin/system/mint-wallpaper": {
+    "title": "Mint Wallpaper",
+    "order": 65,
+    "action": {
+      "type": "view",
+      "path": "mint/wallpaper"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-mint-wallpaper"
+      ],
+      "uci": {
+        "mint": true
+      }
+    }
+  }
 }

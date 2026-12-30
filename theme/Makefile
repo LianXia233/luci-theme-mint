@@ -24,6 +24,7 @@ LUCI_DEPENDS:=+luci-base
 # backend module (luci.mint.wallpaper), which the build host cannot
 # resolve, so precompilation with ucode/host must be disabled.
 LUCI_MINIFY_UT:=0
+LUCI_MINIFY_CSS:=0
 
 PKG_LICENSE:=GPL-3.0-only
 PKG_MAINTAINER:=LianXia233 <LianXia233@users.noreply.github.com>

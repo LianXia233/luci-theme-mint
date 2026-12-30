@@ -408,3 +408,356 @@ html[data-theme="dark"] .mz-login .alert-message.error {
 		border-radius: 12px 3px 18px 3px;
 	}
 }
+
+
+/* ---------------------------------------------------------------- */
+/* Login layout & control polish (2026-12-31 pass)                    */
+/* ---------------------------------------------------------------- */
+
+.mz-login {
+	min-height: 100dvh;
+	align-items: center;
+	justify-content: center;
+	padding: 28px 24px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.mz-login-card {
+	position: relative;
+	margin: auto;
+	width: min(412px, 100%);
+	padding: 32px 32px 20px;
+	border-radius: 22px;
+	background-color: rgba(255, 255, 255, .78);
+	background-image: linear-gradient(180deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 100%);
+	border: 1px solid rgba(255, 255, 255, .72);
+	box-shadow: 0 24px 64px rgba(16, 42, 68, .16), 0 4px 16px rgba(16, 42, 68, .06);
+	backdrop-filter: blur(22px) saturate(170%);
+	-webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+
+.mz-login-card::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	left: 28px;
+	right: 28px;
+	height: 3px;
+	border-radius: 0 0 6px 6px;
+	background: linear-gradient(90deg, transparent, rgba(15, 181, 165, .85), transparent);
+	pointer-events: none;
+}
+
+.mz-login-logo {
+	width: 72px;
+	height: 72px;
+	margin: 0 auto 16px;
+	border-radius: 50%;
+	padding: 3px;
+	background: rgba(255, 255, 255, .95);
+	box-shadow: 0 0 0 5px rgba(255, 255, 255, .42), 0 10px 26px rgba(15, 181, 165, .2);
+}
+
+.mz-login-welcome {
+	margin: 0 0 22px;
+	font-size: 1.2rem;
+	font-weight: 700;
+	line-height: 1.45;
+	letter-spacing: 0;
+}
+
+.mz-login-form {
+	gap: 14px;
+}
+
+.mz-field {
+	gap: 7px;
+}
+
+.mz-field label {
+	font-size: .85rem;
+	font-weight: 600;
+	color: var(--mz-color-text-muted);
+}
+
+.mz-field input,
+.mz-pw-wrap input {
+	width: 100%;
+	box-sizing: border-box;
+	height: 46px !important;
+	min-height: 46px !important;
+	max-height: 46px;
+	padding: 0 14px;
+	border: 1px solid rgba(15, 23, 42, .14);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, .94);
+	color: var(--mz-color-text);
+	font-size: 15px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+	transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.mz-field input:hover,
+.mz-pw-wrap input:hover {
+	border-color: rgba(15, 181, 165, .5);
+}
+
+.mz-field input:focus,
+.mz-pw-wrap input:focus {
+	border-color: #0fb5a5;
+	background: #ffffff;
+	box-shadow: 0 0 0 4px rgba(15, 181, 165, .15);
+}
+
+.mz-pw-wrap {
+	position: relative;
+	display: block;
+	width: 100%;
+}
+
+.mz-pw-wrap input {
+	padding-right: 50px;
+}
+
+.mz-login-form .mz-pw-toggle,
+.mz-pw-toggle {
+	position: absolute;
+	right: 5px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 36px !important;
+	min-width: 36px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	margin: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 0 !important;
+	border-radius: 9px !important;
+	background: transparent !important;
+	background-image: none !important;
+	color: var(--mz-color-text-muted) !important;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+
+.mz-pw-toggle:hover,
+.mz-pw-toggle:focus-visible {
+	background: rgba(15, 181, 165, .12) !important;
+	color: #0d9488 !important;
+	outline: none;
+}
+
+.mz-pw-toggle svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.mz-remember {
+	gap: 9px;
+	min-height: 30px;
+	margin: -2px 0 0;
+	font-size: .88rem;
+	color: var(--mz-color-text);
+	cursor: pointer;
+	user-select: none;
+}
+
+.mz-remember input[type="checkbox"] {
+	appearance: none !important;
+	-webkit-appearance: none !important;
+	width: 18px !important;
+	min-width: 18px !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1.5px solid #b7c3ce !important;
+	border-radius: 5px !important;
+	background-color: #ffffff !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 13px 13px !important;
+	cursor: pointer;
+	flex: none;
+}
+
+.mz-remember input[type="checkbox"]:checked {
+	background-color: #0fb5a5 !important;
+	border-color: #0fb5a5 !important;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") !important;
+}
+
+.mz-remember input[type="checkbox"]:focus-visible {
+	box-shadow: 0 0 0 3px rgba(15, 181, 165, .25);
+	outline: none;
+}
+
+.mz-login-form .cbi-button,
+.mz-login-form .btn,
+.mz-login-form button[type="submit"] {
+	width: 100%;
+	height: 48px;
+	min-height: 48px !important;
+	margin-top: 2px;
+	padding: 0 16px;
+	border: 0 !important;
+	border-radius: 12px !important;
+	background: linear-gradient(135deg, #14c2b2 0%, #0aa798 100%) !important;
+	color: #ffffff !important;
+	font-size: .96rem;
+	font-weight: 700;
+	letter-spacing: .06em;
+	box-shadow: 0 8px 20px rgba(15, 181, 165, .26) !important;
+	transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.mz-login-form .mz-btn-primary:hover,
+.mz-login-form button[type="submit"]:hover {
+	filter: brightness(1.04);
+	transform: translateY(-1px);
+	box-shadow: 0 12px 26px rgba(15, 181, 165, .34) !important;
+}
+
+.mz-login-form .mz-btn-primary:active,
+.mz-login-form button[type="submit"]:active {
+	transform: translateY(0);
+	filter: brightness(.98);
+}
+
+.mz-login-form button[type="submit"]:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 4px rgba(15, 181, 165, .25), 0 8px 20px rgba(15, 181, 165, .26) !important;
+}
+
+.mz-login-version {
+	margin: 18px 0 0;
+	padding-top: 14px;
+	border-top: 1px solid rgba(15, 23, 42, .07);
+	font-size: .74rem;
+	color: var(--mz-color-text-muted);
+	text-align: center;
+	opacity: .85;
+}
+
+.mz-login .alert-message {
+	border-radius: 10px;
+	padding: 10px 13px 10px 14px;
+	margin-bottom: 14px;
+	font-size: .84rem;
+	line-height: 1.5;
+}
+
+html[data-theme="dark"] .mz-login-card {
+	background-color: rgba(22, 31, 43, .8);
+	border-color: rgba(255, 255, 255, .1);
+	box-shadow: 0 24px 64px rgba(0, 0, 0, .46), 0 4px 16px rgba(0, 0, 0, .25);
+}
+
+html[data-theme="dark"] .mz-login-logo {
+	background: rgba(22, 31, 43, .9);
+	box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 10px 26px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] .mz-login-welcome {
+	color: #f2f4f7;
+}
+
+html[data-theme="dark"] .mz-field input,
+html[data-theme="dark"] .mz-pw-wrap input {
+	background: rgba(255, 255, 255, .07);
+	border-color: rgba(255, 255, 255, .14);
+	color: #f2f4f7;
+}
+
+html[data-theme="dark"] .mz-field input:focus,
+html[data-theme="dark"] .mz-pw-wrap input:focus {
+	background: rgba(255, 255, 255, .1);
+	border-color: #14c2b2;
+}
+
+html[data-theme="dark"] .mz-remember {
+	color: rgba(242, 244, 247, .88);
+}
+
+html[data-theme="dark"] .mz-remember input[type="checkbox"] {
+	background-color: rgba(255, 255, 255, .08) !important;
+	border-color: rgba(255, 255, 255, .3) !important;
+}
+
+html[data-theme="dark"] .mz-remember input[type="checkbox"]:checked {
+	background-color: #0fb5a5 !important;
+	border-color: #0fb5a5 !important;
+}
+
+html[data-theme="dark"] .mz-login-version {
+	border-top-color: rgba(255, 255, 255, .08);
+	color: rgba(242, 244, 247, .62);
+}
+
+@media (max-width: 480px) {
+	.mz-login {
+		align-items: center !important;
+		justify-content: center !important;
+		padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px)) !important;
+	}
+
+	.mz-login-card {
+		width: min(390px, 100%);
+		padding: 26px 20px 18px;
+		border-radius: 20px !important;
+	}
+
+	.mz-login-logo {
+		width: 64px;
+		height: 64px;
+		margin-bottom: 14px;
+	}
+
+	.mz-login-welcome {
+		font-size: 1.12rem;
+		margin-bottom: 20px;
+	}
+
+	.mz-login-form {
+		gap: 12px;
+	}
+
+	.mz-field input,
+	.mz-pw-wrap input {
+		font-size: 16px;
+		height: 48px !important;
+		min-height: 48px !important;
+	}
+
+	.mz-login-version {
+		margin-top: 16px;
+		padding-top: 12px;
+	}
+}
+
+/* === v9-remember-fix: only the SVG background check on remember checkbox, no pseudo checkmarks === */
+
+html body .mz-remember input[type="checkbox"]::before,
+html body .mz-remember input[type="checkbox"]::after {
+	content: none !important;
+	display: none !important;
+	width: 0 !important;
+	height: 0 !important;
+	border: 0 !important;
+}
+html body .mz-remember input[type="checkbox"]:checked {
+	background-color: #14b8a6 !important;
+	background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.3l3.1 3.1 6.5-6.8' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 13px 13px !important;
+	border-color: #14b8a6 !important;
+	box-shadow: none !important;
+}

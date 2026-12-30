@@ -56,6 +56,204 @@ wp_valid_name() {
 	esac
 }
 
+# Warm the local random cache in the background when missing (never blocks ubus).
+warm_random_cache() {
+	t="$1"
+	case "$t" in pc|mobile) ;; *) return ;; esac
+	md=$(uci -q get "mint.wallpaper.${t}_mode" 2>/dev/null)
+	[ -n "$md" ] || md="random"
+	en=$(uci -q get mint.wallpaper.enabled 2>/dev/null)
+	[ "$en" = "0" ] && return
+	f="/www/luci-static/mint/wallpaper-${t}.img"
+	if [ "$md" = "random" ] && [ ! -s "$f" ] && [ -x /usr/bin/mz-wallpaper-fetch.sh ]; then
+		( /usr/bin/mz-wallpaper-fetch.sh "$t" >/dev/null 2>&1 & )
+	fi
+}
+
+# Validate http(s) URL and normalize seaya viewer links to direct image links.
+norm_custom_url() {
+	case "$1" in
+		https://api.seaya.link/wap|https://api.seaya.link/wap/) echo "https://api.seaya.link/wap?type=file" ;;
+		https://api.seaya.link/web|https://api.seaya.link/web/) echo "https://api.seaya.link/web?type=file" ;;
+		*) printf '%s\n' "$1" ;;
+	esac
+}
+
+# Test a wallpaper source URL on the router (reports HTTP image validity, never
+# trusts Content-Type alone). Params: {"url": "https://..."}
+mint_wp_test() {
+	read -r req
+	u=$(printf '%s' "$req" | jsonfilter -e '@.url' 2>/dev/null)
+	case "$u" in
+		http://*|https://*) ;;
+		*) echo '{"ok":false,"error":"url must start with http:// or https://"}'; return ;;
+	esac
+
+	bad=$(printf '%s' "$u" | LC_ALL=C tr -d 'a-zA-Z0-9:/?&=._~+%#@,-')
+	[ -z "$bad" ] || { echo '{"ok":false,"error":"unsafe characters in url"}'; return; }
+	u=$(norm_custom_url "$u")
+	tmp="/tmp/mz-wptest.$$.img"
+	rm -f "$tmp"
+	meta=$(curl -sL --max-time 20 --max-filesize 16777216 \
+		--proto '=http,https' --proto-redir '=http,https' \
+		-A "Mozilla/5.0 mint-wallpaper-test/1.0" \
+		-w '%{http_code} %{content_type}' -o "$tmp" -- "$u" 2>/dev/null) || {
+		rm -f "$tmp"
+		echo '{"ok":false,"error":"download failed or timed out"}'
+		return
+	}
+	if [ ! -f "$tmp" ]; then
+		echo '{"ok":false,"error":"download produced no file"}'
+		return
+	fi
+	size=$(wc -c < "$tmp" 2>/dev/null); [ -n "$size" ] || size=0
+	sig=$(head -c 16 "$tmp" 2>/dev/null | hexdump -v -e '/1 "%02x"' 2>/dev/null)
+	[ -n "$sig" ] || sig=$(head -c 16 "$tmp" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+	kind=""
+	case "$sig" in
+		ffd8ff*) [ "$size" -ge 3072 ] && kind="JPEG" ;;
+		89504e470d0a1a0a*) [ "$size" -ge 3072 ] && kind="PNG" ;;
+		474946383*) [ "$size" -ge 3072 ] && kind="GIF" ;;
+		52494646????????57454250*) [ "$size" -ge 3072 ] && kind="WEBP" ;;
+	esac
+	rm -f "$tmp"
+	if [ -n "$kind" ]; then
+		printf '{"ok":true,"size":%s,"type":"%s","code":"%s"}\n' "$size" "$kind" "$(json_escape "$meta")"
+	else
+		ctype=$(printf '%s' "$meta" | awk '{print $2}')
+		printf '{"ok":false,"size":%s,"error":"not an image response (received %s, %s bytes)"}\n' "$size" "$(json_escape "${ctype:-unknown}")" "$size"
+	fi
+}
+
+# Download a remote URL into the local wallpaper library and optionally apply it.
+# Params: {"url": "https://...", "target": "pc|mobile|both" (optional)}
+mint_wp_import_url() {
+	read -r req
+	u=$(printf '%s' "$req" | jsonfilter -e '@.url' 2>/dev/null)
+	target=$(printf '%s' "$req" | jsonfilter -e '@.target' 2>/dev/null)
+	case "$u" in
+		http://*|https://*) ;;
+		*) echo '{"ok":false,"error":"url must start with http:// or https://"}'; return ;;
+	esac
+
+	bad=$(printf '%s' "$u" | LC_ALL=C tr -d 'a-zA-Z0-9:/?&=._~+%#@,-')
+	[ -z "$bad" ] || { echo '{"ok":false,"error":"unsafe characters in url"}'; return; }
+	u=$(norm_custom_url "$u")
+	mkdir -p "$WP_DIR" 2>/dev/null
+	tmp="$WP_DIR/.import.$$"
+	rm -f "$tmp"
+	curl -sL --max-time 25 --max-filesize 16777216 \
+		--proto '=http,https' --proto-redir '=http,https' \
+		-A "Mozilla/5.0 mint-wallpaper-import/1.0" -o "$tmp" -- "$u" 2>/dev/null || {
+		rm -f "$tmp"
+		echo '{"ok":false,"error":"download failed or timed out"}'
+		return
+	}
+	size=$(wc -c < "$tmp" 2>/dev/null); [ -n "$size" ] || size=0
+	sig=$(head -c 16 "$tmp" 2>/dev/null | hexdump -v -e '/1 "%02x"' 2>/dev/null)
+	[ -n "$sig" ] || sig=$(head -c 16 "$tmp" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+	ext=""
+	case "$sig" in
+		ffd8ff*) [ "$size" -ge 3072 ] && ext="jpg" ;;
+		89504e470d0a1a0a*) [ "$size" -ge 3072 ] && ext="png" ;;
+		474946383*) [ "$size" -ge 3072 ] && ext="gif" ;;
+		52494646????????57454250*) [ "$size" -ge 3072 ] && ext="webp" ;;
+	esac
+	if [ -z "$ext" ]; then
+		rm -f "$tmp"
+		echo '{"ok":false,"error":"URL did not return a valid image (is it a viewer page rather than a direct image link?)"}'
+		return
+	fi
+	name="url-$(date +%s).$ext"
+	mv -f "$tmp" "$WP_DIR/$name"
+	chmod 0644 "$WP_DIR/$name" 2>/dev/null
+	case "$target" in
+		pc|mobile|both)
+			for t in $([ "$target" = "both" ] && echo "pc mobile" || echo "$target"); do
+				uci -q set "mint.wallpaper.${t}_wallpaper=$name"
+				uci -q set "mint.wallpaper.${t}_mode=custom"
+				uci -q delete "mint.wallpaper.${t}_url"
+			done
+			uci -q commit mint
+			;;
+	esac
+	printf '{"ok":true,"target":"%s","item":%s}\n' "$(json_escape "$target")" "$(wp_entry_json "$name")"
+}
+
+# Save common wallpaper parameters atomically (enabled, overlay, blur, interval, ui_random)
+# and sync the cron schedule.
+mint_wp_settings() {
+	read -r req
+	en=$(printf '%s' "$req" | jsonfilter -e '@.enabled' 2>/dev/null)
+	ov=$(printf '%s' "$req" | jsonfilter -e '@.overlay' 2>/dev/null)
+	bl=$(printf '%s' "$req" | jsonfilter -e '@.blur' 2>/dev/null)
+	iv=$(printf '%s' "$req" | jsonfilter -e '@.interval' 2>/dev/null)
+	ur=$(printf '%s' "$req" | jsonfilter -e '@.ui_random' 2>/dev/null)
+
+	case "$en" in 0|1) uci -q set "mint.wallpaper.enabled=$en" ;; esac
+	case "$ur" in 0|1) uci -q set "mint.wallpaper.ui_random=$ur" ;; esac
+	if [ -n "$ov" ]; then
+		# numeric 0..1 check via awk (jsonfilter returns plain scalar)
+		ok_ov=$(awk -v v="$ov" 'BEGIN { print (v+0 >= 0 && v+0 <= 1 && v ~ /^[0-9]*\.?[0-9]*$/) ? 1 : 0 }')
+		[ "$ok_ov" = "1" ] && uci -q set "mint.wallpaper.overlay=$ov"
+	fi
+	case "$bl" in ''|*[!0-9]*) ;; *)
+		[ "$bl" -le 40 ] && uci -q set "mint.wallpaper.blur=$bl" ;;
+	esac
+	case "$iv" in ''|*[!0-9]*) ;; *)
+		[ "$iv" -ge 1 ] && [ "$iv" -le 720 ] && uci -q set "mint.wallpaper.interval=$iv" ;;
+	esac
+	# Optional per-device settings: target pc|mobile, mode random|custom, custom_url, sources (list/string)
+	tg=$(printf '%s' "$req" | jsonfilter -e '@.target' 2>/dev/null)
+	md=$(printf '%s' "$req" | jsonfilter -e '@.mode' 2>/dev/null)
+	cu=$(printf '%s' "$req" | jsonfilter -e '@.custom_url' 2>/dev/null)
+	srcs=$(printf '%s' "$req" | jsonfilter -e '@.sources' 2>/dev/null)
+	if [ "$tg" = "pc" ] || [ "$tg" = "mobile" ]; then
+		case "$md" in
+			random)
+				uci -q delete "mint.wallpaper.${tg}_wallpaper"
+				uci -q delete "mint.wallpaper.${tg}_url"
+				uci -q set "mint.wallpaper.${tg}_mode=random"
+			uci -q set "mint.wallpaper.ui_random=1"
+				;;
+			custom)
+				uci -q delete "mint.wallpaper.${tg}_wallpaper"
+				if [ -n "$cu" ]; then
+					case "$cu" in
+						http://*|https://*)
+							bad=$(printf '%s' "$cu" | LC_ALL=C tr -d 'a-zA-Z0-9:/?&=._~+%#@,-')
+							[ -z "$bad" ] && uci -q set "mint.wallpaper.${tg}_url=$(norm_custom_url "$cu")"
+							;;
+					esac
+				fi
+				uci -q set "mint.wallpaper.${tg}_mode=custom"
+				;;
+		esac
+		if [ -n "$srcs" ]; then
+			uci -q delete "mint.wallpaper.${tg}_sources"
+			for s in $srcs; do
+				case "$s" in
+					http://*|https://*)
+						bad=$(printf '%s' "$s" | LC_ALL=C tr -d 'a-zA-Z0-9:/?&=._~+%#@,-')
+						[ -z "$bad" ] && uci -q add_list "mint.wallpaper.${tg}_sources=$(norm_custom_url "$s")"
+						;;
+				esac
+			done
+		fi
+	fi
+	uci -q commit mint
+	[ -x /usr/bin/mz-wallpaper-fetch.sh ] && /usr/bin/mz-wallpaper-fetch.sh --cron-sync
+	printf '{"ok":true,"enabled":"%s","overlay":"%s","blur":"%s","interval":"%s"}\n' \
+		"$(json_escape "$(wp_uci enabled)")" \
+		"$(json_escape "$(wp_uci overlay)")" \
+		"$(json_escape "$(wp_uci blur)")" \
+		"$(json_escape "$(wp_uci interval)")"
+	warm_random_cache pc
+	warm_random_cache mobile
+
+}
+
+
 wp_uci() {
 	uci -q get "mint.wallpaper.$1" 2>/dev/null
 }
@@ -83,6 +281,10 @@ mint_wp_list() {
 	pc_url=$(wp_uci pc_url); [ -n "$pc_url" ] || pc_url=""
 	mobile_url=$(wp_uci mobile_url); [ -n "$mobile_url" ] || mobile_url=""
 	enabled=$(wp_uci enabled); [ -n "$enabled" ] || enabled=1
+	overlay=$(wp_uci overlay); [ -n "$overlay" ] || overlay=0.32
+	blur=$(wp_uci blur); [ -n "$blur" ] || blur=0
+	interval=$(wp_uci interval); [ -n "$interval" ] || interval=5
+	pc_sources=$(wp_uci pc_sources); mobile_sources=$(wp_uci mobile_sources)
 
 	# Library files (sorted, stable order)
 	items=""
@@ -115,12 +317,14 @@ mint_wp_list() {
 	legacy_mobile="null"
 	[ -f "$WP_LEGACY_MOBILE" ] && legacy_mobile=true
 
-	printf '{"wallpapers":[%s],"current":{"pc_wallpaper":"%s","mobile_wallpaper":"%s","pc_mode":"%s","mobile_mode":"%s","pc_url":"%s","mobile_url":"%s","enabled":"%s"},"proxy":{"pc":%s,"mobile":%s},"legacy":{"pc":%s,"mobile":%s}}\n' \
+	printf '{"wallpapers":[%s],"current":{"pc_wallpaper":"%s","mobile_wallpaper":"%s","pc_mode":"%s","mobile_mode":"%s","pc_url":"%s","mobile_url":"%s","enabled":"%s","overlay":"%s","blur":"%s","interval":"%s","pc_sources":"%s","mobile_sources":"%s"},"proxy":{"pc":%s,"mobile":%s},"legacy":{"pc":%s,"mobile":%s}}\n' \
 		"$items" \
 		"$(json_escape "$pc_sel")" "$(json_escape "$mobile_sel")" \
 		"$(json_escape "$pc_mode")" "$(json_escape "$mobile_mode")" \
 		"$(json_escape "$pc_url")" "$(json_escape "$mobile_url")" \
-		"$(json_escape "$enabled")" \
+		"$(json_escape "$enabled")" "$(json_escape "$overlay")" \
+		"$(json_escape "$blur")" "$(json_escape "$interval")" \
+		"$(json_escape "$pc_sources")" "$(json_escape "$mobile_sources")" \
 		"$pc_proxy_json" "$mobile_proxy_json" \
 		"$legacy_pc" "$legacy_mobile"
 }
@@ -158,49 +362,95 @@ mint_wp_delete() {
 
 mint_wp_set() {
 	read -r req
-	target=$(printf '%s' "$req" | jsonfilter -e '@.target' 2>/dev/null)   # pc | mobile
+	target=$(printf '%s' "$req" | jsonfilter -e '@.target' 2>/dev/null)   # pc | mobile | both
 	value=$(printf '%s' "$req" | jsonfilter -e '@.value' 2>/dev/null)     # filename | random | clear
 	case "$target" in
-		pc|mobile) ;;
+		pc|mobile|both) ;;
 		*) echo '{"error":"invalid target"}'; return ;;
 	esac
 
-	case "$value" in
-		random)
-			uci -q delete "mint.wallpaper.${target}_wallpaper"
-			uci -q delete "mint.wallpaper.${target}_url"
-			uci -q set "mint.wallpaper.${target}_mode=random"
-			uci -q commit mint
-			printf '{"ok":true,"target":"%s","value":"random"}\n' "$target"
-			;;
-		clear)
-			uci -q delete "mint.wallpaper.${target}_wallpaper"
-			uci -q delete "mint.wallpaper.${target}_url"
-			uci -q set "mint.wallpaper.${target}_mode=random"
-			uci -q commit mint
-			printf '{"ok":true,"target":"%s","value":"clear"}\n' "$target"
-			;;
-		*)
-			if ! wp_valid_name "$value"; then
-				echo '{"error":"invalid name"}'
-				return
-			fi
-			if [ ! -f "$WP_DIR/$value" ]; then
-				echo '{"error":"not found"}'
-				return
-			fi
-			uci -q set "mint.wallpaper.${target}_wallpaper=$value"
-			uci -q set "mint.wallpaper.${target}_mode=custom"
-			# A library selection replaces any stale remote URL fallback.
-			uci -q delete "mint.wallpaper.${target}_url"
-			# cgi-io lands uploaded files as 600 root:root; relax so the
-			# non-root uhttpd worker can serve the image (avoids HTTP 403).
-			chmod 0644 "$WP_DIR/$value" 2>/dev/null
-			uci -q commit mint
-			logger -t mint-wallpaper "set $target -> $value"
-			printf '{"ok":true,"target":"%s","value":"%s"}\n' "$target" "$(json_escape "$value")"
-			;;
+	apply_one() {
+		t="$1"
+		case "$value" in
+			random|clear)
+				uci -q delete "mint.wallpaper.${t}_wallpaper"
+				uci -q delete "mint.wallpaper.${t}_url"
+				uci -q set "mint.wallpaper.${t}_mode=random"
+			uci -q set "mint.wallpaper.ui_random=1"
+				;;
+			*)
+				uci -q set "mint.wallpaper.${t}_wallpaper=$value"
+				uci -q set "mint.wallpaper.${t}_mode=custom"
+				uci -q delete "mint.wallpaper.${t}_url"
+				;;
+		esac
+	}
+
+	if [ "$value" != "random" ] && [ "$value" != "clear" ]; then
+		if ! wp_valid_name "$value"; then
+			echo '{"error":"invalid name"}'
+			return
+		fi
+		if [ ! -f "$WP_DIR/$value" ]; then
+			echo '{"error":"not found"}'
+			return
+		fi
+		chmod 0644 "$WP_DIR/$value" 2>/dev/null
+	fi
+
+	if [ "$target" = "both" ]; then
+		apply_one pc
+		apply_one mobile
+	else
+		apply_one "$target"
+	fi
+	uci -q commit mint
+	/usr/bin/mz-wallpaper-fetch.sh --cron-sync >/dev/null 2>&1
+	for t in $([ "$target" = "both" ] && echo "pc mobile" || echo "$target"); do
+		warm_random_cache "$t"
+	done
+	logger -t mint-wallpaper "set $target -> $value"
+	printf '{"ok":true,"target":"%s","value":"%s"}\n' "$target" "$(json_escape "$value")"
+}
+
+# Adopt an image already uploaded by the browser into /tmp (LuCI cgi-upload ACL
+# allows /tmp, not /www/luci-static/...). Validates signature + size, moves it
+# atomically into the library and applies it as custom for target.
+mint_wp_import_tmp() {
+	read -r req
+	name=$(printf '%s' "$req" | jsonfilter -e '@.name' 2>/dev/null)
+	target=$(printf '%s' "$req" | jsonfilter -e '@.target' 2>/dev/null)
+	case "$target" in pc|mobile|both) ;; *) echo '{"error":"invalid target"}'; return ;; esac
+	if ! wp_valid_name "$name"; then echo '{"error":"invalid name"}'; return; fi
+	src="/tmp/$name"
+	if [ ! -f "$src" ] || [ -L "$src" ]; then echo '{"error":"uploaded file not found"}'; return; fi
+	size=$(wc -c < "$src" 2>/dev/null); [ -n "$size" ] || size=0
+	if [ "$size" -gt 8388608 ] || [ "$size" -lt 3072 ]; then
+		rm -f "$src"
+		echo '{"error":"Invalid image size (must be 3 KB to 8 MB)"}'
+		return
+	fi
+	sig=$(head -c 16 "$src" 2>/dev/null | hexdump -v -e '/1 "%02x"' 2>/dev/null)
+	[ -n "$sig" ] || sig=$(head -c 16 "$src" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+	case "$sig" in
+		ffd8ff*|89504e470d0a1a0a*|47494638*|52494646????????57454250*) : ;;
+		*) rm -f "$src"; echo '{"error":"Not a valid JPG, PNG, GIF or WEBP image"}'; return ;;
 	esac
+	mkdir -p "$WP_DIR"
+	if ! mv -f "$src" "$WP_DIR/$name"; then
+		rm -f "$src"
+		echo '{"error":"Failed to save image to library"}'
+		return
+	fi
+	chmod 0644 "$WP_DIR/$name" 2>/dev/null
+	for t in $([ "$target" = "both" ] && echo "pc mobile" || echo "$target"); do
+		uci -q set "mint.wallpaper.${t}_wallpaper=$name"
+		uci -q set "mint.wallpaper.${t}_mode=custom"
+		uci -q delete "mint.wallpaper.${t}_url"
+	done
+	uci -q commit mint
+	/usr/bin/mz-wallpaper-fetch.sh --cron-sync >/dev/null 2>&1
+	printf '{"ok":true,"target":"%s","item":%s}\n' "$(json_escape "$target")" "$(wp_entry_json "$name")"
 }
 
 # Force-refresh the server-side random cache for ONE device class.
@@ -237,7 +487,7 @@ mint_wp_refresh() {
 
 case "$1" in
 	list)
-		echo '{"refresh":{},"wp_list":{},"wp_delete":{},"wp_set":{},"wp_enable":{},"wp_refresh":{}}'
+		echo '{"refresh":{},"wp_list":{},"wp_delete":{},"wp_set":{},"wp_enable":{},"wp_refresh":{},"wp_test":{},"wp_import_url":{},"wp_import_tmp":{},"wp_settings":{}}'
 		;;
 	call)
 		case "$2" in
@@ -255,6 +505,18 @@ case "$1" in
 				;;
 			wp_set)
 				mint_wp_set
+				;;
+			wp_test)
+				mint_wp_test
+				;;
+			wp_import_url)
+				mint_wp_import_url
+				;;
+			wp_import_tmp)
+				mint_wp_import_tmp
+				;;
+			wp_settings)
+				mint_wp_settings
 				;;
 			*)
 				echo '{"error":"invalid method"}'

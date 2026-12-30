@@ -36,6 +36,18 @@ msgstr ""
 msgid "Switch color scheme"
 msgstr ""
 
+#: htdocs/luci-static/resources/menu-mint.js
+msgid "Color scheme: Auto (follow system)"
+msgstr ""
+
+#: htdocs/luci-static/resources/menu-mint.js
+msgid "Color scheme: Light"
+msgstr ""
+
+#: htdocs/luci-static/resources/menu-mint.js
+msgid "Color scheme: Dark"
+msgstr ""
+
 #: ucode/template/themes/mint/header.ut:154
 msgid "Log out"
 msgstr ""

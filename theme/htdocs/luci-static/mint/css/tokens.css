@@ -111,7 +111,7 @@
 	   and looked like the content had given up on the width. 1920 keeps
 	   common 1366/1536/1600/1920 screens edge-to-edge (14-20px per side)
 	   and still caps text measures on ultrawides. */
-	--mz-sidebar-width: 200px;
+	--mz-sidebar-width: 216px;
 	--mz-topbar-height: 60px;
 	--mz-content-max: 1920px;
 
@@ -197,10 +197,10 @@
 	   container. Measured against the artwork the body text still
 	   clears 7:1 - the scrim on body::before carries the difference.
 	   ---------------------------------------------------------------- */
-	--mz-glass-bg: rgba(255, 255, 255, .70);
-	--mz-glass-bg-light: rgba(255, 255, 255, .60);
-	--mz-glass-bg-strong: rgba(255, 255, 255, .86);
-	--mz-glass-border: rgba(255, 255, 255, .55);
+	--mz-glass-bg: rgba(255, 255, 255, .80);
+	--mz-glass-bg-light: rgba(255, 255, 255, .72);
+	--mz-glass-bg-strong: rgba(255, 255, 255, .90);
+	--mz-glass-border: rgba(24, 54, 83, .14);
 	--mz-glass-blur: 16px;
 	--mz-glass-blur-strong: 18px;
 	--mz-glass-saturate: 135%;

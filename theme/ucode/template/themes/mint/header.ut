@@ -84,37 +84,69 @@
 		const stL = stat('/www' + media + '/css/mint-login.min.css');
 		hasLoginCss = !!(stL && stL.type == 'file');
 	} catch (e) {}
+	/* The wallpaper shortcut and palette entry target a route registered by
+	   the optional luci-app-mint-wallpaper package; only render it when that
+	   app actually installed its menu file. */
+	let hasWallpaperApp = false;
+	try {
+		const stW = stat('/usr/share/luci/menu.d/luci-app-mint-wallpaper.json');
+		hasWallpaperApp = !!(stW && stW.type == 'file');
+	} catch (e) {}
 	const pageKey = join('-', length(ctx.request_path) ? ctx.request_path : ctx.path);
 -%}
 
 <!DOCTYPE html>
-<html lang="{{ dispatcher.lang }}" data-theme="{{ themepref }}" data-wp-random="{{ wp_random ? '1' : '0' }}">
+<html lang="{{ dispatcher.lang }}" data-theme="{{ themepref }}" data-theme-mode="{{ themepref }}" data-wp-random="{{ wp_random ? '1' : '0' }}">
 	<head>
 		<meta charset="utf-8">
 		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
-		{% if (themepref == 'system'): %}
 		<script>
 			(function() {
-				/* Honor a user-chosen override first; fall back to the OS
-				   preference only when no explicit choice was stored. */
+				/* Three-state colour scheme: system (auto / follow OS),
+				   light and dark. `data-theme-mode` carries the user's
+				   PREFERENCE (system|light|dark); `data-theme` carries the
+				   RESOLVED look (light|dark) that every stylesheet reads.
+				   Keeping the two on separate attributes is what makes
+				   "auto" a real state: resolving on data-theme alone made the
+				   cycle system -> light -> dark collapse to light <-> dark
+				   (a system pick in dark OS looked identical to dark and the
+				   next click changed nothing). Run before first paint so the
+				   resolved look is already on <html> when CSS applies. */
+				var root = document.documentElement;
+				var fallback = root.getAttribute('data-theme-mode');
+				if (fallback !== 'light' && fallback !== 'dark') fallback = 'system';
 				var saved = null;
 				try { saved = localStorage.getItem('mz-theme'); } catch (e) {}
+				if (saved !== 'system' && saved !== 'light' && saved !== 'dark') saved = fallback;
 				var mq = window.matchMedia('(prefers-color-scheme: dark)');
-				var apply = function() {
+				var resolve = function() {
 					var mode = saved;
 					if (mode !== 'light' && mode !== 'dark')
-						mode = (mq.matches ? 'dark' : 'light');
-					document.documentElement.setAttribute('data-theme', mode);
+						mode = mq.matches ? 'dark' : 'light';
+					root.setAttribute('data-theme-mode', saved);
+					root.setAttribute('data-theme', mode);
 				};
-				if (saved === 'light' || saved === 'dark') {
-					document.documentElement.setAttribute('data-theme', saved);
-				} else {
-					mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
-					apply();
-				}
+				var syncUi = function() {
+					if (typeof window.mzSyncThemeUI === 'function') window.mzSyncThemeUI();
+				};
+				resolve();
+				if (mq.addEventListener) mq.addEventListener('change', resolve);
+				else if (mq.addListener) mq.addListener(resolve);
+				window.addEventListener('storage', function(ev) {
+					if (ev.key !== 'mz-theme') return;
+					saved = (ev.newValue === 'light' || ev.newValue === 'dark') ? ev.newValue : 'system';
+					resolve();
+					syncUi();
+				});
+				window.mzThemePref = function() { return saved; };
+				window.mzApplyThemePref = function(mode) {
+					saved = (mode === 'light' || mode === 'dark') ? mode : 'system';
+					try { localStorage.setItem('mz-theme', saved); } catch (e) {}
+					resolve();
+					syncUi();
+				};
 			})();
 		</script>
-	{% endif %}
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="darkreader-lock">
 		<meta name="theme-color" content="{{ themepref == 'dark' ? '#0f172a' : '#f5f6f8' }}">
@@ -177,8 +209,11 @@
 		<link rel="stylesheet" href="{{ media }}/css/responsive.css?v={{ MINT_ASSET_REV }}">
 		<link rel="stylesheet" href="{{ media }}/css/login.css?v={{ MINT_ASSET_REV }}">
 		{% endif %}
-		{% if (!blank_page && pageKey == 'admin-status-overview'): %}
-		<link rel="stylesheet" href="{{ media }}/overview-dashboard.css?v={{ MINT_ASSET_REV }}">
+		{% if (!blank_page): %}
+		<link rel="stylesheet" href="{{ media }}/mint-dash.css?v={{ MINT_ASSET_REV }}">
+		<link rel="stylesheet" href="{{ media }}/mint-vt-nav.css?v={{ MINT_ASSET_REV }}">
+		<link rel="stylesheet" href="{{ media }}/mint-shell.css?v={{ MINT_ASSET_REV }}">
+		<link rel="stylesheet" href="{{ media }}/mint-widgets.css?v={{ MINT_ASSET_REV }}">
 		{% endif %}
 		{% if (wp_random && length(wp.pc_sources ?? []) == 0): %}
 		<link rel="preconnect" href="https://api.paugram.com" crossorigin>
@@ -196,6 +231,61 @@
 		<style title="text/css">{{ css }}</style>
 		{% endif %}
 		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		{% if (!blank_page): %}
+		<script>
+			/* LuCI _(s, c) and N_(n, s, p, c) treat c as msgctxt, not catalog domain.
+			   Dashboard modules pass ('...', 'mintdashboard') as a domain and LuCI's
+			   plural lookup hashes s + '\u0002' + i while some LMO keys are plain s.
+			   Define setter-trapped properties so later luci.js assignments stay wrapped. */
+			(function() {
+				var DOM_CTX = { 'mintdashboard': 1, 'mint-icon': 1, 'mint': 1, 'luci-theme-mint': 1, 'luci-app-mint-wallpaper': 1 };
+				function makeWrapT(orig) {
+					if (typeof orig !== 'function' || orig.__mzFixedT) return orig;
+					var MSG_FIX = { 'Up': '\u5728\u7ebf', '%s available': '%s \u53ef\u7528' };
+					var fn = function(s, c) {
+						if (DOM_CTX[c] && MSG_FIX[s]) return MSG_FIX[s];
+						if (DOM_CTX[c]) {
+							var d = orig.call(window, s);
+							return d !== s ? d : orig.call(window, s, c);
+						}
+						var r = orig.call(window, s, c);
+						if (r === s && c != null) return orig.call(window, s);
+						return r;
+					};
+					fn.__mzFixedT = true;
+					return fn;
+				}
+				function makeWrapN(orig) {
+					if (typeof orig !== 'function' || orig.__mzFixedN) return orig;
+					var fn = function(n, sg, pl, c) {
+						var ctx = DOM_CTX[c] ? undefined : c;
+						var r = orig.call(window, n, sg, pl, ctx);
+						if (r !== sg && r !== pl) return r;
+						if (window.TR && typeof window.sfh === 'function') {
+							var k = (ctx != null ? String(ctx).trim() + '\u0001' : '') + sg;
+							var t = window.TR[window.sfh(k)] || window.TR[window.sfh(sg)];
+							if (t) return t;
+						}
+						return r;
+					};
+					fn.__mzFixedN = true;
+					return fn;
+				}
+				function applyAll() {
+					window._ = makeWrapT(window._);
+					window.N_ = makeWrapN(window.N_);
+				}
+				applyAll();
+				document.addEventListener('DOMContentLoaded', applyAll);
+				window.addEventListener('load', applyAll);
+				var ticks = 0;
+				var timer = window.setInterval(function() {
+					applyAll();
+					if (++ticks >= 120) window.clearInterval(timer);
+				}, 50);
+			})();
+		</script>
+		{% endif %}
 		<script src="{{ resource }}/cbi.js"></script>
 		<script>
 		/*
@@ -369,16 +459,8 @@
 		{% endif %}
 	</head>
 
-	<body class="lang_{{ dispatcher.lang }}{% if (char_bg): %} mz-char-bg{% endif %}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
+	<body class="lang_{{ dispatcher.lang }}{% if (char_bg): %} mz-char-bg{% endif %}{% if (!blank_page): %} mz-vt-shell{% endif %}" data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
 		{% if (char_bg): %}
-		{#
-		  Built-in character backdrop (css/background.css). A dedicated,
-		  independent layer: fixed, inset 0, negative z-index, no pointer
-		  events, so it sits BELOW the page column and can never disturb
-		  the layout of any LuCI page. The two artwork nodes are the light
-		  and dark states; `data-theme` on <html> cross-fades between them
-		  and a media query swaps in the phone composition below 854px.
-		#}
 		<div class="mint-background" aria-hidden="true">
 			<div class="mint-bg-panel"></div>
 			<div class="mint-bg-grid"></div>
@@ -389,38 +471,22 @@
 		{% if (!blank_page): %}
 		<a class="mz-skip-link" href="#maincontent">{{ _('Skip to main content') }}</a>
 
-		<button type="button" id="mz-sidebar-toggle" class="mz-sidebar-toggle" aria-label="{{ _('Toggle navigation menu') }}" aria-expanded="false" aria-controls="mz-sidebar">
-			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-		</button>
-		<div id="mz-overlay" class="mz-overlay" hidden></div>
-
-		<aside id="mz-sidebar" class="mz-sidebar" aria-label="{{ _('Main navigation') }}">
-			<div class="mz-brand">
-				<a href="/" class="mz-brand-link">
-					<img src="{{ media }}/overview-banner.png?v={{ MINT_ASSET_REV }}" alt="Mint" class="mz-brand-logo" width="40" height="40">
-				</a>
+		<nav class="vt-rail" id="vt-rail" aria-label="{{ entityencode(_('Main navigation'), true) }}">
+			<a class="vt-brand" href="{{ dispatcher.build_url('admin/status/overview') }}" data-mz-brand="1" aria-label="Mint">
+				<svg class="vt-svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" class="vt-brand-tile"/><path d="M9 10.5 16 22" class="vt-brand-l"/><path d="M16 22 23 10.5" class="vt-brand-r"/><circle cx="23" cy="10.5" r="1.9" class="vt-brand-dot"/></svg>
+				<span class="vt-brand-name" id="vt-brand-name">{{ entityencode(boardinfo.hostname ?? 'Mint') }}</span>
+			</a>
+			<ul class="vt-rail-list" id="vt-rail-list" role="list"></ul>
+			<div class="vt-rail-foot">
+				<button type="button" class="vt-rail-pin" id="vt-rail-pin" aria-pressed="false" aria-label="{{ entityencode(_('Toggle navigation'), true) }}" title="{{ entityencode(_('Toggle navigation'), true) }}">
+					<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5v14M9 12h11M15 7l5 5-5 5"/></svg>
+				</button>
 			</div>
+		</nav>
+		<div class="vt-flyout" id="vt-flyout" role="region" hidden></div>
+		<div class="vt-scrim" id="vt-scrim" hidden></div>
 
-			<nav class="mz-nav" aria-label="{{ _('Menu') }}">
-				<ul id="mainmenu" class="mz-menu" style="display:none"></ul>
-			</nav>
-
-			<div class="mz-sidebar-footer">
-				<div class="mz-sidebar-actions">
-					<a href="{{ dispatcher.build_url('admin/system/system') }}" class="mz-icon-btn" title="{{ _('System') }}" aria-label="{{ _('System') }}">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-					</a>
-					<button type="button" class="mz-icon-btn" id="mz-theme-toggle" title="{{ _('Switch color scheme') }}" aria-label="{{ _('Switch color scheme') }}">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-					</button>
-					<a href="#" class="mz-icon-btn" id="mz-logout" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-					</a>
-				</div>
-			</div>
-		</aside>
-
-		<div class="mz-main" id="maincontent">
+		<div class="mz-frame" id="maincontent">
 			{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
 				<div class="alert-message warning" role="alert">
 					<h4>{{ _('No password set!') }}</h4>
@@ -448,29 +514,33 @@
 				</div>
 			</noscript>
 
-			{#
-			  Page title bar. Desktop hides it (the view's own <h2> already
-			  names the page and the extra strip was pure redundancy);
-			  phones keep it. See the .mz-topbar rules in cascade.css.
-			#}
-			<header class="mz-topbar">
-				<span class="mz-topbar-title" id="mz-topbar-title" aria-live="polite"></span>
+			<header class="vt-topbar">
+				<nav class="vt-crumbs" id="vt-crumbs" aria-label="{{ entityencode(_('Breadcrumb'), true) }}">
+					<span class="vt-crumb vt-crumb-current" aria-current="page">{{ entityencode(dispatched?.title ? _(dispatched.title) : 'Dashboard') }}</span>
+				</nav>
+				<div class="vt-top-actions">
+					<div id="indicators" aria-live="polite"></div>
+					<a class="vt-host" id="vt-host" href="{{ dispatcher.build_url('admin/status/overview') }}" title="{{ entityencode(boardinfo.model ?? boardinfo.hostname ?? '') }}">{{ entityencode(boardinfo.model ?? boardinfo.hostname ?? 'LuCI') }}</a>
+					<button type="button" class="vt-search" id="vt-search-btn" aria-haspopup="dialog" aria-keyshortcuts="Control+K" aria-label="{{ entityencode(_('Search'), true) }}" title="{{ entityencode(_('Search'), true) }}">
+						<svg class="vt-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+						<span class="vt-search-label">{{ entityencode(_('Search'), true) }}</span>
+						<kbd class="vt-kbd">Ctrl K</kbd>
+					</button>
+					<button type="button" class="vt-icon-btn" id="vt-theme" data-theme-pref="system" aria-label="{{ entityencode(_('Switch color scheme'), true) }}" title="{{ entityencode(_('Switch color scheme'), true) }}">
+						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="vt-fill"/></svg>
+					</button>
+					{% if (hasWallpaperApp): %}
+					<a class="vt-icon-btn" id="vt-look" href="{{ dispatcher.build_url('admin/system/mint-wallpaper') }}" aria-label="{{ entityencode(_('Wallpaper settings'), true) }}" title="{{ entityencode(_('Wallpaper settings'), true) }}">
+						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.26 5.01L10.51 2.62A9.5 9.5 0 0 1 13.49 2.62L13.74 5.01A7.2 7.2 0 0 1 15.71 5.83L17.58 4.31A9.5 9.5 0 0 1 19.69 6.42L18.17 8.29A7.2 7.2 0 0 1 18.99 10.26L21.38 10.51A9.5 9.5 0 0 1 21.38 13.49L18.99 13.74A7.2 7.2 0 0 1 18.17 15.71L19.69 17.58A9.5 9.5 0 0 1 17.58 19.69L15.71 18.17A7.2 7.2 0 0 1 13.74 18.99L13.49 21.38A9.5 9.5 0 0 1 10.51 21.38L10.26 18.99A7.2 7.2 0 0 1 8.29 18.17L6.42 19.69A9.5 9.5 0 0 1 4.31 17.58L5.83 15.71A7.2 7.2 0 0 1 5.01 13.74L2.62 13.49A9.5 9.5 0 0 1 2.62 10.51L5.01 10.26A7.2 7.2 0 0 1 5.83 8.29L4.31 6.42A9.5 9.5 0 0 1 6.42 4.31L8.29 5.83A7.2 7.2 0 0 1 10.26 5.01Z"/><circle cx="12" cy="12" r="3"/></svg>
+					</a>
+					{% endif %}
+					<a class="vt-icon-btn" href="{{ dispatcher.build_url('admin/logout') }}" id="mz-logout" aria-label="{{ entityencode(_('Log out'), true) }}" title="{{ entityencode(_('Log out'), true) }}">
+						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>
+					</a>
+				</div>
 			</header>
 
-			{#
-			  The LuCI indicator slot lives in its OWN container rather than
-			  inside .mz-topbar. ui.js#showIndicator() mounts into
-			  #indicators and LuCI renders the change/apply indicator and the
-			  XHR poll badge there; leaving it inside a header that desktop
-			  now hides would silently remove those native affordances.
-			  The id MUST stay exactly "indicators" - that is the selector
-			  LuCI itself queries. The container collapses to zero height
-			  while the slot is empty, so it costs no layout space.
-			#}
-			<div class="mz-indicatorbar">
-				<div id="indicators" class="mz-indicators" aria-live="polite"></div>
-			</div>
-
 			<main id="mz-view" class="mz-view">
+				<nav class="vt-tabs" id="vt-tabs" hidden></nav>
 				<div id="tabmenu" style="display:none"></div>
 			{% endif %}

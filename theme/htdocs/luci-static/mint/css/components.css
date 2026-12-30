@@ -290,6 +290,51 @@ input[type="radio"] {
 	flex: 0 0 auto;
 }
 
+/* Custom checkbox (Mint-style). The native box washed out to almost
+   nothing on the light glass sheet. appearance:none keeps keyboard focus
+   and form semantics while drawing an explicit border + check mark in
+   both colour schemes. */
+input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	-webkit-tap-highlight-color: transparent;
+	position: relative;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid var(--mz-input-border-hover);
+	border-radius: 5px;
+	background: var(--mz-input-bg);
+	cursor: pointer;
+	transition: background var(--mz-dur-control) var(--mz-ease),
+		border-color var(--mz-dur-control) var(--mz-ease);
+}
+
+input[type="checkbox"]:hover {
+	border-color: var(--mz-color-primary);
+}
+
+input[type="checkbox"]:checked {
+	background: var(--mz-color-primary);
+	border-color: var(--mz-color-primary);
+}
+
+input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 5px;
+	top: 1px;
+	width: 5px;
+	height: 10px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+input[type="checkbox"]:indeterminate {
+	background: var(--mz-color-primary-soft);
+	border-color: var(--mz-color-primary);
+}
+
 label {
 	display: inline-flex;
 	align-items: center;

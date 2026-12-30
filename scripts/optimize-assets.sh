@@ -5,7 +5,7 @@
 # Works on a staged payload tree (build-direct.sh) or a feed copy (build-package.sh):
 #   1. 13 CSS source layers -> one admin bundle + one login bundle
 #   2. remove raw CSS layers + legacy cascade.css from the deployed tree
-#   3. minify overview-dashboard.css and the six front-end JS modules
+#   3. minify mint-dash.css and the Mint front-end JS modules
 #
 # Usage: optimize-assets.sh THEME_WWWDIR [WALLPAPER_WWWDIR]
 #   THEME_WWWDIR      contains luci-static/mint/... and luci-static/resources/...
@@ -88,15 +88,34 @@ minify_js() {
 	mv -f "$tmp" "$file"
 }
 
-mz_esbuild "$mint_dir/overview-dashboard.css" --minify \
-	--banner:css="/*! Mint Theme overview dashboard | GPL-3.0-only */" \
-	--outfile="$mint_dir/overview-dashboard.css.min.tmp" \
-	|| die "esbuild failed for overview-dashboard.css"
-mv -f "$mint_dir/overview-dashboard.css.min.tmp" "$mint_dir/overview-dashboard.css"
+mz_esbuild "$mint_dir/mint-dash.css" --minify \
+	--banner:css="/*! Mint Theme dashboard skin | GPL-3.0-only */" \
+	--outfile="$mint_dir/mint-dash.css.min.tmp" \
+	|| die "esbuild failed for mint-dash.css"
+mv -f "$mint_dir/mint-dash.css.min.tmp" "$mint_dir/mint-dash.css"
+
+mz_esbuild "$mint_dir/mint-shell.css" --minify \
+	--banner:css="/*! Mint Theme shell & status polish | GPL-3.0-only */" \
+	--outfile="$mint_dir/mint-shell.css.min.tmp" \
+	|| die "esbuild failed for mint-shell.css"
+mv -f "$mint_dir/mint-shell.css.min.tmp" "$mint_dir/mint-shell.css"
+
+if [ -f "$mint_dir/mint-vt-nav.css" ]; then
+	mz_esbuild "$mint_dir/mint-vt-nav.css" --minify \
+		--outfile="$mint_dir/mint-vt-nav.css.min.tmp" \
+		|| die "esbuild failed for mint-vt-nav.css"
+	mv -f "$mint_dir/mint-vt-nav.css.min.tmp" "$mint_dir/mint-vt-nav.css"
+fi
+
+if [ -f "$mint_dir/mint-widgets.css" ]; then
+	mz_esbuild "$mint_dir/mint-widgets.css" --minify \
+		--outfile="$mint_dir/mint-widgets.css.min.tmp" \
+		|| die "esbuild failed for mint-widgets.css"
+	mv -f "$mint_dir/mint-widgets.css.min.tmp" "$mint_dir/mint-widgets.css"
+fi
 
 minify_js "$mint_dir/mz-ui.js"
 minify_js "$mint_dir/mz-nftables.js"
-minify_js "$mint_dir/overview-dashboard.js"
 minify_js "$THEME_WWW/luci-static/resources/menu-mint.js"
 minify_js "$THEME_WWW/luci-static/resources/view/mint/sysauth.js"
 if [ -n "$WP_WWW" ] && [ -f "$WP_WWW/luci-static/resources/view/mint/wallpaper.js" ]; then

@@ -82,8 +82,10 @@ REQUIRED_FILES=(
 	"usr/share/ucode/luci/mint/wallpaper.uc"
 	"www/luci-static/mint/css/mint-admin.min.css"
 	"www/luci-static/mint/css/mint-login.min.css"
-	"www/luci-static/mint/overview-dashboard.css"
-	"www/luci-static/mint/overview-dashboard.js"
+	"www/luci-static/mint/mint-dash.css"
+	"www/luci-static/mint/mint-shell.css"
+	"www/luci-static/mint/mint-vt-nav.css"
+	"www/luci-static/mint/mint-widgets.css"
 	"www/luci-static/mint/mz-ui.js"
 	"www/luci-static/mint/mz-nftables.js"
 	"www/luci-static/resources/menu-mint.js"
@@ -123,6 +125,26 @@ I18N_WP_REQUIRED_FILES=(
 # with `cp -pR`, so a script committed as 0644 lands on the device as 0644:
 # cron then cannot run /usr/bin/mz-wallpaper-fetch.sh at all (R-01). This
 # assertion exists so that class of mistake can never ship silently again.
+
+DASH_REQUIRED_FILES=(
+	"www/luci-static/resources/view/mint/overview.js"
+	"www/luci-static/resources/view/mint/firewall.js"
+	"www/luci-static/resources/mint/app.css"
+	"usr/share/luci/menu.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/acl.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/ucode/luci.mintdash"
+	"usr/libexec/rpcd/luci.mintdash.ports"
+	"etc/uci-defaults/30_luci-app-mint-dashboard"
+)
+DASH_REQUIRED_EXEC=(
+	"usr/libexec/rpcd/luci.mintdash.ports"
+	"etc/uci-defaults/30_luci-app-mint-dashboard"
+)
+I18N_DASH_REQUIRED_FILES=(
+	"usr/lib/lua/luci/i18n/mintdashboard.zh-cn.lmo"
+	"etc/uci-defaults/luci-i18n-mint-dashboard-zh-cn"
+)
+
 REQUIRED_EXEC=(
 	"etc/uci-defaults/30_luci-theme-mint"
 	"usr/libexec/rpcd/mintdash"
@@ -145,19 +167,27 @@ for pkg in "${FILES[@]}"; do
 	I18N=0
 	I18N_WP=0
 	WALLPAPER=0
-	# Order matters: the wallpaper catalogue matches both i18n patterns, so
-	# its (more specific) pattern has to be tested first.
+	DASH=0
+	I18N_DASH=0
 	case "$(basename "$pkg")" in
+	luci-i18n-mint-dashboard-*) I18N_DASH=1 ;;
 	luci-i18n-mint-wallpaper-*) I18N_WP=1 ;;
 	luci-i18n-mint-*) I18N=1 ;;
 	luci-app-mint-wallpaper-*) WALLPAPER=1 ;;
+	luci-app-mint-dashboard-*) DASH=1 ;;
 	esac
-	if [ "$I18N_WP" = 1 ]; then
+	IS_I18N=0
+	if [ "$I18N" = 1 ] || [ "$I18N_WP" = 1 ] || [ "$I18N_DASH" = 1 ]; then IS_I18N=1; fi
+	if [ "$I18N_DASH" = 1 ]; then
+		EXPECT_NAME_PKG="luci-i18n-mint-dashboard-zh-cn"
+	elif [ "$I18N_WP" = 1 ]; then
 		EXPECT_NAME_PKG="luci-i18n-mint-wallpaper-zh-cn"
 	elif [ "$I18N" = 1 ]; then
 		EXPECT_NAME_PKG="luci-i18n-mint-zh-cn"
 	elif [ "$WALLPAPER" = 1 ]; then
 		EXPECT_NAME_PKG="luci-app-mint-wallpaper"
+	elif [ "$DASH" = 1 ]; then
+		EXPECT_NAME_PKG="luci-app-mint-dashboard"
 	else
 		EXPECT_NAME_PKG="$EXPECT_NAME"
 	fi
@@ -220,8 +250,17 @@ for pkg in "${FILES[@]}"; do
 			|| fail "architecture is '${arch}', expected '${EXPECT_ARCH}'"
 	fi
 
-	if [ "$I18N_WP" = 1 ]; then
-		# the wallpaper catalogue must depend on the app it translates
+	if [ "$I18N_DASH" = 1 ]; then
+		case " $depends " in
+		*luci-app-mint-dashboard*) : ;;
+		*) fail "dependency luci-app-mint-dashboard missing (got: ${depends:-<none>})" ;;
+		esac
+	elif [ "$DASH" = 1 ]; then
+		case " $depends " in
+		*"luci-base"*) : ;;
+		*) fail "dependency luci-base missing (got: ${depends:-<none>})" ;;
+		esac
+	elif [ "$I18N_WP" = 1 ]; then
 		case " $depends " in
 		*luci-app-mint-wallpaper*) : ;;
 		*) fail "dependency luci-app-mint-wallpaper missing (got: ${depends:-<none>})" ;;
@@ -272,7 +311,11 @@ for pkg in "${FILES[@]}"; do
 	log "  payload   : ${#payload[@]} entries"
 	[ "${#payload[@]}" -gt 0 ] || fail "$pkg payload is empty"
 
-	if [ "$I18N_WP" = 1 ]; then
+	if [ "$I18N_DASH" = 1 ]; then
+		REQ_FILES=("${I18N_DASH_REQUIRED_FILES[@]}")
+	elif [ "$DASH" = 1 ]; then
+		REQ_FILES=("${DASH_REQUIRED_FILES[@]}")
+	elif [ "$I18N_WP" = 1 ]; then
 		REQ_FILES=("${I18N_WP_REQUIRED_FILES[@]}")
 	elif [ "$I18N" = 1 ]; then
 		REQ_FILES=("${I18N_REQUIRED_FILES[@]}")
@@ -285,11 +328,18 @@ for pkg in "${FILES[@]}"; do
 		printf '%s\n' "${payload[@]}" | grep -qx "$req" \
 			|| fail "$pkg is missing ${req}"
 	done
+	if [ "$DASH" = 1 ] || [ "$I18N_DASH" = 1 ]; then
+		if printf '%s\n' "${payload[@]}" | grep -qi 'vantage'; then
+			fail "$pkg payload still carries legacy non-Mint path names"
+		fi
+	fi
 
-	if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ]; then
+	if [ "$IS_I18N" = 0 ]; then
 		mapfile -t xpayload < <(get xfile | sed 's|^\./||' | sort -u)
 		if [ "$WALLPAPER" = 1 ]; then
 			EXEC_FILES=("${WALLPAPER_REQUIRED_EXEC[@]}")
+		elif [ "$DASH" = 1 ]; then
+			EXEC_FILES=("${DASH_REQUIRED_EXEC[@]}")
 		else
 			EXEC_FILES=("${REQUIRED_EXEC[@]}")
 		fi
@@ -300,7 +350,7 @@ for pkg in "${FILES[@]}"; do
 
 	fi
 
-	if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ] && [ "$WALLPAPER" = 0 ]; then
+	if [ "$IS_I18N" = 0 ] && [ "$WALLPAPER" = 0 ] && [ "$DASH" = 0 ]; then
 		# The packaged theme ships the prebuilt bundles; raw layers and the
 		# legacy aggregate entry must not leak 13 requests back into payload.
 		for stale in \
