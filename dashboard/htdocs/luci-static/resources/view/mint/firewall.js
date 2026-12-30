@@ -31,7 +31,14 @@ function isObject(v) { return v != null && typeof v === 'object' && !Array.isArr
 var cssPromise = null;
 function loadCss() {
 	if (cssPromise) return cssPromise;
-	cssPromise = fetch(L.resource('mint/app.css') + '?v=' + L.env.resource_version).then(function(r) { return r.ok ? r.text() : ''; }).then(function(text) {
+	/* The dashboard package can be upgraded independently of LuCI and the
+	   theme, so LuCI's resource_version alone may point at a cached old
+	   stylesheet. The theme's mz-asset-rev revision walks the dashboard
+	   trees too (luci.mint.wallpaper assetRev); fall back to LuCI's own
+	   version outside Mint pages. */
+	var meta = document.querySelector('meta[name="mz-asset-rev"]');
+	var cssVer = (meta && meta.getAttribute('content')) || L.env.resource_version;
+	cssPromise = fetch(L.resource('mint/app.css') + '?v=' + cssVer).then(function(r) { return r.ok ? r.text() : ''; }).then(function(text) {
 		if (!text || !('adoptedStyleSheets' in document) || typeof CSSStyleSheet !== 'function') return;
 		var sheet = new CSSStyleSheet();
 		sheet.replaceSync(text);

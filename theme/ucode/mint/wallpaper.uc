@@ -461,6 +461,21 @@ function assetRev(media) {
 			m = mt;
 	}
 
+	/* luci-app-mint-dashboard is packaged separately and owns its runtime
+	   modules (resources/mint/*) plus its views (resources/view/mint/*).
+	   Walk both trees so upgrading that package alone moves the revision
+	   even when the theme and LuCI versions are unchanged. Missing
+	   directories simply return 0 when the app is not installed. */
+	const dashTrees = [
+		'/luci-static/resources/mint',
+		'/luci-static/resources/view/mint'
+	];
+	for (let i = 0; i < length(dashTrees); i++) {
+		const dt = assetTreeMtime(ASSET_WEBROOT + dashTrees[i], 1);
+		if (dt > m)
+			m = dt;
+	}
+
 	const rev = (m > 0) ? sprintf('%d', m) : ASSET_FALLBACK_REV;
 	assetRevCache = rev;
 	assetRevCacheAt = now_sec;

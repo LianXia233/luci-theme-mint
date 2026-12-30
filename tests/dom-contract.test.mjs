@@ -103,7 +103,13 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   const ov = read('dashboard/htdocs/luci-static/resources/view/mint/overview.js');
   assert.match(ov, /theme === 'mint'/);
   assert.match(ov, /L\.resource\('mint\/app\.css'\)/);
+  assert.match(ov, /meta\[name="mz-asset-rev"\]/);
   assert.match(ov, /'require mint\.model as model'/);
+  const fw = read('dashboard/htdocs/luci-static/resources/view/mint/firewall.js');
+  assert.match(fw, /meta\[name="mz-asset-rev"\]/);
+  const wpUc = read('theme/ucode/mint/wallpaper.uc');
+  assert.match(wpUc, /'\/luci-static\/resources\/mint'/);
+  assert.match(wpUc, /'\/luci-static\/resources\/view\/mint'/);
   assert.ok(!/vantage/i.test(ov));
   assert.ok(exists('dashboard/po/zh_Hans/mintdashboard.po'));
   const dashMenu = JSON.parse(read('dashboard/root/usr/share/luci/menu.d/luci-app-mint-dashboard.json'));
