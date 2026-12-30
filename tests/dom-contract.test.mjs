@@ -44,9 +44,18 @@ test('header: no fake-vector favicon, dynamic theme-color, corrected preconnect'
   assert.match(header, /MutationObserver\(sync\).*attributeFilter: \['data-theme'\]/s);
   assert.match(header, /wp\.pc_sources/);
   assert.match(header, /wp\.mobile_sources/);
-  assert.match(header, /overview-dashboard\.css/);
+  assert.match(header, /mint-dash\.css/);
+  assert.match(header, /mint-vt-nav\.css/);
+  assert.match(header, /mint-widgets\.css/);
+  // Validate non-login inline <script> blocks (strip ucode {% %} directives and {{ }} expressions)
+  for (const m of header.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)) {
+    const body = m[1].replace(/\{%[\s\S]*?%\}/g, '').replace(/\{\{[\s\S]*?\}\}/g, '"1"');
+    new Function(body);
+  }
+  assert.doesNotMatch(header, /overview-dashboard\.css/);
+  assert.doesNotMatch(header, /vantage\.css|menu-vantage\.js|palette\.js/);
   const headEnd = header.indexOf('</head>');
-  assert.ok(header.indexOf('overview-dashboard.css') < headEnd, 'dashboard CSS stays in <head>');
+  assert.ok(header.indexOf('mint-dash.css') < headEnd, 'dashboard skin CSS stays in <head>');
 });
 
 test('header/footer/sysauth: themed require helper avoids global resource_version mutation', () => {
@@ -62,23 +71,26 @@ test('footer: no duplicate dashboard CSS, dedupe script or watchdog pollution', 
   assert.doesNotMatch(footer, /overview-dashboard\.css/);
   assert.doesNotMatch(footer, /mintDedupOverview/);
   assert.doesNotMatch(footer, /mint-ovd-hidden/);
-  assert.match(footer, /<script src="\{\{ media \}\}\/overview-dashboard\.js\?v=\{\{ MINT_ASSET_REV \}\}" defer><\/script>/);
+  assert.doesNotMatch(footer, /overview-dashboard\.js/);
+  assert.doesNotMatch(footer, /menu-vantage\.js/);
 });
 
-test('overview dashboard: theme-owned mintdash RPC, bounded retries, scoped dedupe', () => {
-  const js = read('theme/htdocs/luci-static/mint/overview-dashboard.js');
-  assert.match(js, /object: 'mintdash'/);
-  assert.match(js, /dashboard_fast/);
-  assert.match(js, /dashboard_slow/);
-  assert.doesNotMatch(js, /\bwatchdog\b/);
-  assert.match(js, /mint-ovd-error-text/);
-  assert.match(js, /refs\.errorText\.textContent\s*=\s*_\(/);
-  assert.doesNotMatch(js, /textContent\s*=\s*['"]Dashboard data unavailable/);
-  assert.match(js, /_\(['"]Dashboard data unavailable\. Retrying…['"]\)/);
-  const css = read('theme/htdocs/luci-static/mint/overview-dashboard.css');
-  assert.doesNotMatch(css, /data-x/);
-  assert.match(css, /\.mint-ovd-error-text/);
-  assert.match(css, /\.mint-dedup-hidden/);
+test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shell', () => {
+  assert.ok(exists('theme/htdocs/luci-static/mint/mint-dash.css'));
+  const css = read('theme/htdocs/luci-static/mint/mint-dash.css');
+  assert.match(css, /--v-accent:\s*var\(--mz-color-primary\)/);
+  assert.match(css, /--v-surface:\s*var\(--mz-color-surface\)/);
+  assert.match(css, /html\[data-theme="dark"\]/);
+  assert.match(css, /@media \(max-width: 720px\)/);
+  assert.match(header, /dispatcher\.build_url\('admin\/dashboard'\)/);
+  assert.ok(!exists('theme/htdocs/luci-static/mint/vantage.css'));
+  assert.ok(!exists('theme/htdocs/luci-static/mint/palette.js'));
+  assert.ok(!exists('theme/htdocs/luci-static/resources/menu-vantage.js'));
+  assert.ok(!exists('theme/htdocs/luci-static/resources/mint/host.js'));
+  assert.ok(exists('dashboard/htdocs/luci-static/resources/view/vantage/overview.js'));
+  const ov = read('dashboard/htdocs/luci-static/resources/view/vantage/overview.js');
+  assert.match(ov, /theme === 'mint'/);
+  assert.ok(exists('dashboard/po/zh_Hans/vantage.po'));
 });
 
 test('mz-ui: uses LuCI i18n and safe, scoped enhancement', () => {
@@ -94,8 +106,11 @@ test('mz-ui: uses LuCI i18n and safe, scoped enhancement', () => {
 test('menu-mint: no legacy CBI form hijack; deep menus and shared chrome sync', () => {
   const js = read('theme/htdocs/luci-static/resources/menu-mint.js');
   assert.doesNotMatch(js, /ensureCbiForm|snapshotCbiValues|collectCbiValues|mintSave/);
-  assert.match(js, /level > 6/);
+  assert.match(js, /renderRail\(/);
+  assert.match(js, /pageList\(/);
+  assert.match(js, /openFlyout\(/);
   assert.match(js, /scheduleChromeSync/);
+  assert.match(js, /wrapStatusTables/);
   assert.doesNotMatch(js, /function initPageTopbar/);
   assert.doesNotMatch(js, /function initMobileBar/);
 });
@@ -113,27 +128,28 @@ test('mz-nftables and background/dark layers: scoped observers, single active ch
   assert.match(compat, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/);
 });
 
-test('wallpaper app: minimal wp_enable RPC, lazy img cards, atomic fetch', () => {
+test('wallpaper app: settings centre on Mint native tokens & live refresh', () => {
   const js = read('wallpaper/htdocs/luci-static/resources/view/mint/wallpaper.js');
-  assert.match(js, /method: 'wp_enable'/);
   assert.doesNotMatch(js, /callMintSave/);
-  assert.doesNotMatch(js, /backgroundImage\s*=|['"]background-image['"]/);
-  assert.ok((js.match(/loading['"]?:\s*['"]lazy/g) || []).length >= 2);
-  assert.match(js, /_\(['"]Upload failed['"]\)/);
+  assert.match(js, /wp_test/);
+  assert.match(js, /wp_import_url/);
+  assert.match(js, /wp_settings/);
+  assert.match(js, /mzLiveRefresh/);
+  assert.match(js, /window\.mzWallpaperRefresh/);
+  assert.doesNotMatch(js, /mzWallpaperBg/);
+  assert.match(js, /--s1: var\(--mz-color-surface\)/);
   const rpcd = read('wallpaper/root/usr/libexec/rpcd/mint');
   assert.doesNotMatch(rpcd, /mint_save|mint_dashboard|mint_public_ip/);
-  assert.match(rpcd, /wp_enable/);
-  assert.match(rpcd, /mint\.wallpaper\.enabled/);
+  for (const m of ['mint_wp_list()', 'mint_wp_test()', 'mint_wp_import_url()', 'mint_wp_settings()']) {
+    assert.ok(rpcd.includes(m), `missing ${m} in rpcd script`);
+  }
   const acl = JSON.parse(read('wallpaper/root/usr/share/rpcd/acl.d/luci-app-mint-wallpaper.json'));
   const mintAcl = acl['luci-app-mint-wallpaper'];
   assert.ok(mintAcl.read.ubus.mint.includes('wp_list'));
   assert.ok(!mintAcl.read.ubus.mint.includes('dashboard'));
-  assert.ok(mintAcl.write.ubus.mint.includes('wp_enable'));
-  assert.ok(!mintAcl.write.ubus.mint.includes('save'));
+  assert.ok(mintAcl.write.ubus.mint.includes('wp_test') || mintAcl.read.ubus.mint.includes('wp_test'));
   const fetchSh = read('wallpaper/root/usr/bin/mz-wallpaper-fetch.sh');
-  assert.match(fetchSh, /\/tmp\/mz-wallpaper-/);
-  assert.match(fetchSh, /mint\.wallpaper\.enabled/);
-  assert.match(fetchSh, /cmp -s/);
+  assert.match(fetchSh, /--cron-sync/);
 });
 
 test('theme rpcd backend and ACL: read-only dashboard fast/slow methods', () => {
@@ -151,13 +167,11 @@ test('theme rpcd backend and ACL: read-only dashboard fast/slow methods', () => 
   assert.ok(groups.every(g => !g?.write?.ubus?.mintdash), 'dashboard RPC stays read-only');
 });
 
-test('translation catalog covers newly referenced strings', () => {
-  const pot = read('theme/po/templates/theme.pot');
+test('translation catalog covers newly referenced strings without Vantage leftovers', () => {
   const po = read('theme/po/zh_Hans/luci-theme-mint.po');
-  assert.ok(pot.includes('msgid "Dashboard data unavailable. Retrying…"'));
-  assert.ok(po.includes('msgstr "仪表盘数据不可用，正在重试…"'));
+  assert.doesNotMatch(po, /msgid "Everything is fine/);
   const wpPo = read('wallpaper/po/zh_Hans/luci-app-mint-wallpaper.po');
-  for (const id of ['Scrim strength over the wallpaper (0.0 - 1.0). Lower values show more of the picture; the Aurora Glass default is 0.32.', 'Upload failed', 'Upload failed.']) {
+  for (const id of ['Overlay strength', 'Save appearance', 'Upload failed']) {
     assert.ok(wpPo.includes(`msgid "${id}"`), `missing wallpaper msgid: ${id}`);
   }
 });
@@ -194,4 +208,8 @@ test('built payload (when present): bundles exist, legacy assets excluded, JS sy
   }
   assert.match(read('build/direct/payload/www/luci-static/resources/menu-mint.js'), /"require baseclass"/);
   assert.match(read('build/direct/payload/www/luci-static/resources/view/mint/sysauth.js'), /"require view"/);
+});
+
+test('menu-mint.js has valid module body syntax', () => {
+  new Function(read('theme/htdocs/luci-static/resources/menu-mint.js'));
 });

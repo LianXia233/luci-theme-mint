@@ -56,8 +56,8 @@ const DEFAULTS = {
 		'https://t.alcy.cc/bd'
 	],
 	mobile_sources: [
-		'https://api.seaya.link/wap',
-		'https://t.alcy.cc/mp'
+		'https://t.alcy.cc/mp',
+		'https://api.seaya.link/wap?type=file'
 	]
 };
 
@@ -90,6 +90,30 @@ function validCustomUrl(u) {
 	}
 
 	return copyStr(u);
+}
+
+/* api.seaya.link bare /wap or /web now serves an HTML viewer SPA, not an
+   image; its direct image endpoint is ?type=file. Normalize without regex
+   (see ucode =~ string-lifetime note below). */
+function normImageUrl(u) {
+	const bases = [
+		['https://api.seaya.link/wap', 'https://api.seaya.link/wap?type=file'],
+		['https://api.seaya.link/web', 'https://api.seaya.link/web?type=file'],
+		['http://api.seaya.link/wap', 'http://api.seaya.link/wap?type=file'],
+		['http://api.seaya.link/web', 'http://api.seaya.link/web?type=file']
+	];
+	if (type(u) != 'string') return null;
+	for (let i = 0; i < length(bases); i++) {
+		if (u == bases[i][0] || u == bases[i][0] + '/')
+			return copyStr(bases[i][1]);
+	}
+	return u;
+}
+
+function validImageUrl(u) {
+	const v = validCustomUrl(u);
+	if (!v) return null;
+	return normImageUrl(v);
 }
 
 /* Library wallpaper file name: basename only, no path separators, must
@@ -136,7 +160,7 @@ function sourceList(v, dflt) {
 	let i, u;
 
 	for (i = 0; i < length(arr); i++) {
-		u = validCustomUrl(arr[i]);
+		u = validImageUrl(arr[i]);
 		if (u && !hasVal(out, u))
 			push(out, u);
 	}
@@ -214,11 +238,11 @@ function loadConfig() {
 		   admin pages back to fetching remote images. */
 		ui_random: wp.ui_random ?? '0',
 		pc_mode: sourceMode(wp.pc_mode, DEFAULTS.pc_mode),
-		pc_url: validCustomUrl(wp.pc_url ?? ''),
+		pc_url: validImageUrl(wp.pc_url ?? ''),
 		pc_sources: sourceList(wp.pc_sources, DEFAULTS.pc_sources),
 		pc_wallpaper: validWallpaperName(wp.pc_wallpaper ?? ''),
 		mobile_mode: sourceMode(wp.mobile_mode, DEFAULTS.mobile_mode),
-		mobile_url: validCustomUrl(wp.mobile_url ?? ''),
+		mobile_url: validImageUrl(wp.mobile_url ?? ''),
 		mobile_sources: sourceList(wp.mobile_sources, DEFAULTS.mobile_sources),
 		mobile_wallpaper: validWallpaperName(wp.mobile_wallpaper ?? ''),
 		overlay: clampOverlay(wp.overlay),

@@ -305,3 +305,216 @@ msgstr "上传失败"
 #: htdocs/luci-static/resources/view/mint/wallpaper.js
 msgid "Upload failed."
 msgstr "上传失败。"
+
+msgid "Add preset"
+msgstr "添加预设源"
+
+msgid "Add source"
+msgstr "添加源"
+
+msgid "Appearance saved."
+msgstr "外观设置已保存。"
+
+msgid "Apply URL"
+msgstr "应用此链接"
+
+msgid "Background blur"
+msgstr "背景模糊"
+
+msgid "Both"
+msgstr "两者"
+
+msgid "Cache is not generated yet. Click \"Change image now\" to fetch one immediately."
+msgstr "尚未生成缓存，点击“立即换一张”马上拉取。"
+
+msgid "Cached locally and shared by devices of this class."
+msgstr "已缓存在路由器本地，同类设备共享此壁纸。"
+
+msgid "Card row"
+msgstr "卡片行"
+
+msgid "Cards and panels stay opaque; the wallpaper only shows in the gaps between them."
+msgstr "卡片与面板保持不透明；壁纸只从卡片间隙的背景层柔和透出。"
+
+msgid "Cards stay opaque and readable; higher overlay makes the wallpaper lighter."
+msgstr "卡片保持高不透明度与清晰可读，提高遮罩会让壁纸更淡。"
+
+msgid "Change image now"
+msgstr "立即换一张"
+
+msgid "Custom URL applied."
+msgstr "自定义链接已应用。"
+
+msgid "Custom image / URL"
+msgstr "自定义壁纸 / 链接"
+
+msgid "Delete this wallpaper from the library?"
+msgstr "确定从壁纸库删除这张壁纸吗？"
+
+msgid "Deleted."
+msgstr "已删除。"
+
+msgid "Desktop (PC)"
+msgstr "桌面端 (PC)"
+
+msgid "Desktop preview"
+msgstr "桌面端预览"
+
+msgid "Display & readability"
+msgstr "显示与可读性"
+
+msgid "Download failed"
+msgstr "下载失败"
+
+msgid "Download to library & apply"
+msgstr "下载到壁纸库并应用"
+
+msgid "Downloading…"
+msgstr "正在下载…"
+
+msgid "Enable wallpaper"
+msgstr "启用壁纸"
+
+msgid "Enter a valid http(s) URL first."
+msgstr "请先输入有效的 http(s) 链接。"
+
+msgid "Enter a valid http(s) image URL first."
+msgstr "请先输入有效的 http(s) 图片链接。"
+
+msgid "Enter an image URL or pick an item from the library below to apply."
+msgstr "输入图片链接，或从下方壁纸库选择一张应用。"
+
+msgid "Fetching…"
+msgstr "正在拉取…"
+
+msgid "File exceeds 8 MB."
+msgstr "文件超过 8 MB 上限。"
+
+msgid "Higher overlay and moderate blur keep the wallpaper calm and text crisp."
+msgstr "适当提高遮罩强度并配合模糊，可让壁纸更柔和、文字更清晰。"
+
+msgid "Keep at least one source URL."
+msgstr "请至少保留一个随机源链接。"
+
+msgid "Library is empty. Upload images above or download a URL into the library."
+msgstr "壁纸库为空，请在上方上传图片或把图片链接下载入库。"
+
+msgid "Lower opacity and higher blur keep the background calm."
+msgstr "更低的不透明度与更高的模糊能让背景更柔和。"
+
+msgid "Mobile (phone)"
+msgstr "手机端"
+
+msgid "Mobile status"
+msgstr "手机端状态"
+
+msgid "No source returned a valid image. Try \"Test\" on each source to find a broken one."
+msgstr "所有源均未返回有效图片，请点击每个源旁的“测试”排查失效源。"
+
+msgid "Not an image URL"
+msgstr "该链接未返回有效图片"
+
+msgid "Note: api.seaya.link bare /wap or /web links are automatically converted to the direct ?type=file image endpoint."
+msgstr "提示：api.seaya.link 的 /wap、/web 裸链接会自动转换为 ?type=file 直链接口。"
+
+msgid "Only JPG, PNG, WEBP or GIF images are supported."
+msgstr "仅支持 JPG、PNG、WEBP 或 GIF 图片。"
+
+msgid "Overlay strength"
+msgstr "背景遮罩强度"
+
+msgid "Phone"
+msgstr "手机"
+
+msgid "Phone preview"
+msgstr "手机端预览"
+
+msgid "Preview on this page"
+msgstr "在当前页面实时预览"
+
+msgid "Random sources (tried in turn until one returns a valid image)"
+msgstr "随机源列表（依次尝试直到某源返回有效图片）"
+
+msgid "Refresh failed"
+msgstr "刷新失败"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Rotation interval"
+msgstr "轮换间隔"
+
+msgid "Router caches a verified image locally; pages never load random APIs directly."
+msgstr "路由器在本地抓取并缓存校验过的图片，页面不直接请求随机图 API。"
+
+msgid "Router-side cache"
+msgstr "路由器本地缓存"
+
+msgid "Save appearance"
+msgstr "保存外观设置"
+
+msgid "Save failed"
+msgstr "保存失败"
+
+msgid "Save sources"
+msgstr "保存随机源"
+
+msgid "Saved into library and applied locally."
+msgstr "已存入壁纸库并在本地应用。"
+
+msgid "Section title · 1920 × 1080"
+msgstr "卡片标题 · 1920 × 1080"
+
+msgid "Source per device class"
+msgstr "按设备类型设置壁纸源"
+
+msgid "Sources saved and switched to random mode."
+msgstr "随机源已保存并切换到随机模式。"
+
+msgid "Stop page preview"
+msgstr "退出页面预览"
+
+msgid "Switched to random wallpaper."
+msgstr "已切换为随机壁纸。"
+
+msgid "Test"
+msgstr "测试"
+
+msgid "Test failed"
+msgstr "测试失败"
+
+msgid "Testing on router…"
+msgstr "正在路由器上测试…"
+
+msgid "Text contrast matches the plain theme background."
+msgstr "文字对比度与纯色主题背景一致。"
+
+msgid "Tip: \"Download to library & apply\" stores the image on the router itself, avoiding hotlink blocks and remote slowdowns. Alternatively pick any library item below."
+msgstr "提示：“下载到壁纸库并应用”会把图片存到路由器本地，避免防盗链或远端加载慢；也可以直接从下方壁纸库挑选。"
+
+msgid "Upload images"
+msgstr "上传图片"
+
+msgid "Uploaded and applied."
+msgstr "上传并已应用。"
+
+msgid "Uploading"
+msgstr "正在上传"
+
+msgid "Uploads survive theme upgrades. Click PC, Mobile or Both to apply instantly."
+msgstr "上传的图片在主题升级后保留。点击 PC、手机或两者立即应用。"
+
+msgid "Wallpaper applied."
+msgstr "壁纸已应用。"
+
+msgid "Wallpaper cache updated."
+msgstr "壁纸缓存已更新。"
+
+msgid "Wallpaper library"
+msgstr "壁纸库"
+
+msgid "Wallpaper opacity"
+msgstr "壁纸不透明度"
+
+msgid "https://… image URL (added to the source list above)"
+msgstr "https://… 图片直链（将添加到上方源列表）"

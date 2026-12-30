@@ -1,910 +1,1378 @@
-// mint theme frontend logic
-// Copyright (C) 2026 LianXia233
-// Licensed to the public under the GNU General Public License v3.0.
-//
-// Loaded via L.require('menu-mint') from footer.ut. Extends the LuCI
-// baseclass and implements:
-//   - Sidebar menu rendering from the live LuCI menu tree
-//   - Mobile drawer toggle
-//   - Light/Dark/System color scheme cycling
-//   - Logout link
-//   - Menu group folding (+ FOUC-guard release with safety timeout)
-//   - Firewall zone color bridge for translucent headers
-
-'use strict';
-'require baseclass';
-'require ui';
-
-/* Shared wallpaper helper: window.mzWpUtil is defined by header.ut on
-   every rendered page (admin and login) and is the single UA/API
-   definition. menu-mint.js loads after the header, so it resolves the
-   helper directly - no local re-implementation is kept. */
-const mzWp = (typeof window !== 'undefined' && window.mzWpUtil) ? window.mzWpUtil : {};
-
-/* Fisher-Yates shuffle; multi-source wallpaper mode tries every
-   configured source in random order, falling back to the next on error. */
-function shuffle(a) {
-	const out = a.slice();
-	for (let i = out.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		const t = out[i]; out[i] = out[j]; out[j] = t;
-	}
-	return out;
-}
-
-/* Module handle on the live menu instance. The wallpaper settings page
-   (a different LuCI view) needs to force the admin background to reload
-   after an apply / upload / delete, and it cannot reach the baseclass
-   instance - so init() publishes this handle plus a global helper. */
+"use strict";
+"require baseclass";
+"require ui";
+const mzWp = typeof window !== "undefined" && window.mzWpUtil ? window.mzWpUtil : {};
 let mzMenuRef = null;
-
+function shuffle(a) {
+  const out = a.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = out[i];
+    out[i] = out[j];
+    out[j] = t;
+  }
+  return out;
+}
 function mzIsMobileUA() {
-	return (mzWp && typeof mzWp.isMobileUA === 'function') ? mzWp.isMobileUA() : false;
+  return mzWp && typeof mzWp.isMobileUA === "function" ? mzWp.isMobileUA() : false;
 }
-
-/* Bump the cache version and re-resolve the wallpaper from the live
-   configuration. Safe to call from any view. */
 function mzReinitWallpaper() {
-	if (mzWp && typeof mzWp.dropSessionCache === 'function')
-		mzWp.dropSessionCache(mzIsMobileUA());
-	const root = document.documentElement;
-	/* Clear first: a failed reload must fall back to the gradient rather
-	   than keep the previous picture painted. */
-	root.style.removeProperty('--mz-wallpaper');
-	if (mzMenuRef && typeof mzMenuRef.initGlobalWallpaper === 'function')
-		mzMenuRef.initGlobalWallpaper();
+  if (mzWp && typeof mzWp.dropSessionCache === "function") mzWp.dropSessionCache(mzIsMobileUA());
+  document.documentElement.style.removeProperty("--mz-wallpaper");
+  if (mzMenuRef && typeof mzMenuRef.initGlobalWallpaper === "function") mzMenuRef.initGlobalWallpaper();
 }
-
 window.mzWallpaperRefresh = mzReinitWallpaper;
-
+const VT_RAIL_KEY = "mz.nav.rail";
+const VT_PINS_KEY = "vantage.nav.pins";
+function storageGet(k) {
+  try {
+    return localStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+}
+function storageSet(k, v) {
+  try {
+    localStorage.setItem(k, v);
+  } catch (e) {
+  }
+}
+function isZhLang() {
+  const l = String(document.documentElement.getAttribute("lang") || navigator.language || "").toLowerCase();
+  return l.indexOf("zh") === 0;
+}
+function navText(en, zh) {
+  return isZhLang() ? zh || en : en;
+}
+function iconFor(name) {
+  if (/overview|dashboard|home/.test(name)) return "dashboard";
+  if (/^(status|system|network|services|vpn|statistics)$/.test(name)) return name;
+  if (/nas|storage|disk/.test(name)) return "storage";
+  return "generic";
+}
+const ICONS = {
+  monitor: [["rect", { x: "3", y: "4", width: "18", height: "13", rx: "2" }], ["path", { d: "M8 21h8M12 17v4" }]],
+  refresh: [["path", { d: "M20 5v5h-5M4 19v-5h5M4 10a8 8 0 0 1 14-3l2 3M20 14a8 8 0 0 1-14 3l-2-3" }]],
+  lanports: [["path", { d: "M6 4h12v3h3v12H3V7h3zM7 15v4m3-4v4m4-4v4m3-4v4" }]],
+  apnode: [["path", { d: "M4 10Q12 2 20 10M7 13q5-5 10 0M12 16v5" }], ["circle", { cx: "12", cy: "16", r: "1.5" }]],
+  routes: [["path", { d: "M6 16V4M3 7l3-3 3 3M6 16c0-6 10-2 10-8V5m-3 3 3-3 3 3" }], ["circle", { cx: "6", cy: "18.5", r: "2.5" }]],
+  globe: [["circle", { cx: "12", cy: "12", r: "9" }], ["path", { d: "M3 12h18M12 3q8 9 0 18-8-9 0-18Z" }]],
+  wall: [["path", { d: "M2.5 4.5h19v15h-19zM3 9.5h18M3 14.5h18M8 5v4m8-4v4m-4 1v4m-4 1v4m8-4v4" }]],
+  shell: [["path", { d: "M3 5h18v14H3zM6.5 9l3 3-3 3m6.5 0h4" }]],
+  tune: [["path", { d: "M3 7h3m5 0h10M3 17h10m5 0h3" }], ["circle", { cx: "8.5", cy: "7", r: "2.5" }], ["circle", { cx: "15.5", cy: "17", r: "2.5" }]],
+  calendar: [["path", { d: "M4 6h16v15H4zM8 3v5m8-5v5M4 11h16M8 15h1m4 0h1" }]],
+  bulb: [["path", { d: "M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4" }]],
+  backup: [["path", { d: "M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5" }]],
+  reboot: [["path", { d: "M5 8a8.5 8.5 0 1 1-1 7M4 3v6h6" }]],
+  grip: [
+    ["circle", { cx: "9", cy: "6.5", r: ".75" }],
+    ["circle", { cx: "15", cy: "6.5", r: ".75" }],
+    ["circle", { cx: "9", cy: "12", r: ".75" }],
+    ["circle", { cx: "15", cy: "12", r: ".75" }],
+    ["circle", { cx: "9", cy: "17.5", r: ".75" }],
+    ["circle", { cx: "15", cy: "17.5", r: ".75" }]
+  ],
+  unpin: [["path", { d: "M6 6l12 12M6 18 18 6" }]],
+  star: [["path", { d: "m12 2.5 2.9 6.1 6.7.9-4.9 4.7 1.2 6.8-5.9-3.3L6.1 21l1.2-6.8-4.9-4.7 6.7-.9Z" }]],
+  wireless: [["path", { d: "M2 8q10-9 20 0M5 11.6Q12 5 19 11.6M8.2 15q3.8-3.7 7.6 0M11.5 18.5h1" }]],
+  forwarding: [["path", { d: "M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4" }]],
+  dashboard: [["rect", { x: "3.5", y: "3.5", width: "7", height: "9", rx: "1.5" }], ["rect", { x: "13.5", y: "3.5", width: "7", height: "5", rx: "1.5" }], ["rect", { x: "13.5", y: "11.5", width: "7", height: "9", rx: "1.5" }], ["rect", { x: "3.5", y: "15.5", width: "7", height: "5", rx: "1.5" }]],
+  status: [["path", { d: "M3 12h3.5l2.5-6.5 5 13 2.5-6.5H21" }]],
+  system: [["rect", { x: "5.5", y: "5.5", width: "13", height: "13", rx: "2" }], ["rect", { x: "9.5", y: "9.5", width: "5", height: "5", rx: ".8" }], ["path", { d: "M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3" }]],
+  network: [["rect", { x: "9", y: "3", width: "6", height: "5", rx: "1" }], ["rect", { x: "3", y: "16", width: "6", height: "5", rx: "1" }], ["rect", { x: "15", y: "16", width: "6", height: "5", rx: "1" }], ["path", { d: "M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" }]],
+  services: [["rect", { x: "4", y: "4", width: "7", height: "7", rx: "1.5" }], ["rect", { x: "13", y: "4", width: "7", height: "7", rx: "1.5" }], ["rect", { x: "4", y: "13", width: "7", height: "7", rx: "1.5" }], ["path", { d: "M16.5 13v7M13 16.5h7" }]],
+  vpn: [["path", { d: "M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6z" }], ["path", { d: "m9 12 2 2 4-4" }]],
+  statistics: [["path", { d: "M5 20v-8M10 20V5M15 20v-5M20 20V9M3 20.5h18" }]],
+  storage: [["ellipse", { cx: "12", cy: "6", rx: "7", ry: "2.5" }], ["path", { d: "M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" }]],
+  generic: [["circle", { cx: "12", cy: "12", r: "8" }], ["circle", { cx: "12", cy: "12", r: "2.2" }]],
+  page: [["path", { d: "M7 3.5h6.5l4.5 4.5v12.5H7z" }], ["path", { d: "M13.5 3.5V8H18" }]],
+  log: [["path", { d: "M6 3.5h8l4 4v13H6z" }], ["path", { d: "M14 3.5V7.5H18M9 11.5h6M9 14.5h6M9 17.5h4" }]],
+  pkg: [["path", { d: "M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2Z" }], ["path", { d: "M4.5 7.2 12 11.4l7.5-4.2M12 11.4V21M8.25 5.1l7.5 4.2" }]],
+  caret: [["path", { d: "m9 6 6 6-6 6" }]],
+  back: [["path", { d: "m15 6-6 6 6 6" }]],
+  down: [["path", { d: "m6 9 6 6 6-6" }]],
+  search: [["circle", { cx: "11", cy: "11", r: "6.5" }], ["path", { d: "m16 16 4.5 4.5" }]],
+  sun: [["circle", { cx: "12", cy: "12", r: "4" }], ["path", { d: "M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" }]],
+  moon: [["path", { d: "M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" }]],
+  auto: [["circle", { cx: "12", cy: "12", r: "8" }], ["path", { d: "M12 4a8 8 0 0 1 0 16z", "class": "vt-fill" }]],
+  logout: [["path", { d: "M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14" }], ["path", { d: "M10 8l-4 4 4 4M6 12h10" }]],
+  info: [["circle", { cx: "12", cy: "12", r: "8.5" }], ["path", { d: "M12 11v5.5" }], ["circle", { cx: "12", cy: "7.75", r: ".6" }]],
+  more: [["circle", { cx: "5.5", cy: "12", r: ".9" }], ["circle", { cx: "12", cy: "12", r: ".9" }], ["circle", { cx: "18.5", cy: "12", r: ".9" }]],
+  palette: [["path", { d: "M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4.5A3.5 3.5 0 0 0 21 8.5C21 5.4 17 3 12 3Z" }], ["circle", { cx: "7.5", cy: "10.5", r: ".9" }], ["circle", { cx: "10.5", cy: "7.5", r: ".9" }], ["circle", { cx: "15", cy: "7.5", r: ".9" }]]
+};
+const SVGNS = "http://www.w3.org/2000/svg";
+function vtSvg(name, size) {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("width", String(size || 20));
+  s.setAttribute("height", String(size || 20));
+  s.setAttribute("class", "vt-svg");
+  s.setAttribute("aria-hidden", "true");
+  s.setAttribute("focusable", "false");
+  (ICONS[name] || ICONS.generic || []).forEach((part) => {
+    const el2 = document.createElementNS(SVGNS, part[0]);
+    Object.keys(part[1] || {}).forEach((k) => el2.setAttribute(k, String(part[1][k])));
+    s.appendChild(el2);
+  });
+  return s;
+}
+const PAGE_GLYPH = {
+  network: "lanports",
+  wireless: "wireless",
+  vantage_aps: "apnode",
+  routes: "routes",
+  routesj: "routes",
+  dhcp: "forwarding",
+  dns: "globe",
+  diagnostics: "status",
+  firewall: "wall",
+  nftables: "wall",
+  iptables: "wall",
+  overview: "dashboard",
+  processes: "system",
+  logs: "log",
+  syslog: "log",
+  dmesg: "log",
+  realtime: "statistics",
+  channel_analysis: "wireless",
+  system: "tune",
+  admin: "vpn",
+  startup: "shell",
+  crontab: "calendar",
+  leds: "bulb",
+  flash: "backup",
+  reboot: "reboot",
+  "package-manager": "pkg",
+  opkg: "pkg",
+  plugins: "pkg",
+  docker: "pkg",
+  dockerman: "pkg",
+  mounts: "storage",
+  samba4: "storage",
+  ksmbd: "storage",
+  "hd-idle": "storage",
+  cifsd: "storage",
+  diskman: "storage",
+  aria2: "storage",
+  transmission: "storage",
+  qbittorrent: "storage",
+  attendedsysupgrade: "refresh",
+  vantage_updater: "refresh",
+  style: "palette",
+  nikki: "globe",
+  openclash: "globe",
+  passwall: "globe",
+  passwall2: "globe",
+  mihomo: "globe",
+  homeproxy: "globe",
+  shadowsocksr: "globe",
+  ssr: "globe",
+  v2ray: "globe",
+  xray: "globe",
+  "sing-box": "globe",
+  bypass: "globe",
+  dae: "globe",
+  daed: "globe",
+  ddns: "globe",
+  acme: "globe",
+  "https-dns-proxy": "globe",
+  smartdns: "globe",
+  unbound: "globe",
+  stubby: "globe",
+  mosdns: "globe",
+  uhttpd: "globe",
+  nginx: "globe",
+  haproxy: "globe",
+  wireguard: "vpn",
+  amneziawg: "vpn",
+  tailscale: "vpn",
+  zerotier: "vpn",
+  openvpn: "vpn",
+  banip: "vpn",
+  crowdsec: "vpn",
+  adblock: "vpn",
+  adguardhome: "vpn",
+  fail2ban: "vpn",
+  upnp: "forwarding",
+  pbr: "routes",
+  mwan3: "routes",
+  linkpool: "routes",
+  sqm: "tune",
+  qos: "tune",
+  "nft-qos": "tune",
+  ttyd: "shell",
+  terminal: "shell",
+  statistics: "statistics",
+  nlbw: "statistics",
+  vnstat: "statistics",
+  vnstat2: "statistics",
+  netdata: "statistics",
+  wol: "lanports",
+  etherwake: "lanports"
+};
+function el(tag, attrs, kids) {
+  const n = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach((k) => {
+      const v = attrs[k];
+      if (v === null || v === void 0 || v === false) return;
+      if (k === "class") n.className = v;
+      else n.setAttribute(k, v === true ? "" : String(v));
+    });
+  }
+  if (kids !== void 0 && kids !== null) {
+    const list = Array.isArray(kids) ? kids : [kids];
+    list.forEach((c) => {
+      if (c === null || c === void 0 || c === false || c === "") return;
+      n.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+    });
+  }
+  return n;
+}
+function readPins() {
+  try {
+    const v = JSON.parse(storageGet(VT_PINS_KEY) || "[]");
+    return new Set(Array.isArray(v) ? v : []);
+  } catch (e) {
+    return /* @__PURE__ */ new Set();
+  }
+}
+function writePins(set) {
+  storageSet(VT_PINS_KEY, JSON.stringify(Array.from(set)));
+}
 return baseclass.extend({
-	__init__() {
-		/* Publish the handle the global wallpaper refresh helper uses. */
-		mzMenuRef = this;
+  __init__() {
+    mzMenuRef = this;
+    this.root = document.documentElement;
+    this.dp = (L.env.dispatchpath || []).slice();
+    this.currentRoute = this.dp.slice(1).join("/");
+    this.mqNarrow = window.matchMedia("(max-width: 900px)");
+    this.mqMobile = window.matchMedia("(max-width: 720px)");
+    this.pins = readPins();
+    this.granted = /* @__PURE__ */ new Map();
+    this.flyOpenCat = null;
+    this.initRailPin();
+    this.initThemeToggle();
+    this.initLogout();
+    this.initGlobalWallpaper();
+    this.initZoneColors();
+    this.initPaletteTriggers();
+    this.initChromeSync();
+    this.initToastStack();
+    this.initModalGuard();
+    this.initDropdownClamp();
+		this.initModalTabScroll();
+    ui.menu.load().then((tree) => {
+      const admin = tree && tree.children && tree.children.admin ? tree.children.admin : tree;
+      this.admin = admin;
+      this.buildCats(admin);
+      this.renderRail();
+      this.renderCrumbs();
+      this.renderTabs();
+      this.syncRail();
+      this.restoreMobileMenuState();
+      this.scrollActiveCbiTabIntoView();
+      window.setTimeout(() => this.scrollActiveCbiTabIntoView(), 900);
+    }).catch(() => {
+    });
+    const fly = document.getElementById("vt-flyout");
+    const scrim = document.getElementById("vt-scrim");
+    if (scrim) scrim.addEventListener("click", () => this.closeFlyout(false));
+    document.addEventListener("click", (ev) => {
+      if (!fly || fly.hidden) return;
+      if (fly.contains(ev.target) || ev.target.closest && ev.target.closest(".vt-rail")) return;
+      this.closeFlyout(false);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        if (this.pal) {
+          this.closePalette();
+          return;
+        }
+        if (fly && !fly.hidden) {
+          ev.preventDefault();
+          this.closeFlyout(true);
+        }
+      }
+    });
+    const onMq = () => {
+      this.closeFlyout(false);
+      this.syncRail();
+    };
+    [this.mqNarrow, this.mqMobile].forEach((mq) => {
+      if (mq.addEventListener) mq.addEventListener("change", onMq);
+      else if (mq.addListener) mq.addListener(onMq);
+    });
+    window.addEventListener("resize", () => {
+      if (fly && !fly.hidden) this.placeMenu();
+    });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === VT_PINS_KEY) {
+        this.pins = readPins();
+        this.renderQuick();
+        this.syncPinButtons();
+      }
+    });
+  },
+  isMobileUA() {
+    return mzWp.isMobileUA();
+  },
+  initGlobalWallpaper() {
+    if (document.getElementById("mz-login"))
+      return;
+    const root = document.documentElement;
+    const body = document.body;
+    body.classList.add("mz-has-wallpaper");
+    if (root.getAttribute("data-theme") === "dark") {
+      root.style.removeProperty("--mz-wallpaper");
+      root.style.removeProperty("--mz-wallpaper-overlay");
+      root.style.removeProperty("--mz-wallpaper-blur");
+      body.classList.remove("mz-wp-custom");
+      return;
+    }
+    const cfg = window.mintWallpaper;
+    if (!cfg || cfg.enabled === false) {
+      return;
+    }
+    const mobile = this.isMobileUA();
+    const grp = mobile ? cfg.mobile || {} : cfg.pc || {};
+    if (grp.mode === "custom" && grp.url) {
+      this.applyPhotoWallpaper([grp.url], null);
+      return;
+    }
+    if (cfg.ui_random !== true)
+      return;
+    const CACHE_KEY = "mz-wp-url-" + (mobile ? "mobile" : "pc");
+    const CACHE_TTL = 5 * 60 * 1e3;
+    let cached = null;
+    try {
+      cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+    } catch (e) {
+      cached = null;
+    }
+    const cacheFresh = cached && cached.url && Date.now() - (cached.ts || 0) < CACHE_TTL;
+    let urls;
+    if (grp.proxy) {
+      urls = [grp.proxy];
+    } else if (cacheFresh) {
+      urls = [cached.url];
+    } else {
+      const sources = grp.sources && grp.sources.length ? grp.sources : [mzWp.randomUrl(mobile)];
+      urls = shuffle(sources).map((u) => u + (u.indexOf("?") >= 0 ? "&" : "?") + "_mzt=" + Date.now());
+    }
+    this.applyPhotoWallpaper(urls, CACHE_KEY);
+  },
+  /* Preload, then paint. Shared by both flows above.
+     `cacheKey` is the sessionStorage slot for the random 5-minute reuse
+     window; an explicit selection passes null because its URL is stable.
+     The moment the photo is painted the built-in character layer is stood
+     down (mz-wp-custom), which saves a composited layer and guarantees
+     nothing bleeds through a semi-transparent image. */
+  applyPhotoWallpaper(urls, cacheKey) {
+    const cfg = window.mintWallpaper || {};
+    const root = document.documentElement;
+    urls = urls.map((u) => mzWp.stamp(u));
+    let imgRef = null;
+    const timer = window.setTimeout(() => {
+      if (imgRef) imgRef.src = "";
+    }, 16e3);
+    const tryNext = (i) => {
+      if (i >= urls.length) {
+        window.clearTimeout(timer);
+        return;
+      }
+      const img = new Image();
+      imgRef = img;
+      img.referrerPolicy = "no-referrer";
+      img.onload = () => {
+        window.clearTimeout(timer);
+        root.style.setProperty("--mz-wallpaper", 'url("' + urls[i] + '")');
+        if (cfg.overlay != null)
+          root.style.setProperty("--mz-wallpaper-overlay", String(cfg.overlay));
+        if (cfg.blur && parseInt(cfg.blur) > 0)
+          root.style.setProperty("--mz-wallpaper-blur", parseInt(cfg.blur) + "px");
+        document.body.classList.add("mz-wp-custom");
+        if (cacheKey) {
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ url: urls[i], ts: Date.now() }));
+          } catch (e) {
+          }
+        }
+      };
+      img.onerror = () => {
+        img.src = "";
+        tryNext(i + 1);
+      };
+      img.src = urls[i];
+    };
+    tryNext(0);
+  },
+  /* Re-run the wallpaper resolution from scratch. Used after the
+     settings page changed something: the old URL is dropped from the
+     session cache, the version stamp makes the new one uncached, and
+     the glass layer is re-applied without a page reload. */
+  reinitWallpaper() {
+    mzReinitWallpaper();
+  },
+  /* ---------------- Vantage navigation model ---------------- */
+  buildCats(admin) {
+    const mapSubs = (node, depth) => {
+      if (!node || depth > 3) return [];
+      return ui.menu.getChildren(node).filter((c) => c.name !== "logout").map((c) => ({
+        name: c.name,
+        title: _(c.title),
+        navTitle: _(c.title),
+        subs: mapSubs(c, depth + 1)
+      }));
+    };
+    this.cats = ui.menu.getChildren(admin).filter((c) => c.name !== "logout").map((c) => {
+      const raw = admin.children[c.name];
+      const pages = ui.menu.getChildren(c).map((p) => {
+        const rawPage = raw && raw.children && raw.children[p.name];
+        const subs = rawPage ? ui.menu.getChildren(rawPage).filter((s) => s.name !== "logout").map((s) => ({
+          name: s.name,
+          title: _(s.title),
+          navTitle: _(s.title),
+          subs: mapSubs(s, 2)
+        })) : [];
+        const title = _(p.title);
+        return { name: p.name, title, navTitle: title, subs };
+      });
+      return {
+        name: c.name,
+        title: _(c.title),
+        icon: iconFor(c.name),
+        leaf: !(c.action && c.action.type === "firstchild"),
+        pages
+      };
+    }).filter((c) => c.leaf || c.pages.length);
+    for (const cat of this.cats) {
+      if (cat.leaf) {
+        this.granted.set(cat.name, { segs: [cat.name], title: cat.title, icon: cat.icon, group: cat.title });
+      }
+      const walk = (list, segsPrefix) => {
+        for (const p of list) {
+          const segs = segsPrefix.concat(p.name);
+          const key = segs.join("/");
+          this.granted.set(key, { segs, title: p.navTitle || p.title, icon: this.pageGlyphIcon(segs[1]), group: cat.title, path: cat.title });
+          if (p.subs && p.subs.length) walk(p.subs, segs);
+        }
+      };
+      walk(cat.pages, [cat.name]);
+    }
+    this.pageGlyph = PAGE_GLYPH;
+  },
+  pageGlyphIcon(name) {
+    return this.pageGlyph && this.pageGlyph[name] || "page";
+  },
+  /* ---------------- Rail & Pinned ---------------- */
+  isPinned() {
+    return this.root.getAttribute("data-rail") === "pinned" && !this.mqNarrow.matches;
+  },
+  initRailPin() {
+    const pin = document.getElementById("vt-rail-pin");
+    this._pinCaption = el("span", { "class": "vt-rail-label" });
+    if (pin) {
+      pin.appendChild(this._pinCaption);
+      pin.addEventListener("click", () => {
+        const next = this.isPinned() ? "rail" : "pinned";
+        storageSet(VT_RAIL_KEY, next);
+        this.closeFlyout(false);
+        this.syncRail();
+      });
+    }
+  },
+  syncRail() {
+    const pref = storageGet(VT_RAIL_KEY) || "pinned";
+    const pinned = !this.mqNarrow.matches && pref === "pinned";
+    if (pinned) this.root.setAttribute("data-rail", "pinned");
+    else if (this.root.getAttribute("data-rail") === "pinned") this.root.removeAttribute("data-rail");
+    document.querySelectorAll("#vt-rail-list > .vt-rail-item").forEach((li) => {
+      const button = li.querySelector(":scope > .vt-rail-link");
+      if (!button) return;
+      if (li._expanded !== void 0 && li._reveal) li._reveal(li._expanded, true);
+      button.setAttribute("aria-controls", pinned && li.querySelector(":scope > .vt-rail-sub") ? li.querySelector(":scope > .vt-rail-sub").id : "vt-flyout");
+      button.setAttribute("aria-expanded", String(pinned && li.classList.contains("is-expanded")));
+    });
+    if (pinLabelSync(this, pinned)) {
+    }
+    function pinLabelSync(self, isPin) {
+      if (self._pinCaption) {
+        const label = isPin ? navText("Collapse navigation", "\u6536\u8D77\u5BFC\u822A\u680F") : navText("Expand navigation", "\u5C55\u5F00\u5BFC\u822A\u680F");
+        self._pinCaption.textContent = label;
+        const pinBtn = document.getElementById("vt-rail-pin");
+        if (pinBtn) {
+          pinBtn.setAttribute("aria-pressed", String(isPin));
+          pinBtn.setAttribute("aria-label", label);
+          pinBtn.setAttribute("title", label);
+        }
+      }
+      return true;
+    }
+  },
+  renderRail() {
+    const list = document.getElementById("vt-rail-list");
+    if (!list) return;
+    list.textContent = "";
+    this.quick = el("li", { "class": "vt-quick", hidden: true });
+    this.renderQuick();
+    list.appendChild(this.quick);
+    let openCatIdx = -1;
+    this.cats.forEach((cat, idx) => {
+      const active = this.dp[1] === cat.name || cat.leaf && this.currentRoute === cat.name;
+      const li = el("li", { "class": "vt-rail-item" + (active ? " is-active" : ""), "data-cat": cat.name });
+      li._cat = cat;
+      if (cat.leaf) {
+        const a = el("a", { "class": "vt-rail-link", href: L.url("admin", cat.name), "aria-current": active ? "page" : null, "aria-label": cat.title }, [
+          vtSvg(cat.icon, 20),
+          el("span", { "class": "vt-rail-label" }, [cat.title])
+        ]);
+        li.appendChild(a);
+        list.appendChild(li);
+        return;
+      }
+      const link = el("button", { type: "button", "class": "vt-rail-link", "aria-expanded": "false", "aria-controls": "vt-flyout", "aria-label": cat.title }, [
+        vtSvg(cat.icon, 20),
+        el("span", { "class": "vt-rail-label" }, [cat.title])
+      ]);
+      const caret = vtSvg("caret", 14);
+      caret.setAttribute("class", "vt-svg vt-rail-caret");
+      link.appendChild(caret);
+      const sub = this.pageList(cat, true, false);
+      sub.setAttribute("id", "vt-pages-" + idx);
+      link.setAttribute("aria-controls", sub.id);
+      li.appendChild(link);
+      li.appendChild(sub);
+      const containsCurrent = this.currentRoute === cat.name || this.currentRoute.indexOf(cat.name + "/") === 0;
+      this.branch(li, link, link, sub, containsCurrent || active && !cat.pages.length, true);
+      link.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        this.handleRailClick(ev, cat, li, link);
+      });
+      if (active && openCatIdx < 0) openCatIdx = idx;
+      list.appendChild(li);
+    });
+    list.insertBefore(this.quick, list.children[1] || null);
+  },
+  branch(item, row, button, sub, open, rail) {
+    let motion = null;
+    item._expanded = false;
+    const show = (next, instant) => {
+      next = !!next;
+      if (!instant && next === item._expanded) return;
+      item._expanded = next;
+      if (motion) {
+        try {
+          motion.cancel();
+        } catch (e) {
+        }
+        motion = null;
+      }
+      item.classList.toggle(rail ? "is-expanded" : "vt-open", next);
+      button.setAttribute("aria-expanded", String(next));
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const animate = !instant && !reduce && typeof sub.animate === "function" && sub.getClientRects().length;
+      if (!animate) {
+        sub.hidden = !next;
+        return;
+      }
+      const start = next ? 0 : sub.scrollHeight;
+      const end = next ? sub.scrollHeight : 0;
+      sub.hidden = false;
+      sub.style.overflow = "clip";
+      motion = sub.animate([
+        { height: start + "px", opacity: next ? 0 : 1 },
+        { height: end + "px", opacity: next ? 1 : 0 }
+      ], { duration: next ? 190 : 145, easing: "cubic-bezier(.22,.78,.26,1)" });
+      motion.onfinish = () => {
+        motion = null;
+        sub.hidden = !next;
+        sub.style.removeProperty("overflow");
+      };
+      motion.oncancel = () => {
+        sub.style.removeProperty("overflow");
+      };
+    };
+    item._reveal = show;
+    show(open, true);
+  },
+  bookmark(segs, title) {
+    const key = segs.join("/");
+    const b = el("button", { "class": "vt-nav-pin", type: "button", "data-pin": key }, [vtSvg("star", 14)]);
+    b._syncPin = () => {
+      const pinned = this.pins.has(key);
+      b.setAttribute("aria-pressed", String(pinned));
+      const label = pinned ? navText("Unpin %s", "\u53D6\u6D88\u7F6E\u9876 %s").replace("%s", title) : navText("Pin %s", "\u7F6E\u9876 %s").replace("%s", title);
+      b.setAttribute("title", label);
+      b.setAttribute("aria-label", label);
+    };
+    b._syncPin();
+    b.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (this.pins.has(key)) this.pins.delete(key);
+      else this.pins.add(key);
+      writePins(this.pins);
+      this.renderQuick();
+      this.syncPinButtons();
+    });
+    return b;
+  },
+  syncPinButtons() {
+    document.querySelectorAll(".vt-nav-pin").forEach((b) => {
+      if (b._syncPin) b._syncPin();
+    });
+  },
+  renderQuick() {
+    const slot = this.quick;
+    if (!slot) return;
+    slot.textContent = "";
+    const items = [];
+    this.pins.forEach((key) => {
+      const e = this.granted.get(key);
+      if (e) items.push({ key, entry: e });
+    });
+    slot.hidden = !items.length;
+    if (!items.length) return;
+    slot.appendChild(el("span", { "class": "vt-quick-heading" }, [navText("Pinned", "\u7F6E\u9876")]));
+    for (const { key, entry } of items) {
+      const icon = entry.icon || "page";
+      const a = el("a", { href: L.url("admin", ...entry.segs), "aria-label": entry.title }, [vtSvg(icon, 16), el("span", {}, [entry.title])]);
+      const unpin = el("button", { type: "button", "class": "vt-unpin", "aria-label": entry.title, title: navText("Unpin", "\u53D6\u6D88\u7F6E\u9876") }, [vtSvg("unpin", 14)]);
+      const row = el("div", { "class": "vt-nav-row", "data-pin-row": key }, [a, unpin]);
+      unpin.addEventListener("click", () => {
+        this.pins.delete(key);
+        writePins(this.pins);
+        this.renderQuick();
+        this.syncPinButtons();
+      });
+      slot.appendChild(row);
+    }
+  },
+  pageList(cat, inline, expandSubs) {
+    const ul = el("ul", { "class": inline ? "vt-rail-sub" : "vt-fly-list", role: "list" });
+    const parentId = "vt-sub-" + this.cats.indexOf(cat) + (inline ? "-in" : "-out");
+    const buildRowsInto = (nodes, segsBase, isSub, level, targetUl) => {
+      nodes.forEach((p, i) => {
+        const segs = segsBase.concat(p.name);
+        const route = segs.join("/");
+        const isActive = this.currentRoute === route;
+        const cls = inline || isSub ? "vt-nav-page" : "vt-fly-link";
+        const kids = isSub ? [p.navTitle || p.title] : [vtSvg(this.pageGlyphIcon(p.name), 16), el("span", {}, [p.navTitle || p.title])];
+        const a = el("a", { href: L.url("admin", ...segs), "class": cls, "aria-current": isActive ? "page" : null }, kids);
+        const row = el("div", { "class": "vt-nav-row" }, [a, this.bookmark(segs, p.title)]);
+        const li = el("li", { "data-route": route }, [row]);
+        targetUl.appendChild(li);
+        if (p.subs && p.subs.length && level < 4) {
+          const id = parentId + "-" + level + "-" + i + "-" + (isSub ? "s" : "p");
+          const sub = el("ul", { "class": "vt-nav-tabs", id }, []);
+          const btn = el("button", { type: "button", "class": "vt-nav-expand", "aria-label": p.title, "aria-controls": id }, [vtSvg("caret", 14)]);
+          row.appendChild(btn);
+          li.classList.add("vt-has-kids");
+          li.appendChild(sub);
+          buildRowsInto(p.subs, segs, true, level + 1, sub);
+          const hasHere = this.currentRoute === route || this.currentRoute.indexOf(route + "/") === 0;
+          this.branch(li, row, btn, sub, hasHere || !inline && !!expandSubs, false);
+        }
+      });
+    };
+    buildRowsInto(cat.pages, [cat.name], false, 0, ul);
+    return ul;
+  },
+  /* ---------------- Flyout (collapsed rail + mobile bottom sheet) ---------------- */
+  handleRailClick(ev, cat, li, link) {
+    if (this.isPinned()) {
+      if (li._reveal) li._reveal(!li._expanded);
+      return;
+    }
+    const fly = document.getElementById("vt-flyout");
+    if (fly && !fly.hidden && fly.getAttribute("data-cat") === cat.name) {
+      this.closeFlyout(true);
+      return;
+    }
+    this.openFlyout(cat, li, link, ev.detail === 0);
+  },
+  restoreMobileMenuState() {
+    if (!this.mqMobile || !this.mqMobile.matches) return;
+    const list = document.getElementById("vt-rail-list");
+    if (!list) return;
+    const readStore = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+    const writeStore = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
 
-		ui.menu.load().then((tree) => this.render(tree));
+    const savedSL = readStore("mz-mob-rail-sl");
+    let targetSL = null;
+    if (savedSL !== null && isFinite(parseFloat(savedSL))) {
+      targetSL = parseFloat(savedSL);
+    } else {
+      const activeLi = list.querySelector(".vt-rail-item.is-active") || list.querySelector(".vt-rail-item.is-open");
+      if (activeLi) {
+        const itemLeft = activeLi.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+        targetSL = itemLeft - (list.clientWidth - activeLi.offsetWidth) / 2;
+      }
+    }
 
-		this.initSidebarToggle();
-		this.initMobileBar();
-		this.initPageTopbar();
-		this.initChromeSync();
-		this.initTabMenuPolish();
-		this.initThemeToggle();
-		this.initLogout();
-		this.initGlobalWallpaper();
-		this.initZoneColors();
+    let guarding = true;
+    const applyTarget = () => {
+      if (!guarding || targetSL === null || !this.mqMobile.matches) return;
+      const max = Math.max(0, list.scrollWidth - list.clientWidth);
+      list.scrollLeft = Math.max(0, Math.min(max, targetSL));
+      writeStore("mz-mob-rail-sl", String(Math.round(list.scrollLeft)));
+    };
+    const stopGuard = () => {
+      guarding = false;
+      targetSL = null;
+    };
+    const rail = document.getElementById("vt-rail") || list;
+    ["touchstart", "pointerdown", "wheel", "mousedown"].forEach((evt) => {
+      rail.addEventListener(evt, stopGuard, { passive: true, capture: true });
+    });
+    applyTarget();
+    [0, 80, 250, 600, 1200, 2000].forEach((ms) => window.setTimeout(applyTarget, ms));
+    window.setTimeout(() => { guarding = false; }, 2100);
 
-		/* OT-02 safety net: the FOUC guard (#mainmenu{display:none!important})
-		   is lifted by foldMenu(); if rendering ever failed, force it open
-		   so the user is never left without navigation. */
-		window.setTimeout(() => {
-			const mm = document.getElementById('mainmenu');
-			if (mm && mm.children.length > 0)
-				mm.classList.add('mz-menu-ready');
-		}, 8000);
-	},
+    list.addEventListener("scroll", () => {
+      if (!guarding && this.mqMobile.matches) writeStore("mz-mob-rail-sl", String(Math.round(list.scrollLeft)));
+    }, { passive: true });
 
-	/* ----- Global wallpaper (admin pages) ------------------------ */
+    window.addEventListener("pagehide", () => {
+      if (!this.mqMobile.matches) return;
+      writeStore("mz-mob-rail-sl", String(Math.round(list.scrollLeft)));
+      const fl = document.querySelector("#vt-flyout .vt-fly-list");
+      if (fl) writeStore("mz-mob-fly-st", String(Math.round(fl.scrollTop)));
+    });
 
-	isMobileUA() {
-		return mzWp.isMobileUA();
-	},
+    const fly = document.getElementById("vt-flyout");
+    if (fly) {
+      fly.addEventListener("click", (ev) => {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("a")) {
+          try {
+            sessionStorage.removeItem("mz-mob-fly-cat");
+            sessionStorage.removeItem("mz-mob-fly-st");
+            sessionStorage.removeItem("mz-mob-fly-routes");
+          } catch (e) {}
+          writeStore("mz-mob-rail-sl", String(Math.round(list.scrollLeft)));
+          return;
+        }
+        if (t.closest(".vt-nav-expand")) {
+          window.setTimeout(() => {
+            const routes = Array.from(fly.querySelectorAll("li[data-route]")).filter((li) => li.classList.contains("vt-open")).map((li) => li.getAttribute("data-route"));
+            writeStore("mz-mob-fly-routes", JSON.stringify(routes));
+            const fl = fly.querySelector(".vt-fly-list");
+            if (fl) writeStore("mz-mob-fly-st", String(Math.round(fl.scrollTop)));
+          }, 230);
+        }
+      });
+      fly.addEventListener("scroll", (ev) => {
+        if (ev.target && ev.target.classList && ev.target.classList.contains("vt-fly-list")) {
+          writeStore("mz-mob-fly-st", String(Math.round(ev.target.scrollTop)));
+        }
+      }, true);
+    }
 
-	initGlobalWallpaper() {
-		if (document.getElementById('mz-login'))
-			return;
+    const savedCat = readStore("mz-mob-fly-cat");
+    if (savedCat && this.cats) {
+      const cat = this.cats.find((c) => c.name === savedCat);
+      const li = list.querySelector('.vt-rail-item[data-cat="' + savedCat + '"]');
+      if (cat && li && fly) {
+        const btn = li.querySelector(":scope > .vt-rail-link");
+        if (btn) {
+          this._restoringFly = true;
+          this.openFlyout(cat, li, btn, false);
+          let savedRoutes = null;
+          try { savedRoutes = JSON.parse(readStore("mz-mob-fly-routes") || "null"); } catch (e) {}
+          if (Array.isArray(savedRoutes)) {
+            const set = new Set(savedRoutes);
+            fly.querySelectorAll("li.vt-has-kids[data-route]").forEach((n) => {
+              if (n._reveal) n._reveal(set.has(n.getAttribute("data-route")), true);
+            });
+          }
+          const fl = fly.querySelector(".vt-fly-list");
+          const st = parseFloat(readStore("mz-mob-fly-st") || "0");
+          const applyST = () => { if (fl && st > 0) fl.scrollTop = st; };
+          applyST();
+          window.setTimeout(() => { this._restoringFly = false; applyST(); }, 180);
+          window.setTimeout(applyST, 500);
+        }
+      }
+    }
+  },
 
-		const root = document.documentElement;
-		const body = document.body;
+  scrollActiveCbiTabIntoView() {
+    const menus = document.querySelectorAll("#mz-view ul.cbi-tabmenu");
+    for (const menu of menus) {
+      const active = menu.querySelector("li.cbi-tab:not(.cbi-tab-disabled)") || menu.querySelector('li.cbi-tab a[aria-current], li.cbi-tab-active');
+      if (!active) continue;
+      const mr = menu.getBoundingClientRect();
+      const ar = active.getBoundingClientRect();
+      if (ar.width === 0 || mr.width === 0) continue;
+      if (ar.left < mr.left + 4 || ar.right > mr.right - 4) {
+        const target = menu.scrollLeft + (ar.left - mr.left) - (menu.clientWidth - active.offsetWidth) / 2;
+        menu.scrollLeft = Math.max(0, target);
+      }
+    }
+  },
 
-		/* The frosted component layer is always on: it is the switch the
-		   whole Glass system keys off, and it is independent of which image
-		   (if any) ends up behind it. */
-		body.classList.add('mz-has-wallpaper');
+  openFlyout(cat, li, link, focusFirst) {
+    const fly = document.getElementById("vt-flyout");
+    if (!fly) return;
+    fly.textContent = "";
+    fly.classList.remove("is-switch");
+    fly.appendChild(el("div", { "class": "vt-fly-head" }, [el("span", { "class": "vt-fly-title", id: "vt-fly-title" }, [cat.title])]));
+    fly.appendChild(this.pageList(cat, false, false));
+    fly.setAttribute("data-cat", cat.name);
+    fly.setAttribute("aria-labelledby", "vt-fly-title");
+    document.querySelectorAll(".vt-rail-item.is-open").forEach((n) => {
+      if (n !== li) {
+        n.classList.remove("is-open");
+        const b = n.querySelector(".vt-rail-link[aria-expanded]");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+    });
+    li.classList.add("is-open");
+    link.setAttribute("aria-expanded", "true");
+    this.openLink = link;
+    this.flyOpenCat = cat.name;
+    if (this.mqMobile.matches && !this._restoringFly) {
+      try { sessionStorage.setItem("mz-mob-fly-cat", cat.name); } catch (e) {}
+    }
+    fly.hidden = false;
+    const scrim = document.getElementById("vt-scrim");
+    if (scrim) scrim.hidden = !this.mqMobile.matches;
+    this.placeMenu();
+    if (focusFirst) {
+      const first = fly.querySelector("a[aria-current]") || fly.querySelector("a");
+      if (first) first.focus();
+    }
+  },
+  placeMenu() {
+    const fly = document.getElementById("vt-flyout");
+    if (!fly || fly.hidden || this.mqMobile.matches || !this.openLink) {
+      if (fly) fly.style.removeProperty("--vt-menu-y");
+      return;
+    }
+    const top = this.openLink.getBoundingClientRect().top;
+    const head = fly.querySelector(".vt-fly-head");
+    const list = fly.querySelector(".vt-fly-list");
+    const height = (head ? head.offsetHeight : 46) + (list ? list.scrollHeight : 200) + 4;
+    const y = Math.max(8, Math.min(top - 3, window.innerHeight - height - 8));
+    fly.style.setProperty("--vt-menu-y", Math.round(y) + "px");
+  },
+  closeFlyout(refocus) {
+    const fly = document.getElementById("vt-flyout");
+    if (!fly || fly.hidden) return;
+    fly.hidden = true;
+    fly.classList.remove("is-switch");
+    this.flyOpenCat = null;
+    if (!this._restoringFly) {
+      try {
+        sessionStorage.removeItem("mz-mob-fly-cat");
+        sessionStorage.removeItem("mz-mob-fly-st");
+        sessionStorage.removeItem("mz-mob-fly-routes");
+      } catch (e) {}
+    }
+    const scrim = document.getElementById("vt-scrim");
+    if (scrim) scrim.hidden = true;
+    document.querySelectorAll(".vt-rail-item.is-open").forEach((n) => {
+      n.classList.remove("is-open");
+      const b = n.querySelector(".vt-rail-link[aria-expanded]");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+    if (refocus && this.openLink && this.openLink.focus) this.openLink.focus();
+  },
+  /* ---------------- Breadcrumbs & page tabs ---------------- */
+  renderCrumbs() {
+    const nav = document.getElementById("vt-crumbs");
+    if (!nav || !this.admin) return;
+    const parts = [];
+    let node = this.admin;
+    for (let i = 1; i < this.dp.length && i <= 3; i++) {
+      node = node && node.children ? node.children[this.dp[i]] : null;
+      if (!node || !node.title) break;
+      parts.push({ title: _(node.title), segs: ["admin"].concat(this.dp.slice(1, i + 1)) });
+    }
+    nav.textContent = "";
+    if (!parts.length) {
+      nav.appendChild(el("span", { "class": "vt-crumb vt-crumb-current", "aria-current": "page" }, ["LuCI"]));
+      return;
+    }
+    parts.forEach((p, i) => {
+      const last = i === parts.length - 1;
+      if (i) nav.appendChild(el("span", { "class": "vt-crumb-sep", "aria-hidden": "true" }, ["\u203A"]));
+      nav.appendChild(last ? el("span", { "class": "vt-crumb vt-crumb-current", "aria-current": "page" }, [p.title]) : el("a", { "class": "vt-crumb", href: L.url(...p.segs) }, [p.title]));
+    });
+  },
+  renderTabs() {
+    const bar = document.getElementById("vt-tabs");
+    if (!bar || !this.admin || this.dp.length < 3) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    const cat = this.admin.children[this.dp[1]];
+    const page = cat && cat.children ? cat.children[this.dp[2]] : null;
+    const tabs = page ? ui.menu.getChildren(page) : [];
+    if (!page || tabs.length < 2) {
+      bar.hidden = true;
+      bar.textContent = "";
+      return;
+    }
+    const seg = el("div", { "class": "vt-pagetabs" });
+    let activeA = null;
+    for (const t of tabs) {
+      const cur = this.dp[3] === t.name;
+      const a = el("a", { "class": "vt-tab", href: L.url("admin", this.dp[1], this.dp[2], t.name), "aria-current": cur ? "page" : null }, [_(t.title)]);
+      if (cur) activeA = a;
+      seg.appendChild(a);
+    }
+    bar.textContent = "";
+    bar.appendChild(seg);
+    bar.hidden = false;
+    if (activeA) {
+      requestAnimationFrame(() => {
+        const s = seg.getBoundingClientRect();
+        const r = activeA.getBoundingClientRect();
+        if (r.left < s.left || r.right > s.right) seg.scrollLeft += r.left - s.left - 12;
+      });
+    }
+  },
+  /* ---------------- Command palette (Ctrl K / /) ---------------- */
+  initPaletteTriggers() {
+    const btn = document.getElementById("vt-search-btn");
+    if (btn) btn.addEventListener("click", () => this.openPalette());
+    document.addEventListener("keydown", (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && String(ev.key).toLowerCase() === "k") {
+        ev.preventDefault();
+        if (this.pal) this.closePalette();
+        else this.openPalette();
+      }
+    });
+  },
+  palettePool() {
+    const pool = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (title, path, href, icon) => {
+      if (!title || !href) return;
+      const k = href + "|" + title;
+      if (seen.has(k)) return;
+      seen.add(k);
+      pool.push({ title, path: path || "", href, icon: icon || "page" });
+    };
+    for (const cat of this.cats) {
+      if (cat.leaf) add(cat.title, "", L.url("admin", cat.name), cat.icon);
+      for (const p of cat.pages) {
+        add(p.navTitle || p.title, cat.title, L.url("admin", cat.name, p.name), this.pageGlyphIcon(p.name));
+        (p.subs || []).slice(0, 30).forEach((s) => {
+          add(s.title, cat.title + " \u203A " + p.title, L.url("admin", cat.name, p.name, s.name), "page");
+        });
+      }
+    }
+    const nextThemeTitle = (pref2) => pref2 === "dark" ? navText("Use light theme", "\u5207\u6362\u65E5\u95F4\u6A21\u5F0F") : navText("Use dark theme", "\u5207\u6362\u591C\u95F4\u6A21\u5F0F");
+    const pref = this.themePref();
+    pool.push({ title: nextThemeTitle(pref), path: navText("Appearance", "\u5916\u89C2"), run: () => this.applyTheme(pref === "dark" ? "light" : "dark"), icon: pref === "dark" ? "sun" : "moon" });
+    if (pref !== "system") pool.push({ title: navText("Follow system theme", "\u8DDF\u968F\u7CFB\u7EDF\u81EA\u52A8\u4E3B\u9898"), path: navText("Appearance", "\u5916\u89C2"), run: () => this.applyTheme("system"), icon: "auto" });
+    const look = document.getElementById("vt-look");
+    if (look) pool.push({ title: navText("Wallpaper settings", "\u58C1\u7EB8\u8BBE\u7F6E"), path: catTitleOf(this.cats, "system"), href: look.getAttribute("href"), icon: "palette" });
+    return pool;
+  },
+  openPalette() {
+    if (this.pal) return;
+    this.closeFlyout(false);
+    const pool = this.palettePool();
+    const input = el("input", { "class": "vt-pal-input", type: "text", role: "combobox", "aria-expanded": "true", "autocomplete": "off", spellcheck: "false", placeholder: navText("Jump to a page\u2026", "\u641C\u7D22\u5E76\u8DF3\u8F6C\u5230\u9875\u9762\u2026"), "aria-label": navText("Search pages", "\u641C\u7D22\u9875\u9762") });
+    const list = el("ul", { "class": "vt-pal-list", role: "listbox" });
+    const count = el("span", { "class": "vt-pal-count" });
+    const box = el("div", { "class": "vt-pal", role: "dialog", "aria-modal": "true" }, [
+      el("div", { "class": "vt-pal-field" }, [vtSvg("search", 18), input]),
+      list,
+      el("div", { "class": "vt-pal-foot" }, [
+        el("span", {}, [el("kbd", {}, ["\u2191"]), el("kbd", {}, ["\u2193"]), navText(" navigate", " \u79FB\u52A8")]),
+        el("span", {}, [el("kbd", {}, ["\u21B5"]), navText(" open", " \u6253\u5F00")]),
+        el("span", {}, [el("kbd", {}, ["Esc"]), navText(" close", " \u5173\u95ED")]),
+        count
+      ])
+    ]);
+    const overlay = el("div", { "class": "vt-pal-overlay" }, [box]);
+    overlay.addEventListener("mousedown", (ev) => {
+      if (ev.target === overlay) this.closePalette();
+    });
+    document.body.appendChild(overlay);
+    this.pal = { overlay, input, list, count, items: [], active: 0, pool };
+    const filter = () => {
+      const q = input.value.trim().toLowerCase();
+      const matched = q ? pool.filter((e) => (e.title + " " + e.path).toLowerCase().indexOf(q) >= 0) : pool.slice(0, 30);
+      this.pal.items = matched.slice(0, 40);
+      this.pal.active = 0;
+      list.textContent = "";
+      this.pal.items.forEach((it, idx) => {
+        const row = el("li", { "class": "vt-pal-item", role: "option", "aria-selected": String(idx === this.pal.active) }, [
+          vtSvg(it.icon || "page", 18),
+          el("span", { "class": "vt-pal-title" }, [it.title]),
+          it.path ? el("span", { "class": "vt-pal-path" }, [it.path]) : null,
+          el("kbd", { "class": "vt-pal-enter" }, ["\u21B5"])
+        ]);
+        row.addEventListener("mouseenter", () => setActive(idx));
+        row.addEventListener("click", () => go(it));
+        list.appendChild(row);
+      });
+      count.textContent = String(this.pal.items.length);
+    };
+    const setActive = (idx) => {
+      const items = this.pal.items;
+      if (!items.length) return;
+      this.pal.active = (idx + items.length) % items.length;
+      Array.prototype.forEach.call(list.querySelectorAll(".vt-pal-item"), (n, i) => n.setAttribute("aria-selected", String(i === this.pal.active)));
+      const cur = list.children[this.pal.active];
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
+    };
+    const go = (it) => {
+      if (!it) return;
+      this.closePalette();
+      if (it.run) it.run();
+      else if (it.href) window.location.assign(it.href);
+    };
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        setActive(this.pal.active + 1);
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        setActive(this.pal.active - 1);
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        go(this.pal.items[this.pal.active]);
+      }
+    });
+    filter();
+    input.focus();
+  },
+  closePalette() {
+    if (!this.pal) return;
+    this.pal.overlay.remove();
+    this.pal = null;
+    const btn = document.getElementById("vt-search-btn");
+    if (btn) btn.focus();
+  },
+  /* ---------------- Theme tri-state (auto / day / night) ---------------- */
+  initThemeToggle() {
+    const bind = (btn) => {
+      if (!btn || btn.dataset.mzThemeBound) return;
+      btn.dataset.mzThemeBound = "1";
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const pref = this.themePref();
+        const sys = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const other = sys === "dark" ? "light" : "dark";
+        const next = pref === "system" ? other : pref === other ? sys : "system";
+        this.applyTheme(next);
+      });
+    };
+    bind(document.getElementById("vt-theme"));
+    document.querySelectorAll(".mz-theme-toggle").forEach(bind);
+    this.syncThemeToggleUI();
+    if (!this._mzThemeListener) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      this._mzThemeListener = () => {
+        if (this.themePref() !== "system") return;
+        this.syncThemeColor();
+        this.syncThemeToggleUI();
+        this.syncWallpaperTheme();
+      };
+      if (mq.addEventListener) mq.addEventListener("change", this._mzThemeListener);
+      else if (mq.addListener) mq.addListener(this._mzThemeListener);
+    }
+    window.mzSyncThemeUI = () => {
+      this.syncThemeColor();
+      this.syncThemeToggleUI();
+      this.syncWallpaperTheme();
+    };
+  },
+  themePref() {
+    let pref = null;
+    try {
+      pref = typeof window.mzThemePref === "function" ? window.mzThemePref() : localStorage.getItem("mz-theme");
+    } catch (e) {
+    }
+    if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "system";
+    return pref;
+  },
+  syncThemeToggleUI() {
+    const pref = this.themePref();
+    const label = pref === "system" ? navText("Color scheme: Auto (follow system)", "\u914D\u8272\uFF1A\u81EA\u52A8\uFF08\u8DDF\u968F\u7CFB\u7EDF\uFF09") : pref === "dark" ? navText("Color scheme: Dark", "\u914D\u8272\uFF1A\u591C\u95F4\u6A21\u5F0F") : navText("Color scheme: Light", "\u914D\u8272\uFF1A\u65E5\u95F4\u6A21\u5F0F");
+    const iconName = pref === "system" ? "auto" : pref === "dark" ? "moon" : "sun";
+    document.querySelectorAll("#vt-theme, .mz-theme-toggle").forEach((btn) => {
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("data-theme-pref", pref);
+      if (btn.id === "vt-theme") {
+        btn.textContent = "";
+        btn.appendChild(vtSvg(iconName, 18));
+      }
+    });
+  },
+  syncWallpaperTheme() {
+    this.initGlobalWallpaper();
+  },
+  syncThemeColor() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    meta.setAttribute("content", document.documentElement.getAttribute("data-theme") === "dark" ? "#0f172a" : "#f5f6f8");
+  },
+  applyTheme(mode) {
+    mode = mode === "light" || mode === "dark" ? mode : "system";
+    if (typeof window.mzApplyThemePref === "function") {
+      window.mzApplyThemePref(mode);
+      this.syncThemeToggleUI();
+    } else {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const root = document.documentElement;
+      root.setAttribute("data-theme-mode", mode);
+      root.setAttribute("data-theme", mode === "system" ? mq.matches ? "dark" : "light" : mode);
+      try {
+        localStorage.setItem("mz-theme", mode);
+      } catch (e) {
+      }
+      this.syncThemeColor();
+      this.syncThemeToggleUI();
+      this.syncWallpaperTheme();
+    }
+  },
+  /* ---------------- Logout & zone colors ---------------- */
+  initLogout() {
+    const link = document.querySelector("#mz-logout");
+    if (!link) return;
+    link.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const fail = () => ui.addNotification(null, E("p", _("Logout failed, please try again.")), "error");
+      L.ui && L.ui.sessions ? L.ui.sessions.getLocal().then((s) => {
+        if (s) fetch(L.url("admin/logout"), { method: "POST" }).then((res) => {
+          if (res && res.ok) window.location.reload();
+          else fail();
+        }).catch(fail);
+        else window.location.assign(L.url("admin/logout"));
+      }) : window.location.assign(L.url("admin/logout"));
+    });
+  },
+  paintZoneColors() {
+    document.querySelectorAll(".mz-view .ifacebox-head, .cbi-tblsection .ifacebox-head").forEach((head) => {
+      try {
+        const inlineBg = (head.style.getPropertyValue("background-color") || head.style.backgroundColor || "").trim();
+        const cs = window.getComputedStyle(head).backgroundColor;
+        const parse = (str) => {
+          const m = str && str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+          if (!m) return null;
+          if (m[4] !== void 0 && parseFloat(m[4]) < 0.5) return null;
+          return [Math.round(parseFloat(m[1])), Math.round(parseFloat(m[2])), Math.round(parseFloat(m[3]))];
+        };
+        const rgb = parse(inlineBg) || parse(cs);
+        if (!rgb) return;
+        const v = rgb[0] + ", " + rgb[1] + ", " + rgb[2];
+        head.setAttribute("data-mz-rgb", v);
+        head.style.setProperty("--zone-color-rgb", v);
+        const tr = head.closest("tr");
+        if (tr) tr.style.setProperty("--mz-zc", v);
+        const title = (head.getAttribute("title") || "").trim();
+        let zone = title ? title.replace(/^.*?区域[:：]?\s*/, "").trim() : "";
+        if (!zone && title) zone = title.split(/\s+/).pop();
+        if (zone) {
+          const label = "区域 " + (/^[a-z0-9_-]{1,12}$/i.test(zone) ? zone.toUpperCase() : zone);
+          let badge = head.querySelector(".mz-zone-badge");
+          if (!badge) {
+            badge = document.createElement("span");
+            badge.className = "mz-zone-badge";
+            head.appendChild(badge);
+          }
+          if (badge.textContent !== label) badge.textContent = label;
+          if (badge.getAttribute("title") !== "所属防火墙区域: " + zone) badge.setAttribute("title", "所属防火墙区域: " + zone);
+        }
+      } catch (err) {
+      }
+    });
+  },
+  initZoneColors() {
+    this.paintZoneColors();
+  },
+  /* ---------------- Status table containment & chrome sync ---------------- */
+  wrapStatusTables() {
+    const view = document.getElementById("mz-view") || document.getElementById("view");
+    if (!view) return;
+    const tables = view.querySelectorAll("table");
+    tables.forEach((t) => {
+      if (t.closest(".vt-app, .mzwp, .ifacebox, .mz-table-scroll, #tabmenu, #vt-tabs")) return;
+      if (t.classList.contains("network-status-table") || t.classList.contains("cbi-dropdown")) return;
+      if (t.classList.contains("mz-kv-table")) return;
+      const rows = Array.prototype.slice.call(t.querySelectorAll("tr"));
+      const isKV = !t.querySelector("th") && rows.length >= 2 && rows.every((r) => {
+        const td = r.querySelectorAll("td").length;
+        return td > 0 && td <= 2;
+      });
+      if (isKV) {
+        t.classList.add("mz-kv-table");
+        return;
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "mz-table-scroll";
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    });
+  },
+  scheduleChromeSync() {
+    if (this._mzChromeTimer) window.clearTimeout(this._mzChromeTimer);
+    this._mzChromeTimer = window.setTimeout(() => {
+      this._mzChromeTimer = null;
+      this.wrapStatusTables();
+      this.paintZoneColors();
+    }, 120);
+  },
+  syncIndicatorLabels() {
+    document.querySelectorAll('#indicators > span[data-indicator][data-count]').forEach((el) => {
+      const cur = el.getAttribute('data-label');
+      const t = (el.getAttribute('title') || '').replace(/\s*\d+\s*$/, '').trim();
+      const label = cur && cur.trim() ? cur : (t || (this.isMobile ? '' : ''));
+      if (!cur && label) el.setAttribute('data-label', label);
+    });
+  },
+  initToastStack() {
+    if (document.getElementById("mz-toast-stack")) return;
+    const stack = document.createElement("div");
+    stack.id = "mz-toast-stack";
+    stack.setAttribute("role", "status");
+    stack.setAttribute("aria-live", "polite");
+    document.body.appendChild(stack);
+    const adopt = () => {
+      if (!document.body.contains(stack)) document.body.appendChild(stack);
+      const nodes = document.querySelectorAll(".mz-frame > .alert-message:not(.modal), #maincontent > .alert-message:not(.modal)");
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].parentNode !== stack) stack.appendChild(nodes[i]);
+      }
+    };
+    adopt();
+    const obs = new MutationObserver(() => adopt());
+    const frames = document.querySelectorAll(".mz-frame, #maincontent");
+    for (let i = 0; i < frames.length; i++) obs.observe(frames[i], { childList: true });
+  },
 
-		/* Dark mode paints no photographic wallpaper. It keeps the flat
-		   page colour with the built-in character artwork (Plana) behind the
-		   glass. The early return below skips every network path, so a dark
-		   page never requests a wallpaper; the inline --mz-wallpaper*
-		   properties are cleared so a stale light-mode URL can never leak
-		   through; and mz-wp-custom is dropped, otherwise a wallpaper chosen
-		   in light mode would leave the character layer hidden on a dark
-		   page that paints no wallpaper at all.
-		   The user's UCI wallpaper settings are never modified: switching
-		   back to light re-runs this method and reloads them. */
-		if (root.getAttribute('data-theme') === 'dark') {
-			root.style.removeProperty('--mz-wallpaper');
-			root.style.removeProperty('--mz-wallpaper-overlay');
-			root.style.removeProperty('--mz-wallpaper-blur');
-			body.classList.remove('mz-wp-custom');
-			return;
-		}
-
-		const cfg = window.mintWallpaper;
-		if (!cfg || cfg.enabled === false) {
-			/* Wallpaper feature switched off: the built-in character
-			   background is the backdrop (header.ut keys mz-char-bg off the
-			   very same flag), so there is nothing left to resolve here. */
-			return;
-		}
-
-		const mobile = this.isMobileUA();
-		const grp = mobile ? (cfg.mobile || {}) : (cfg.pc || {});
-
-		/* 1. An EXPLICIT selection - library upload, legacy upload or a
-		   direct link. This is the only path that replaces the built-in
-		   character artwork, and it works whether or not ui_random is on. */
-		if (grp.mode === 'custom' && grp.url) {
-			this.applyPhotoWallpaper([grp.url], null);
-			return;
-		}
-
-		/* 2. The automatic random wallpaper. Default OFF (OT-09).
-		   The old code auto-applied the cron-cached proxy file even with
-		   ui_random=0, which is precisely the "old admin wallpaper" the
-		   character background replaces. The random list is still honoured
-		   in full - local proxy cache and all - once the administrator opts
-		   in with ui_random=1. */
-		if (cfg.ui_random !== true)
-			return;
-
-		/* OT-35: 5-minute wallpaper cache. The random APIs 302-redirect to a
-		   different image on EVERY request, so no browser-side trick can pin
-		   one picture; the cron job fetches a random image into
-		   /luci-static/mint/wallpaper-<kind>.img every 5 minutes and uhttpd
-		   answers repeat views with 304. The sessionStorage layer below
-		   covers the window where that file changed mid-session. */
-		const CACHE_KEY = 'mz-wp-url-' + (mobile ? 'mobile' : 'pc');
-		const CACHE_TTL = 5 * 60 * 1000;
-		let cached = null;
-		try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
-		const cacheFresh = cached && cached.url && (Date.now() - (cached.ts || 0)) < CACHE_TTL;
-
-		let urls;
-		if (grp.proxy) {
-			/* Server-side cached random image: stable URL, real HTTP
-			   caching, refreshed by cron. No cache-busting stamp on this
-			   path - a stamp would defeat the 304 reuse. */
-			urls = [grp.proxy];
-		}
-		else if (cacheFresh) {
-			urls = [cached.url];
-		}
-		else {
-			/* Random multi-source: shuffle the configured list and try each
-			   entry in turn, falling back to the next one on failure. */
-			const sources = (grp.sources && grp.sources.length) ? grp.sources : [mzWp.randomUrl(mobile)];
-			urls = shuffle(sources).map((u) => u + (u.indexOf('?') >= 0 ? '&' : '?') + '_mzt=' + Date.now());
-		}
-
-		this.applyPhotoWallpaper(urls, CACHE_KEY);
-	},
-
-	/* Preload, then paint. Shared by both flows above.
-	   `cacheKey` is the sessionStorage slot for the random 5-minute reuse
-	   window; an explicit selection passes null because its URL is stable.
-	   The moment the photo is painted the built-in character layer is stood
-	   down (mz-wp-custom), which saves a composited layer and guarantees
-	   nothing bleeds through a semi-transparent image. */
-	applyPhotoWallpaper(urls, cacheKey) {
-		const cfg = window.mintWallpaper || {};
-		const root = document.documentElement;
-		/* Carry the client-side cache-busting version on every URL. A changed
-		   selection (apply / upload / delete / force refresh) bumps it, so the
-		   browser can never answer with the picture it cached under the
-		   previous version. See mzWpUtil.stamp(). */
-		urls = urls.map((u) => mzWp.stamp(u));
-
-		let imgRef = null;
-		const timer = window.setTimeout(() => { if (imgRef) imgRef.src = ''; }, 16000);
-
-		const tryNext = (i) => {
-			if (i >= urls.length) {
-				window.clearTimeout(timer);   /* every source failed: artwork stays */
-				return;
-			}
-			const img = new Image();
-			imgRef = img;
-			img.referrerPolicy = 'no-referrer'; /* TZ-13: don't leak the router URL */
-			img.onload = () => {
-				window.clearTimeout(timer);
-				root.style.setProperty('--mz-wallpaper', 'url("' + urls[i] + '")');
-				if (cfg.overlay != null)
-					root.style.setProperty('--mz-wallpaper-overlay', String(cfg.overlay));
-				if (cfg.blur && parseInt(cfg.blur) > 0)
-					root.style.setProperty('--mz-wallpaper-blur', parseInt(cfg.blur) + 'px');
-				document.body.classList.add('mz-wp-custom');
-				if (cacheKey) {
-					try { sessionStorage.setItem(cacheKey, JSON.stringify({ url: urls[i], ts: Date.now() })); } catch (e) {}
+  initModalTabScroll() {
+		if (this._modalTabScrollBound) return;
+		this._modalTabScrollBound = true;
+		var scrollActive = function(menu) {
+			if (!menu) return;
+			var active = menu.querySelector('li.cbi-tab.active > a, li.cbi-tab[aria-selected="true"] > a, li.cbi-tab > a[aria-current="page"]');
+			if (!active) {
+				var lis = menu.querySelectorAll('li.cbi-tab');
+				for (var i = 0; i < lis.length; i++) {
+					if (lis[i].classList.contains('active') || getComputedStyle(lis[i].querySelector('a')).color === 'rgb(13, 148, 136)') { active = lis[i].querySelector('a'); break; }
 				}
-			};
-			img.onerror = () => { img.src = ''; tryNext(i + 1); };
-			img.src = urls[i];
-		};
-		tryNext(0);
-	},
-
-	/* Re-run the wallpaper resolution from scratch. Used after the
-	   settings page changed something: the old URL is dropped from the
-	   session cache, the version stamp makes the new one uncached, and
-	   the glass layer is re-applied without a page reload. */
-	reinitWallpaper() {
-		mzReinitWallpaper();
-	},
-
-	/* ----- Sidebar menu ------------------------------------------ */
-
-	render(tree) {
-		this.renderMainMenu(tree);
-		/* Tab menu for pages with sub-views (2026-10-19 external feedback,
-		   problem 4: tabs disappeared for app sub-pages). The old code
-		   walked exactly THREE path segments and attached the tab bar to
-		   that node only, so
-		     - two-segment roots (admin/services ...) and
-		     - pages nested deeper than admin/<app>/<page> (plugin views
-		       registering their own children, e.g. 5G modem sub-pages)
-		   never got a tab bar, and any page whose tab list belonged to a
-		   shallower node lost it. Walk the FULL dispatch path instead and
-		   attach the tabs to the deepest node along it that actually has
-		   children - which is exactly the node LuCI would render tabs
-		   for. */
-		let node = tree;
-		let url = '';
-		let tabNode = null;
-		let tabUrl = '';
-		let tabDepth = 0;
-
-		for (let i = 0; i < L.env.dispatchpath.length && node; i++) {
-			node = node.children[L.env.dispatchpath[i]];
-			url = url + (url ? '/' : '') + L.env.dispatchpath[i];
-
-			if (node && ui.menu.getChildren(node).length > 0) {
-				tabNode = node;
-				tabUrl = url;
-				tabDepth = i + 1;
 			}
-		}
-
-		if (tabNode)
-			this.renderTabMenu(tabNode, tabUrl, tabDepth);
-	},
-
-	renderMainMenu(tree) {
-		const ul = document.querySelector('#mainmenu');
-		if (!ul)
-			return;
-
-		this.renderMenuLevel(ul, tree, '', 0);
-		ul.style.display = '';
-		this.foldMenu();
-	},
-
-	renderMenuLevel(ul, tree, url, level) {
-		const children = ui.menu.getChildren(tree);
-
-		if (children.length == 0 || level > 6)
-			return;
-
-		children.forEach((child) => {
-			const childUrl = url + (url ? '/' : '') + child.name;
-			const hasChildren = ui.menu.getChildren(child).length > 0;
-			const isActive = L.env.dispatchpath[level] == child.name;
-
-			/* `data-node` is the stable, translation-independent key used
-			   by decorateMenuIcons(); the visible title changes with the
-			   active locale, the menu node name does not. */
-			const a = E('a', {
-				'href': hasChildren ? '#' : L.url(childUrl),
-				'data-node': child.name
-			}, [_(child.title)]);
-			if (hasChildren)
-				a.appendChild(this.mzCaret());
-			const li = E('li', { 'class': isActive ? 'active' : '' }, [
-				a,
-				hasChildren ? this.renderSubMenu(child, childUrl, level) : E([])
-			]);
-
-			ul.appendChild(li);
-		});
-	},
-
-	renderSubMenu(tree, url, level) {
-		const ul = E('ul', { 'class': 'mz-submenu' });
-		this.renderMenuLevel(ul, tree, url, level + 1);
-		return ul;
-	},
-
-	/* `segCount` is the number of dispatch-path segments that make up
-	   `url`: the active tab is the child whose name is the NEXT path
-	   segment. Undefined (current page IS the tab parent) simply marks
-	   no tab active. */
-	renderTabMenu(tree, url, segCount) {
-		const container = document.querySelector('#tabmenu');
-		if (!container)
-			return;
-
-		const ul = E('ul', { 'class': 'tabs' });
-		const children = ui.menu.getChildren(tree);
-
-		children.forEach((child) => {
-			const isActive = (L.env.dispatchpath[segCount] == child.name);
-
-			ul.appendChild(E('li', { 'class': isActive ? 'active' : '' }, [
-				E('a', { 'href': L.url(url, child.name) }, [ _(child.title) ])
-			]));
-		});
-
-		if (ul.children.length == 0)
-			return;
-
-		container.appendChild(ul);
-		container.style.display = '';
-	},
-
-	/* (Removed 2026-09-07 OT-07: #modemenu is permanently hidden by CSS;
-	   the renderer was dead code.) */
-
-	/* ----- Menu folding (moved here from overview.js, OT-12) ---------
-
-	   Runs synchronously right after render (no polling race), then lifts
-	   the #mainmenu FOUC guard. Collapsed state persists per menu label. */
-	foldMenu() {
-		try {
-			const items = document.querySelectorAll('#mainmenu > li');
-			const topLi = items.length ? items[0] : null;
-			/* Flatten the LuCI "admin" wrapper only. Older code removed the
-			   first top-level <li> unconditionally, which deleted a real
-			   first menu entry (and its own page link) whenever the tree
-			   did not start with the wrapper. */
-			if (topLi) {
-				const topA = topLi.querySelector(':scope > a');
-				const topNode = topA ? topA.getAttribute('data-node') : null;
-				const topUl = topLi.querySelector(':scope > ul');
-				const isWrapper = topUl && (items.length === 1 || topNode === 'admin');
-				if (isWrapper) {
-					while (topUl.firstChild)
-						topLi.parentNode.insertBefore(topUl.firstChild, topLi);
-					topLi.parentNode.removeChild(topLi);
+			if (!active || !active.scrollIntoView) return;
+			try {
+				var mr = menu.getBoundingClientRect(), ar = active.getBoundingClientRect();
+				if (ar.left < mr.left + 4 || ar.right > mr.right - 4) {
+					menu.scrollLeft = menu.scrollLeft + (ar.left - mr.left) - (mr.width - ar.width) / 2;
 				}
-			}
-
-			document.querySelectorAll('#mainmenu > li').forEach((li) => {
-				const sub = li.querySelector(':scope > ul');
-				if (!sub)
-					return;
-				li.classList.add('mz-menu-group');
-				const a = li.querySelector(':scope > a');
-				if (!a)
-					return;
-				const label = a.textContent.trim();
-				const nodeKey = a.getAttribute('data-node');
-				const storageKey = 'mz-nav-' + (nodeKey || label);
-				const hasActive = sub.querySelector('.active, li.active > a, a.active') !== null;
-				let stored = null;
-				try {
-					stored = localStorage.getItem(storageKey);
-					/* Migrate the old label-based preference once. */
-					if (stored === null && nodeKey)
-						stored = localStorage.getItem('mz-nav-' + label);
-				} catch (err) {}
-				const collapsed = stored !== null ? stored === '1' : !hasActive;
-				if (collapsed) {
-					li.classList.add('mz-collapsed');
-					sub.style.display = 'none';
-				}
-				a.addEventListener('click', (e) => {
-					e.preventDefault();
-					const nowCollapsed = li.classList.toggle('mz-collapsed');
-					sub.style.display = nowCollapsed ? 'none' : '';
-					try { localStorage.setItem(storageKey, nowCollapsed ? '1' : '0'); } catch (err) {}
-				});
-			});
-		} catch (err) { /* folding must never break rendering */ }
-		/* Icons last: foldMenu() reads a.textContent for the persisted
-		   collapse key, so the label must still be plain text until it is
-		   done. Wrapping afterwards leaves textContent unchanged. */
-		this.decorateMenuIcons();
-
-		const mm = document.getElementById('mainmenu');
-		if (mm)
-			mm.classList.add('mz-menu-ready');
-	},
-
-	/* Decorative menu icons.
-
-	   Purely presentational: the <a> keeps its href, its text node (now
-	   wrapped in .mz-menu-label) and every listener attached by
-	   foldMenu(), so navigation and folding are untouched. A missing
-	   match falls back to a neutral dot - the slot is optional in CSS. */
-	mzIcon(paths) {
-		const NS = 'http://www.w3.org/2000/svg';
-		const svg = document.createElementNS(NS, 'svg');
-		svg.setAttribute('viewBox', '0 0 24 24');
-		svg.setAttribute('width', '18');
-		svg.setAttribute('height', '18');
-		svg.setAttribute('fill', 'none');
-		svg.setAttribute('stroke', 'currentColor');
-		svg.setAttribute('stroke-width', '1.75');
-		svg.setAttribute('stroke-linecap', 'round');
-		svg.setAttribute('stroke-linejoin', 'round');
-		svg.setAttribute('aria-hidden', 'true');
-		svg.setAttribute('class', 'mz-menu-icon');
-		paths.forEach((d) => {
-			const el = document.createElementNS(NS, 'path');
-			el.setAttribute('d', d);
-			svg.appendChild(el);
-		});
-		return svg;
-	},
-
-	/* First-level menu icons, keyed by the LuCI NODE NAME (data-node).
-
-	   The node name is emitted by renderMenuLevel() and is the same in
-	   every locale, so the icon follows the menu entry rather than a
-	   translated string. Title keywords remain as a fallback for menus
-	   rendered without the attribute (older cached markup, custom
-	   renderers). A node without any match gets the neutral hexagon -
-	   the icon slot is optional in CSS, so an unmatched entry simply
-	   shows none of the noise of a wrong glyph. */
-	MENU_ICONS: {
-		status: ['M3 12h4l3 8 4-16 3 8h4'],
-		system: ['M5 4h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z',
-			'M5 13h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z',
-			'M8 7.5h.01', 'M8 16.5h.01'],
-		network: ['M12 3a9 9 0 0 1 0 18a9 9 0 0 1 0-18z',
-			'M3.6 9h16.8', 'M3.6 15h16.8', 'M12 3c3 3.5 3 14.5 0 18'],
-		services: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
-		nas: ['M12 7c4.4 0 8-1.1 8-2.5S16.4 2 12 2 4 3.1 4 4.5 7.6 7 12 7z',
-			'M4 4.5v15C4 20.9 7.6 22 12 22s8-1.1 8-2.5v-15',
-			'M20 12.5c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5'],
-		control: ['M13 2 4 14h7l-1 8 9-12h-7z'],
-		vpn: ['M6 11h12v10H6z', 'M9 11V7a3 3 0 0 1 6 0v4'],
-		modem: ['M8.5 15.5a5 5 0 0 1 7 0', 'M5 12a10 10 0 0 1 14 0',
-			'M2 8.5a15 15 0 0 1 20 0', 'M12 19h.01'],
-		uci: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z',
-			'M14 3v5h5', 'M9 13h6', 'M9 17h4']
-	},
-
-	/* Fallback keyword table (locale-dependent, checked only when the
-	   node name is unknown). Order matters: first match wins. */
-	MENU_ICON_FALLBACK: [
-		['状态', 'status'], ['实时', 'status'], ['System', 'system'],
-		['系统', 'system'], ['管理', 'system'], ['网络', 'network'],
-		['接口', 'network'], ['无线', 'network'], ['服务', 'services'],
-		['NAS', 'nas'], ['存储', 'nas'], ['管控', 'control'],
-		['VPN', 'vpn'], ['移动', 'modem'], ['模组', 'modem']
-	],
-
-	MENU_ICON_DEFAULT: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
-
-	mzIconFor(node, label) {
-		let key = node;
-		if (!key || !this.MENU_ICONS[key]) {
-			for (let i = 0; i < this.MENU_ICON_FALLBACK.length; i++) {
-				if (label.indexOf(this.MENU_ICON_FALLBACK[i][0]) >= 0) {
-					key = this.MENU_ICON_FALLBACK[i][1];
-					break;
-				}
-			}
-		}
-		return this.MENU_ICONS[key] || this.MENU_ICON_DEFAULT;
-	},
-
-	/* Fold caret for collapsible groups. A real inline SVG instead of a
-	   CSS border chevron: it is a flex item of the menu link, so it is
-	   aligned by the same `align-items: center` as the icon and the
-	   label and can never drift off the text baseline. */
-	mzCaret() {
-		const NS = 'http://www.w3.org/2000/svg';
-		const span = document.createElement('span');
-		span.setAttribute('class', 'mz-menu-caret');
-		span.setAttribute('aria-hidden', 'true');
-		const svg = document.createElementNS(NS, 'svg');
-		svg.setAttribute('viewBox', '0 0 24 24');
-		svg.setAttribute('width', '14');
-		svg.setAttribute('height', '14');
-		svg.setAttribute('fill', 'none');
-		svg.setAttribute('stroke', 'currentColor');
-		svg.setAttribute('stroke-width', '2');
-		svg.setAttribute('stroke-linecap', 'round');
-		svg.setAttribute('stroke-linejoin', 'round');
-		const p = document.createElementNS(NS, 'path');
-		p.setAttribute('d', 'M6 9l6 6 6-6');
-		svg.appendChild(p);
-		span.appendChild(svg);
-		return span;
-	},
-
-	decorateMenuIcons() {
-		try {
-			document.querySelectorAll('#mainmenu > li > a').forEach((a) => {
-				if (a.querySelector('.mz-menu-icon'))
-					return;
-				const label = (a.textContent || '').trim();
-				const node = a.getAttribute('data-node') || '';
-				/* The caret belongs AFTER the label at the far edge, so it
-				   is kept out of the wrapping span and re-appended last. */
-				const caret = a.querySelector('.mz-menu-caret');
-				/* Wrap the existing text node so the icon can sit beside it
-				   without changing the accessible name of the link. */
-				const span = document.createElement('span');
-				span.className = 'mz-menu-label';
-				Array.from(a.childNodes).forEach((n) => {
-					if (n !== caret)
-						span.appendChild(n);
-				});
-				a.appendChild(this.mzIcon(this.mzIconFor(node, label)));
-				a.appendChild(span);
-				if (caret)
-					a.appendChild(caret);
-			});
-		} catch (err) { /* icons are optional, never break the menu */ }
-	},
-
-	/* ----- Firewall zone colors (TZ-04) ----------------------------
-
-	   LuCI paints .ifacebox-head with an inline background-color per
-	   zone. The wallpaper CSS repaints heads translucently through
-	   --zone-color-rgb, which must be populated from the computed color
-	   (it is a custom property, so nothing sets it automatically).
-	   Heads are re-rendered on every XHR poll, hence the observer. */
-	initZoneColors() {
-		const paint = () => {
-			document.querySelectorAll('.ifacebox-head').forEach((head) => {
-				try {
-					const cs = window.getComputedStyle(head).backgroundColor;
-					const m = cs && cs.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/);
-					if (!m || (m[4] !== undefined && parseFloat(m[4]) === 0))
-						return;
-					const v = m[1] + ', ' + m[2] + ', ' + m[3];
-					if (head.style.getPropertyValue('--zone-color-rgb') !== v)
-						head.style.setProperty('--zone-color-rgb', v);
-				} catch (err) {}
-			});
+			} catch (e) {}
 		};
-		paint();
-		let t = null;
-		const view = document.getElementById('mz-view');
-		if (view && window.MutationObserver) {
-			new MutationObserver((muts) => {
-				let relevant = false;
-				for (const m of muts) {
-					for (const n of m.addedNodes) {
-						if (n.nodeType === 1 && (n.matches('.ifacebox-head, .ifacebox') ||
-							(n.querySelector && n.querySelector('.ifacebox-head, .ifacebox')))) {
-							relevant = true;
-							break;
-						}
-					}
-					if (relevant)
-						break;
-				}
-				if (!relevant)
-					return;
-				if (t)
-					window.clearTimeout(t);
-				t = window.setTimeout(paint, 300);
-			}).observe(view, { childList: true, subtree: true });
-		}
+		document.addEventListener('click', function(ev) {
+			var a = ev.target && ev.target.closest ? ev.target.closest('#modal_overlay ul.cbi-tabmenu > li > a') : null;
+			if (!a) return;
+			var menu = a.closest('ul.cbi-tabmenu');
+			setTimeout(function() { scrollActive(menu); }, 60);
+			setTimeout(function() { scrollActive(menu); }, 260);
+		}, false);
 	},
 
-	/* ----- Sidebar drawer (mobile) ------------------------------- */
+	initDropdownClamp() {
+    if (this._ddClampInit) return;
+    this._ddClampInit = true;
+    function ddWantWidth(natW, trigW) { return Math.max(trigW, Math.min(natW, trigW * 1.35)); }
+    const clamp = () => {
+      document.querySelectorAll(".cbi-dropdown[open] > ul.dropdown").forEach((ul) => {
+        const r = ul.getBoundingClientRect();
+        if (!r.width) return;
+        let leftBound = 8;
+        let rightBound = window.innerWidth - 8;
+        const modal = ul.closest("#modal_overlay .modal");
+        if (modal) {
+          const mr = modal.getBoundingClientRect();
+          leftBound = Math.max(12, mr.left + 8);
+          rightBound = Math.min(window.innerWidth - 8, mr.right - 8);
+        }
+        const trig = ul.parentElement ? ul.parentElement.getBoundingClientRect() : null;
+        const targetLeft = trig && trig.width >= 80 ? Math.max(leftBound, trig.left) : leftBound;
+        const avail = Math.max(120, rightBound - targetLeft);
+        const desiredW = trig && trig.width >= 120 ? Math.min(ddWantWidth(r.width, trig.width), avail) : (r.width > avail ? avail : r.width);
+        if (desiredW > 0) ul.style.setProperty("width", desiredW.toFixed(1) + "px", "important");
+        let dx = 0;
+        const r2 = ul.getBoundingClientRect();
+        if (r2.left < targetLeft - 0.5 || r2.left > targetLeft + 1) dx = targetLeft - r2.left;
+        else if (r2.right > rightBound) dx = rightBound - r2.right;
+        if (Math.abs(dx) > 0.5) {
+          const curLeft = parseFloat(ul.style.left || "0") || 0;
+          ul.style.setProperty("left", (curLeft + dx).toFixed(1) + "px", "important");
+        }
+      });
+    };
+    document.addEventListener("click", (ev) => {
+      if (!ev.target || !ev.target.closest) return;
+      if (ev.target.closest(".cbi-dropdown")) {
+        [50, 160, 320].forEach((ms) => window.setTimeout(clamp, ms));
+      }
+    }, true);
+    window.addEventListener("resize", clamp, { passive: true });
+  },
 
-	/* Mobile top bar (2026-09-09): the old fixed corner hamburger forced a
-	   full-height left padding gutter on #mz-view, leaving a large blank
-	   column under the button. The toggle now lives inside a slim sticky
-	   bar above the content that also shows the page title, so the view
-	   keeps normal symmetric padding on every phone width. Desktop is
-	   unaffected - the bar is display:none outside the 854px breakpoint.
-	   (Later the same day: the in-page title rows are hidden on phones,
-	   so the bar title mirrors the current page heading on every SPA
-	   navigation and the dashboard refresh button is re-parented into
-	   the bar; it moves back to its header when the viewport leaves the
-	   phone range, keeping the desktop header untouched.) */
-	initMobileBar() {
-		const main = document.querySelector('.mz-main');
-		const btn = document.querySelector('#mz-sidebar-toggle');
-		if (!main || !btn || document.querySelector('.mz-mobilebar'))
-			return;
+  initModalGuard() {
+    let syncing = false;
+    const sync = () => {
+      if (syncing) return;
+      syncing = true;
+      try {
+        if (document.body.classList.contains("modal-overlay-active")) {
+          const sw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+          const cur = parseFloat(document.body.style.getPropertyValue("--mz-modal-pad") || "0") || 0;
+          if (Math.abs(sw - cur) > 0.5) document.body.style.setProperty("--mz-modal-pad", sw + "px");
+        } else if (document.body.style.getPropertyValue("--mz-modal-pad")) {
+          document.body.style.removeProperty("--mz-modal-pad");
+        }
+      } finally {
+        syncing = false;
+      }
+    };
+    new MutationObserver(() => sync()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", sync, { passive: true });
+    sync();
+  },
 
-		const bar = document.createElement('div');
-		bar.className = 'mz-mobilebar';
-		const title = document.createElement('span');
-		title.className = 'mz-mobilebar-title';
-		bar.appendChild(btn);
-		bar.appendChild(title);
-		/* Theme toggle also lives in the phone bar (next to the refresh
-		   button the dashboard re-parents here) so auto/day/night is one
-		   tap away without opening the drawer. initThemeToggle() binds
-		   every .mz-theme-toggle, this clone included. */
-		const themeSrc = document.getElementById('mz-theme-toggle');
-		if (themeSrc) {
-			const themeBtn = themeSrc.cloneNode(true);
-			themeBtn.removeAttribute('id');
-			themeBtn.classList.add('mz-mobilebar-theme');
-			bar.appendChild(themeBtn);
-		}
-		main.insertBefore(bar, main.firstChild);
-
-		const mq = window.matchMedia('(max-width: 854px)');
-
-		const sync = () => {
-			const h2 = document.querySelector('#mz-view h2, .mz-view h2');
-			const t = (h2 && h2.textContent.trim()) ||
-				(String(document.title || '').split(' - ')[0] || '');
-			if (t && t !== title.textContent)
-				title.textContent = t;
-
-			const orig = document.querySelector('.mint-ovd-refresh');
-			bar.querySelectorAll('.mint-ovd-refresh').forEach((el) => {
-				if (el !== orig)
-					el.remove();
-			});
-			if (mq.matches) {
-				if (orig && orig.parentElement !== bar)
-					bar.appendChild(orig);
-			} else {
-				const header = document.querySelector('.mint-ovd-header');
-				if (orig && header && orig.parentElement !== header)
-					header.appendChild(orig);
-			}
-		};
-
-		this._mzSyncMobileBar = sync;
-		sync();
-		if (mq.addEventListener)
-			mq.addEventListener('change', sync);
-		else
-			mq.addListener(sync);
-	},
-
-	initPageTopbar() {
-		const title = document.getElementById('mz-topbar-title');
-		if (!title)
-			return;
-
-		const sync = () => {
-			const h2 = document.querySelector('#mz-view h2, .mz-view h2');
-			const t = (h2 && h2.textContent.trim()) ||
-				(String(document.title || '').split(' - ')[0] || '');
-			if (t && t !== title.textContent)
-				title.textContent = t;
-		};
-
-		this._mzSyncPageTitle = sync;
-		sync();
-	},
-
-	/* One shared, filtered observer for the mobile bar and desktop topbar.
-	   They used to attach two separate subtree observers to #mz-view, and
-	   every dashboard tick re-ran both full-document heading queries. */
-	scheduleChromeSync() {
-		if (this._mzChromeRaf)
-			return;
-		this._mzChromeRaf = window.requestAnimationFrame(() => {
-			this._mzChromeRaf = null;
-			if (this._mzSyncMobileBar)
-				this._mzSyncMobileBar();
-			if (this._mzSyncPageTitle)
-				this._mzSyncPageTitle();
-		});
-	},
-
-	initChromeSync() {
-		if (this._mzChromeObserver)
-			return;
-		const target = document.getElementById('mz-view') || document.querySelector('.mz-main');
-		if (!target || !window.MutationObserver)
-			return;
-		const relevantSel = 'h2, .mint-ovd-refresh, .mint-ovd-header, #mint-overview-dashboard';
-		this._mzChromeObserver = new MutationObserver((muts) => {
-			for (const m of muts) {
-				for (const n of m.addedNodes) {
-					if (n.nodeType === 1 && (n.matches(relevantSel) ||
-						(n.querySelector && n.querySelector(relevantSel)))) {
-						this.scheduleChromeSync();
-						return;
-					}
-				}
-			}
-		});
-		this._mzChromeObserver.observe(target, { childList: true, subtree: true });
-		window.setTimeout(() => this.scheduleChromeSync(), 400);
-	},
-
-	/* Page tab strips: hide a lone tab (a single "Wallpaper Settings" chip
-	   was pure noise), keep the active tab in view on phones, and make
-	   the nested LuCI section tab menus scroll instead of wrapping. */
-	initTabMenuPolish() {
-		const polish = () => {
-			document.querySelectorAll('#tabmenu .tabs, #mz-view .cbi-tabmenu, #mz-view ul.cbi-tabmenu').forEach((strip) => {
-				const items = strip.querySelectorAll(':scope > li');
-				strip.classList.toggle('mz-tabs-single', items.length <= 1);
-				const active = strip.querySelector(':scope > li.active > a, :scope > li.cbi-tab > a');
-				if (active && strip.scrollWidth > strip.clientWidth + 1) {
-					const target = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
-					strip.scrollLeft = Math.max(0, target);
-				}
-			});
-		};
-		if (this._mzTabPolishObserver)
-			return;
-		this._mzTabPolishObserver = new MutationObserver(() => {
-			if (this._mzTabPolishRaf)
-				return;
-			this._mzTabPolishRaf = window.requestAnimationFrame(() => {
-				this._mzTabPolishRaf = null;
-				polish();
-			});
-		});
-		const target = document.getElementById('mz-view') || document.body;
-		this._mzTabPolishObserver.observe(target, { childList: true, subtree: true });
-		polish();
-		window.setTimeout(polish, 600);
-	},
-
-	initSidebarToggle() {
-		const btn = document.querySelector('#mz-sidebar-toggle');
-		const sidebar = document.querySelector('#mz-sidebar');
-		const overlay = document.querySelector('#mz-overlay');
-
-		if (!btn || !sidebar || !overlay)
-			return;
-
-		const setOpen = (open) => {
-			sidebar.classList.toggle('is-open', open);
-			overlay.hidden = !open;
-
-			if (open) {
-				requestAnimationFrame(() => overlay.classList.add('is-open'));
-			} else {
-				overlay.classList.remove('is-open');
-			}
-
-			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-		};
-
-		btn.addEventListener('click', () => {
-			setOpen(!sidebar.classList.contains('is-open'));
-		});
-
-		overlay.addEventListener('click', () => setOpen(false));
-	},
-
-	/* ----- Color scheme ------------------------------------------ */
-
-	initThemeToggle() {
-		const btns = document.querySelectorAll('.mz-theme-toggle');
-		if (btns.length) {
-			btns.forEach((btn) => {
-				if (btn.dataset.mzThemeBound)
-					return;
-				btn.dataset.mzThemeBound = '1';
-				btn.addEventListener('click', () => {
-					const pref = this.themePref();
-					const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-					const other = sys === 'dark' ? 'light' : 'dark';
-					/* Vantage-style three-state cycle: system -> the look the
-					   OS does NOT currently have -> the look it has -> system.
-					   The first click always changes the page, and "auto" is a
-					   distinct state (data-theme-mode) instead of collapsing
-					   into the resolved light/dark value. */
-					const next = pref === 'system' ? other : (pref === other ? sys : 'system');
-					this.applyTheme(next);
-				});
-			});
-		}
-		this.syncThemeToggleUI();
-
-		/* The inline script in header.ut already flips data-theme when the
-		   OS preference changes in system mode; this listener only keeps
-		   the wallpaper layer and the button label in step with it. */
-		if (!this._mzThemeListener) {
-			const mq = window.matchMedia('(prefers-color-scheme: dark)');
-			this._mzThemeListener = () => {
-				if (this.themePref() !== 'system')
-					return;
-				this.syncThemeColor();
-				this.syncThemeToggleUI();
-				this.syncWallpaperTheme();
-			};
-			if (mq.addEventListener)
-				mq.addEventListener('change', this._mzThemeListener);
-			else
-				mq.addListener(this._mzThemeListener);
-		}
-		window.mzSyncThemeUI = () => {
-			this.syncThemeColor();
-			this.syncThemeToggleUI();
-			this.syncWallpaperTheme();
-		};
-	},
-
-	/* Stored preference: system (auto) | light | dark. */
-	themePref() {
-		let pref = null;
-		try {
-			pref = (typeof window.mzThemePref === 'function')
-				? window.mzThemePref() : localStorage.getItem('mz-theme');
-		} catch (e) { /* private browsing */ }
-		if (pref !== 'light' && pref !== 'dark' && pref !== 'system')
-			pref = 'system';
-		return pref;
-	},
-
-	/* Button label reflects the ACTIVE state (auto / day / night) so the
-	   user can tell which of the three modes is on. */
-	syncThemeToggleUI() {
-		const pref = this.themePref();
-		const label = pref === 'system' ? _('Color scheme: Auto (follow system)')
-			: pref === 'dark' ? _('Color scheme: Dark') : _('Color scheme: Light');
-		document.querySelectorAll('.mz-theme-toggle').forEach((btn) => {
-			if (btn.getAttribute('title') !== label)
-				btn.setAttribute('title', label);
-			if (btn.getAttribute('aria-label') !== label)
-				btn.setAttribute('aria-label', label);
-			btn.setAttribute('data-theme-pref', pref);
-		});
-	},
-
-	/* Keep glass/wallpaper state in sync whenever the effective color scheme
-	   changes (toggle button or OS preference flip in system mode). Both
-	   directions are handled by initGlobalWallpaper: dark clears the photo
-	   and restores the character artwork, light re-resolves the wallpaper
-	   from the live configuration. */
-	syncWallpaperTheme() {
-		this.initGlobalWallpaper();
-	},
-
-	syncThemeColor() {
-		const meta = document.querySelector('meta[name="theme-color"]');
-		if (!meta)
-			return;
-		const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-		meta.setAttribute('content', dark ? '#0f172a' : '#f5f6f8');
-	},
-
-	applyTheme(mode) {
-		mode = (mode === 'light' || mode === 'dark') ? mode : 'system';
-		if (typeof window.mzApplyThemePref === 'function') {
-			window.mzApplyThemePref(mode);
-		} else {
-			const mq = window.matchMedia('(prefers-color-scheme: dark)');
-			const root = document.documentElement;
-			root.setAttribute('data-theme-mode', mode);
-			root.setAttribute('data-theme',
-				mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode);
-			try { localStorage.setItem('mz-theme', mode); } catch (e) {}
-		}
-		this.syncThemeColor();
-		this.syncThemeToggleUI();
-		this.syncWallpaperTheme();
-	},
-
-	/* ----- Logout ------------------------------------------------ */
-
-	initLogout() {
-		const link = document.querySelector('#mz-logout');
-		if (!link)
-			return;
-
-		link.addEventListener('click', (ev) => {
-			ev.preventDefault();
-			const fail = () => ui.addNotification(null, E('p', _('Logout failed, please try again.')), 'error');
-			L.ui.sessions ? L.ui.sessions.getLocal().then((s) => {
-				/* P3-1 (2026-09-07 review round 2): an empty local session
-				   (expired/absent login) used to leave the click silent -
-				   fall through to the plain logout POST in that case too. */
-				if (s)
-					fetch(L.url('admin/logout'), { method: 'POST' }).then((res) => {
-						if (res && res.ok)
-							window.location.reload();
-						else
-							fail();
-					}).catch(fail);
-				else
-					window.location.assign(L.url('admin/logout'));
-			}) : window.location.assign(L.url('admin/logout'));
-		});
-	},
+  initChromeSync() {
+    this.syncIndicatorLabels();
+    if (window.MutationObserver && !this._indObserver) {
+      const ind = document.getElementById('indicators');
+      if (ind) {
+        this._indObserver = new MutationObserver(() => this.syncIndicatorLabels());
+        this._indObserver.observe(ind, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-count', 'title'] });
+      }
+    }
+    if (this._mzChromeObserver || !window.MutationObserver) return;
+    const target = document.getElementById("mz-view") || document.getElementById("view") || document.body;
+    this._mzChromeObserver = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.type === "childList" && m.addedNodes && m.addedNodes.length) {
+          for (const n of m.addedNodes) {
+            if (n.nodeType === 1 && !(n.nodeType === 1 && n.classList && n.classList.contains("mz-table-scroll"))) {
+              this.scheduleChromeSync();
+              return;
+            }
+          }
+        }
+      }
+    });
+    this._mzChromeObserver.observe(target, { childList: true, subtree: true });
+    this.scheduleChromeSync();
+    window.setTimeout(() => this.wrapStatusTables(), 800);
+  }
 });
+function catTitleOf(cats, name) {
+  const c = (cats || []).find((x) => x.name === name);
+  return c ? c.title : name;
+}

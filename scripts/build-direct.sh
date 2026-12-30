@@ -49,6 +49,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 THEME_SRC="$REPO_ROOT/theme"
 WALLPAPER_SRC="$REPO_ROOT/wallpaper"
+DASH_SRC="$REPO_ROOT/dashboard"
 
 RELEASE_VERSION="dev"
 OUT="dist"
@@ -68,6 +69,7 @@ done
 [ -f "$THEME_SRC/Makefile" ] || die "theme Makefile missing"
 [ -d "$WALLPAPER_SRC" ] || die "wallpaper app sources not found at $WALLPAPER_SRC"
 [ -f "$WALLPAPER_SRC/Makefile" ] || die "wallpaper app Makefile missing"
+[ -d "$DASH_SRC/htdocs" ] || die "dashboard app sources not found at $DASH_SRC"
 [ -f "$SCRIPT_DIR/mkadbpkg.py" ] || die "scripts/mkadbpkg.py missing"
 [ -f "$SCRIPT_DIR/po2lmo.py" ] || die "scripts/po2lmo.py missing"
 
@@ -126,6 +128,21 @@ cp -a "$THEME_SRC/root/." "$PAYLOAD/"
 log "assembling wallpaper app payload"
 cp -a "$WALLPAPER_SRC/htdocs/." "$WPAYLOAD/www"
 cp -a "$WALLPAPER_SRC/root/." "$WPAYLOAD/"
+
+log "assembling dashboard payload (Vantage dashboard content, no theme shell)"
+DPAYLOAD="$STAGE/dpayload"
+DIPAYLOAD="$STAGE/di18npayload"
+mkdir -p "$DPAYLOAD" "$DIPAYLOAD"
+cp -a "$DASH_SRC/htdocs/." "$DPAYLOAD/www"
+cp -a "$DASH_SRC/root/." "$DPAYLOAD/"
+for rel in usr/libexec/rpcd/luci.vantage.ports etc/uci-defaults/30_luci-app-vantage; do
+	if [ -f "$DPAYLOAD/$rel" ]; then
+		chmod 0755 "$DPAYLOAD/$rel" 2>/dev/null || true
+		python3 -c 'import os,sys
+try: os.chmod(sys.argv[1], 0o755)
+except OSError: pass' "$DPAYLOAD/$rel"
+	fi
+done
 
 # Preserve executable bits on scripts that luci.mk would install via cp -pR.
 # verify-package.sh rejects packages that ship these as non-executable.
@@ -232,6 +249,20 @@ try:
 except OSError:
     pass' "$WIPAYLOAD/etc/uci-defaults/luci-i18n-mint-wallpaper-zh-cn"
 
+log "compiling dashboard po -> lmo"
+DPO_FILE="$DASH_SRC/po/zh_Hans/vantage.po"
+[ -f "$DPO_FILE" ] || die "dashboard po catalog missing: $DPO_FILE"
+mkdir -p "$DIPAYLOAD/usr/lib/lua/luci/i18n" "$DIPAYLOAD/etc/uci-defaults"
+python3 "$SCRIPT_DIR/po2lmo.py" "$DPO_FILE" "$DIPAYLOAD/usr/lib/lua/luci/i18n/vantage.zh-cn.lmo" \
+	|| die "po2lmo failed for the dashboard catalogue"
+{
+	printf '%s\n' "uci set luci.languages.zh_cn='简体中文 (Simplified Chinese)'"
+	printf '%s\n' "uci commit luci"
+} > "$DIPAYLOAD/etc/uci-defaults/luci-i18n-vantage-zh-cn"
+python3 -c 'import os,sys
+try: os.chmod(sys.argv[1], 0o755)
+except OSError: pass' "$DIPAYLOAD/etc/uci-defaults/luci-i18n-vantage-zh-cn"
+
 # ---------------------------------------------------------------------------
 # 3. build .ipk (OpenWrt scripts/ipkg-build container layout)
 # ---------------------------------------------------------------------------
@@ -260,6 +291,10 @@ build_ipk() {
 				printf 'Description: Mint Wallpaper settings\n Wallpaper settings for the Mint LuCI theme.\n' ;;
 			luci-i18n-mint-wallpaper-zh-cn)
 				printf 'Description: Mint Wallpaper - zh-cn translation\n' ;;
+			luci-app-vantage)
+				printf 'Description: Vantage dashboard\n Live network dashboard used inside the Mint shell.\n' ;;
+			luci-i18n-vantage-zh-cn)
+				printf 'Description: Vantage dashboard - zh-cn translation\n' ;;
 			*)
 				printf 'Description: Mint Theme - zh-cn translation\n' ;;
 		esac
@@ -419,6 +454,56 @@ esac
 }
 exit 0'
 
+DASH_POSTINST='#!/bin/sh
+[ -n "${IPKG_INSTROOT}" ] || {
+	if [ -f /etc/uci-defaults/30_luci-app-vantage ]; then
+		( cd /etc/uci-defaults && . ./30_luci-app-vantage ) || true
+		rm -f /etc/uci-defaults/30_luci-app-vantage
+	fi
+	rm -f /tmp/luci-indexcache*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload >/dev/null 2>&1 || true
+}
+exit 0'
+
+DASH_POSTRM='#!/bin/sh
+case "$1" in
+	upgrade|deconfigure) exit 0 ;;
+esac
+[ -n "${IPKG_INSTROOT}" ] || {
+	rm -f /tmp/luci-indexcache*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload >/dev/null 2>&1 || true
+}
+exit 0'
+
+VANTAGE_I18N_OPKG_POSTINST='#!/bin/sh
+[ -n "${IPKG_INSTROOT}" ] || {
+	if [ -f /etc/uci-defaults/luci-i18n-vantage-zh-cn ]; then
+		( cd /etc/uci-defaults && . ./luci-i18n-vantage-zh-cn ) || true
+		rm -f /etc/uci-defaults/luci-i18n-vantage-zh-cn
+	fi
+	cd /usr/lib/lua/luci/i18n 2>/dev/null && {
+		[ -f vantage.zh-cn.lmo ] && {
+			ln -sf vantage.zh-cn.lmo vantage.zh_cn.lmo 2>/dev/null || true
+			ln -sf vantage.zh-cn.lmo vantage.zh_CN.lmo 2>/dev/null || true
+		}
+	}
+	rm -f /tmp/luci-indexcache*
+}
+exit 0'
+
+VANTAGE_I18N_POSTINST='#!/bin/sh
+[ -n "${IPKG_INSTROOT}" ] || {
+	cd /usr/lib/lua/luci/i18n 2>/dev/null && {
+		[ -f vantage.zh-cn.lmo ] && {
+			ln -sf vantage.zh-cn.lmo vantage.zh_cn.lmo 2>/dev/null || true
+			ln -sf vantage.zh-cn.lmo vantage.zh_CN.lmo 2>/dev/null || true
+		}
+	}
+}
+exit 0'
+
 # ---------------------------------------------------------------------------
 # 4. build .apk (apk-tools v3 ADB, same layout as apk mkpkg)
 # ---------------------------------------------------------------------------
@@ -522,6 +607,12 @@ THEME_APK="$OUT/luci-theme-mint-${RELEASE_VERSION}.apk"
 WALLPAPER_APK="$OUT/luci-app-mint-wallpaper-${RELEASE_VERSION}.apk"
 I18N_APK="$OUT/luci-i18n-mint-zh-cn-${RELEASE_VERSION}.apk"
 WALLPAPER_I18N_APK="$OUT/luci-i18n-mint-wallpaper-zh-cn-${RELEASE_VERSION}.apk"
+DASH_PKG_VERSION="1.5.2-r2"
+DASH_I18N_VERSION="1.5.2-r2"
+DASH_IPK="$OUT/luci-app-vantage-${RELEASE_VERSION}-all.ipk"
+DASH_I18N_IPK="$OUT/luci-i18n-vantage-zh-cn-${RELEASE_VERSION}-all.ipk"
+DASH_APK="$OUT/luci-app-vantage-${RELEASE_VERSION}.apk"
+DASH_I18N_APK="$OUT/luci-i18n-vantage-zh-cn-${RELEASE_VERSION}.apk"
 
 log "packing ipk"
 # The theme no longer depends on curl and no longer owns /etc/config/mint
@@ -538,6 +629,12 @@ build_ipk luci-i18n-mint-zh-cn "$I18N_PKG_VERSION" "luci-theme-mint" \
 build_ipk luci-i18n-mint-wallpaper-zh-cn "$I18N_PKG_VERSION" "luci-app-mint-wallpaper" \
 	"$WIPAYLOAD" "-" "$WALLPAPER_I18N_POSTINST" "-" \
 	"$WALLPAPER_I18N_IPK"
+build_ipk luci-app-vantage "$DASH_PKG_VERSION" "luci-base, rpcd, rpcd-mod-iwinfo, rpcd-mod-ucode" \
+	"$DPAYLOAD" "/etc/config/vantage" "$DASH_POSTINST" "$DASH_POSTRM" \
+	"$DASH_IPK"
+build_ipk luci-i18n-vantage-zh-cn "$DASH_I18N_VERSION" "luci-app-vantage" \
+	"$DIPAYLOAD" "-" "$VANTAGE_I18N_OPKG_POSTINST" "-" \
+	"$DASH_I18N_IPK"
 
 log "packing apk"
 
@@ -551,6 +648,8 @@ prepare_apk_payload "$PAYLOAD" "$APAYLOAD" luci-theme-mint
 prepare_apk_payload "$WPAYLOAD" "$WAPAYLOAD" luci-app-mint-wallpaper
 prepare_apk_payload "$IPAYLOAD" "$IAPAYLOAD" luci-i18n-mint-zh-cn
 prepare_apk_payload "$WIPAYLOAD" "$WIAPAYLOAD" luci-i18n-mint-wallpaper-zh-cn
+prepare_apk_payload "$DPAYLOAD" "$STAGE/dapayload" luci-app-vantage
+prepare_apk_payload "$DIPAYLOAD" "$STAGE/diapayload" luci-i18n-vantage-zh-cn
 
 ASCRIPT="$STAGE/apkscripts"
 mkdir -p "$ASCRIPT"
@@ -580,6 +679,16 @@ apk_script "$ASCRIPT/i18n-wp-post-install" luci-i18n-mint-wallpaper-zh-cn 0 - \
 apk_script "$ASCRIPT/i18n-wp-post-upgrade" luci-i18n-mint-wallpaper-zh-cn 1 - \
 	luci-i18n-mint-wallpaper-zh-cn
 
+apk_script "$ASCRIPT/dash-post-install" luci-app-vantage 0 "$DASH_POSTINST" \
+	30_luci-app-vantage
+apk_script "$ASCRIPT/dash-post-upgrade" luci-app-vantage 1 "$DASH_POSTINST" \
+	30_luci-app-vantage
+apk_script "$ASCRIPT/dash-post-deinstall" luci-app-vantage 0 "$DASH_POSTRM"
+apk_script "$ASCRIPT/di18n-post-install" luci-i18n-vantage-zh-cn 0 "$VANTAGE_I18N_POSTINST" \
+	luci-i18n-vantage-zh-cn
+apk_script "$ASCRIPT/di18n-post-upgrade" luci-i18n-vantage-zh-cn 1 "$VANTAGE_I18N_POSTINST" \
+	luci-i18n-vantage-zh-cn
+
 build_apk luci-theme-mint "$THEME_PKG_VERSION" "luci-base" \
 	"Mint Theme" "$APAYLOAD" "$THEME_APK" \
 	--exec etc/uci-defaults/30_luci-theme-mint \
@@ -605,9 +714,23 @@ build_apk luci-i18n-mint-wallpaper-zh-cn "$I18N_PKG_VERSION" "luci-app-mint-wall
 	--exec etc/uci-defaults/luci-i18n-mint-wallpaper-zh-cn \
 	--script "post-install:$ASCRIPT/i18n-wp-post-install" \
 	--script "post-upgrade:$ASCRIPT/i18n-wp-post-upgrade"
+build_apk luci-app-vantage "$DASH_PKG_VERSION" "luci-base,rpcd,rpcd-mod-iwinfo,rpcd-mod-ucode,ucode-mod-uci,ucode-mod-ubus,ucode-mod-fs,ucode-mod-rtnl,ucode-mod-nl80211" \
+	"Vantage dashboard" "$STAGE/dapayload" "$DASH_APK" \
+	--license "GPL-3.0-or-later" \
+	--exec usr/libexec/rpcd/luci.vantage.ports \
+	--exec etc/uci-defaults/30_luci-app-vantage \
+	--script "post-install:$ASCRIPT/dash-post-install" \
+	--script "post-upgrade:$ASCRIPT/dash-post-upgrade" \
+	--script "post-deinstall:$ASCRIPT/dash-post-deinstall"
+build_apk luci-i18n-vantage-zh-cn "$DASH_I18N_VERSION" "luci-app-vantage" \
+	"Vantage dashboard - zh-cn translation" "$STAGE/diapayload" "$DASH_I18N_APK" \
+	--exec etc/uci-defaults/luci-i18n-vantage-zh-cn \
+	--script "post-install:$ASCRIPT/di18n-post-install" \
+	--script "post-upgrade:$ASCRIPT/di18n-post-upgrade"
 
 for f in "$THEME_IPK" "$WALLPAPER_IPK" "$I18N_IPK" "$WALLPAPER_I18N_IPK" \
-	"$THEME_APK" "$WALLPAPER_APK" "$I18N_APK" "$WALLPAPER_I18N_APK"; do
+	"$THEME_APK" "$WALLPAPER_APK" "$I18N_APK" "$WALLPAPER_I18N_APK" \
+	"$DASH_IPK" "$DASH_I18N_IPK" "$DASH_APK" "$DASH_I18N_APK"; do
 	[ -s "$f" ] || die "package not produced: $f"
 	log "package: $f"
 done

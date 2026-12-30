@@ -24,9 +24,11 @@ config mint 'wallpaper'
 	# Mobile custom image: direct http(s) link (library / legacy upload wins)
 	option mobile_url ''
 	# Mobile random sources: tried in random order; next one on failure
-	list mobile_sources 'https://api.seaya.link/wap'
+	list mobile_sources 'https://api.seaya.link/wap?type=file'
 	list mobile_sources 'https://t.alcy.cc/mp'
-	# Dark overlay opacity over the wallpaper (0.0 - 1.0)
+	# White scrim strength over the wallpaper (0.0 - 1.0; higher = lighter wallpaper)
 	option overlay '0.32'
 	# Background blur in px (0 = disabled, max 40)
 	option blur '0'
+	# Random cache rotation interval in minutes (1 - 720)
+	option interval '5'

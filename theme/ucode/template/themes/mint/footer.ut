@@ -40,9 +40,6 @@
 			L.require('menu-mint');
 		</script>
 		<script src="{{ media }}/mz-ui.js?v={{ MINT_ASSET_REV }}" defer></script>
-		{% if (join('-', length(ctx.request_path) ? ctx.request_path : ctx.path) == 'admin-status-overview'): %}
-		<script src="{{ media }}/overview-dashboard.js?v={{ MINT_ASSET_REV }}" defer></script>
-		{% endif %}
 		{% if (join('-', length(ctx.request_path) ? ctx.request_path : ctx.path) == 'admin-status-nftables'): %}
 		<script src="{{ media }}/mz-nftables.js?v={{ MINT_ASSET_REV }}" defer></script>
 		{% endif %}

@@ -1,0 +1,445 @@
+/* Mint shell bridge + status-page surfaces for the Vantage-style chrome.
+ * Loaded after mint-vt-nav.css on authenticated pages only.
+ */
+html body.mz-vt-shell .mz-skip-link {
+	position: fixed; left: -9999px; top: 0; z-index: 2000;
+	padding: 8px 14px; border-radius: 8px; background: #fff; color: #111;
+}
+html body.mz-vt-shell .mz-skip-link:focus { left: 8px; top: 8px; }
+
+/* Explicit hidden contract for chrome panels (beats display:flex rules) */
+html body.mz-vt-shell .vt-flyout[hidden],
+html body.mz-vt-shell .vt-scrim[hidden],
+html body.mz-vt-shell .vt-tabs[hidden],
+html body.mz-vt-shell .vt-rail-sub[hidden],
+html body.mz-vt-shell .vt-nav-tabs[hidden],
+html body.mz-vt-shell .vt-quick[hidden] {
+	display: none !important;
+}
+
+/* ---------- 1. Main frame offset from fixed Vantage rail ---------- */
+html body.mz-vt-shell .mz-frame {
+	position: relative;
+	box-sizing: border-box;
+	margin-left: var(--rail-w);
+	margin-right: 0;
+	padding: 0;
+	min-width: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	transition: margin-left .16s ease;
+}
+html[data-rail="pinned"] body.mz-vt-shell .mz-frame {
+	margin-left: var(--rail-w-pinned);
+}
+@media (max-width: 900px) {
+	html body.mz-vt-shell .mz-frame,
+	html[data-rail="pinned"] body.mz-vt-shell .mz-frame { margin-left: var(--rail-w); }
+}
+@media (max-width: 720px) {
+	html body.mz-vt-shell .mz-frame,
+	html[data-rail="pinned"] body.mz-vt-shell .mz-frame {
+		margin-left: 0 !important;
+		padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)) !important;
+	}
+}
+html body.mz-vt-shell .mz-frame > .alert-message { margin: 12px 24px 0 !important; }
+html body.mz-vt-shell #indicators { display: inline-flex; align-items: center; gap: .375rem; }
+html body.mz-vt-shell #indicators:empty { display: none; }
+
+/* ---------- 2. Topbar & breadcrumb polish ---------- */
+html body.mz-vt-shell .vt-topbar { min-width: 0; }
+html body.mz-vt-shell .vt-crumbs { flex-wrap: nowrap; overflow: hidden; }
+html body.mz-vt-shell .vt-crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body.mz-vt-shell .vt-top-actions { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+@media (max-width: 720px) {
+	html body.mz-vt-shell .vt-top-actions { gap: .2rem; }
+	html body.mz-vt-shell .vt-crumbs .vt-crumb-current { font-size: 15px; font-weight: 700; }
+}
+
+/* ---------- 3. Main view & page tabs geometry ---------- */
+html body .mz-view,
+html body.mz-vt-shell .mz-view {
+	box-sizing: border-box;
+	width: 100% !important;
+	max-width: none !important;
+	min-width: 0 !important;
+	margin: 0 !important;
+	padding: 20px 24px 28px !important;
+	flex: 1 0 auto;
+	border-radius: 0 !important;
+}
+html body .mz-view > #view,
+html body .mz-view > div.includes {
+	min-width: 0 !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+}
+html body .mz-view > .vt-tabs { width: 100% !important; max-width: none !important; margin: 0 0 14px !important; padding: 0 !important; }
+html body .mz-view > .vt-tabs > .vt-pagetabs {
+	max-width: 100%; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none;
+}
+html body .mz-view > .vt-tabs > .vt-pagetabs::-webkit-scrollbar { display: none; }
+html body .mz-view > .vt-tabs > .vt-pagetabs > .vt-tab { flex: 0 0 auto !important; white-space: nowrap; }
+html body.mz-vt-shell #tabmenu { display: none !important; }
+
+html body.mz-vt-shell .mz-view ul.cbi-tabmenu,
+html body.mz-vt-shell .mz-view .cbi-tabmenu {
+	max-width: 100%; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none;
+}
+html body.mz-vt-shell .mz-view ul.cbi-tabmenu::-webkit-scrollbar { display: none; }
+html body.mz-vt-shell .mz-view .cbi-tabmenu > li { flex: 0 0 auto !important; }
+
+/* ---------- 4. Standard page surfaces (readable above wallpaper) ---------- */
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) {
+	background: rgba(244, 247, 249, .90) !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 14px !important;
+	backdrop-filter: blur(18px) saturate(1.15) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+}
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) { background: rgba(15, 20, 28, .92) !important; }
+
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) .cbi-map,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) .cbi-section-node,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) .cbi-section {
+	box-sizing: border-box; min-width: 0 !important; max-width: 100% !important;
+}
+
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section-node,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-map,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section-node,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-map {
+	background: #ffffff !important;
+	border: 1px solid rgba(15, 23, 42, .07) !important;
+	border-radius: 12px !important;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, .05) !important;
+	padding: 18px 22px !important;
+	margin: 0 0 14px !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	overflow: visible !important;
+}
+
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section-node,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-map,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section-node,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-map {
+	background: #18212d !important;
+	border-color: rgba(255, 255, 255, .08) !important;
+}
+
+html body .mz-view .cbi-map .cbi-section,
+html body .mz-view .cbi-section .cbi-section {
+	background: transparent !important;
+	border: 0 !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .07) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	padding: 12px 0 !important;
+	margin: 0 !important;
+}
+html[data-theme="dark"] body .mz-view .cbi-map .cbi-section,
+html[data-theme="dark"] body .mz-view .cbi-section .cbi-section { border-bottom-color: rgba(255, 255, 255, .07) !important; }
+html body .mz-view .cbi-map .cbi-section:last-child,
+html body .mz-view .cbi-section .cbi-section:last-child { border-bottom: 0 !important; padding-bottom: 0 !important; }
+
+html body .mz-view .cbi-section > .cbi-title,
+html body .mz-view .cbi-section > .cbi-section-title {
+	display: flex; align-items: center; justify-content: space-between; gap: 10px;
+	background: transparent !important; border: 0 !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .07) !important;
+	border-radius: 0 !important; margin: 0 0 12px !important; padding: 0 0 10px !important; box-shadow: none !important;
+}
+html body .mz-view .cbi-section > h3,
+html body .mz-view .cbi-section > h2 { font-size: 15px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+html body .mz-view:not(:has(.vt-app)) > h2,
+html body .mz-view:not(:has(.vt-app)) > #view > h2 { font-size: 19px !important; font-weight: 700 !important; margin: 2px 0 14px !important; }
+
+@media (max-width: 720px) {
+	html body .mz-view, html body.mz-vt-shell .mz-view { padding: 14px 12px 20px !important; }
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) { padding: 12px !important; border-radius: 12px !important; }
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section,
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section-node,
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-map,
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section,
+	html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-map {
+		padding: 13px 14px !important; margin-bottom: 10px !important; border-radius: 10px !important;
+	}
+}
+
+/* ---------- 5. Status interface cards & meters ---------- */
+html body .network-status-table {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
+	gap: 12px !important; align-items: stretch !important;
+	margin: 0 0 12px !important; width: 100% !important; min-width: 0 !important;
+}
+html body .network-status-table > .ifacebox { margin: 0 !important; width: auto !important; max-width: 100% !important; min-width: 0 !important; }
+html body .mz-view .ifacebox {
+	background: #f8fbfb !important; border: 1px solid rgba(15, 23, 42, .09) !important;
+	border-radius: 11px !important; box-shadow: none !important; overflow: hidden !important; min-width: 0;
+}
+html[data-theme="dark"] body .mz-view .ifacebox { background: #202b38 !important; border-color: rgba(255, 255, 255, .09) !important; }
+html body .mz-view .ifacebox-head {
+	font-weight: 600 !important;
+	background: rgba(var(--zone-color-rgb, 15, 181, 165), .12) !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .07) !important;
+	border-radius: 10px 10px 0 0 !important;
+}
+html body .mz-view .ifacebox-body { min-width: 0; }
+html body .mz-view .ifacebox-body .table,
+html body .mz-view .ifacebox-body table { display: table !important; width: 100% !important; }
+html body .mz-view .cbi-section > div:has(> .ifacebox + .ifacebox) {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) !important;
+	gap: 12px !important; align-items: stretch !important;
+}
+
+html body .mz-view .cbi-progressbar {
+	background: rgba(15, 23, 42, .09) !important; border: 0 !important; border-radius: 999px !important;
+	height: 8px !important; min-height: 8px !important; overflow: hidden !important; box-shadow: none !important;
+}
+html[data-theme="dark"] body .mz-view .cbi-progressbar { background: rgba(255, 255, 255, .12) !important; }
+html body .mz-view .cbi-progressbar > div { background: linear-gradient(90deg, #14b8a6, #0d9488) !important; border-radius: 999px !important; margin: 0 !important; }
+
+/* ---------- 6. Data tables: real cells + internal horizontal scroll ---------- */
+html body .mz-view .mz-table-scroll {
+	display: block !important; box-sizing: border-box;
+	width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+	overflow-x: auto !important; overflow-y: visible !important; -webkit-overflow-scrolling: touch;
+	border-radius: 8px; margin: 4px 0 10px !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+}
+html body .mz-view .mz-table-scroll > table {
+	margin: 0 !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; background: transparent !important;
+}
+html body .mz-view table.table,
+html body .mz-view table.cbi-section-table,
+html body .mz-view .mz-table-scroll > table {
+	display: table !important; max-width: 100% !important; border-collapse: collapse !important; border-spacing: 0 !important;
+	border: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; table-layout: auto !important;
+}
+html body .mz-view .mz-table-scroll > table.table,
+html body .mz-view .mz-table-scroll > table.cbi-section-table { width: max-content !important; min-width: 100% !important; max-width: none !important; }
+
+html body .mz-view table.table tr,
+html body .mz-view table.cbi-section-table tr,
+html body .mz-view .mz-table-scroll > table tr {
+	display: table-row !important; width: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .07) !important; background: transparent !important;
+}
+html[data-theme="dark"] body .mz-view table.table tr,
+html[data-theme="dark"] body .mz-view table.cbi-section-table tr { border-bottom-color: rgba(255, 255, 255, .07) !important; }
+
+html body .mz-view table.table td,
+html body .mz-view table.table th,
+html body .mz-view table.cbi-section-table td,
+html body .mz-view table.cbi-section-table th {
+	display: table-cell !important; width: auto !important; padding: 10px 12px !important; border: 0 !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .06) !important; vertical-align: middle !important;
+	font-size: 13px !important; line-height: 1.5 !important; text-align: left;
+}
+html body .mz-view table.table thead th,
+html body .mz-view table.cbi-section-table th {
+	font-weight: 600 !important; font-size: 12.5px !important; color: var(--mz-color-text-muted) !important;
+	background: rgba(15, 181, 165, .06) !important; text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap;
+}
+html[data-theme="dark"] body .mz-view table.table td,
+html[data-theme="dark"] body .mz-view table.table th,
+html[data-theme="dark"] body .mz-view table.cbi-section-table td,
+html[data-theme="dark"] body .mz-view table.cbi-section-table th { border-bottom-color: rgba(255, 255, 255, .07) !important; }
+
+html body .mz-view table.mz-kv-table { display: table !important; width: 100% !important; max-width: 100% !important; border-collapse: collapse !important; table-layout: auto !important; }
+html body .mz-view table.mz-kv-table tr { display: table-row !important; }
+html body .mz-view table.mz-kv-table td { display: table-cell !important; padding: 11px 6px !important; }
+html body .mz-view table.mz-kv-table td:first-child { width: 36% !important; color: var(--mz-color-text-muted) !important; font-weight: 500 !important; }
+html body .mz-view table.mz-kv-table td:last-child { text-align: left !important; font-weight: 500 !important; }
+
+@media (max-width: 854px) {
+	html body .mz-view .mz-table-scroll table.table td,
+	html body .mz-view .mz-table-scroll table.cbi-section-table td,
+	html body .mz-view .mz-table-scroll table.cbi-section-table th { padding: 8px 8px !important; font-size: 12px !important; }
+	html body .mz-view table.mz-kv-table, html body .mz-view table.mz-kv-table tbody { display: block !important; width: 100% !important; }
+	html body .mz-view table.mz-kv-table tr {
+		display: flex !important; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px !important; margin: 0 !important;
+	}
+	html body .mz-view table.mz-kv-table tr:last-child { border-bottom: 0 !important; }
+	html body .mz-view table.mz-kv-table td {
+		display: block !important; width: auto !important; padding: 0 !important; border: 0 !important; margin: 0 !important; font-size: 13px !important;
+	}
+	html body .mz-view table.mz-kv-table td:first-child { flex: 0 0 auto; min-width: 74px; width: auto !important; }
+	html body .mz-view table.mz-kv-table td:last-child { flex: 1 1 auto; text-align: right !important; overflow-wrap: anywhere; min-width: 0; }
+	html body .mz-view table.mz-kv-table td .cbi-progressbar { margin-bottom: 4px; min-width: 110px; }
+}
+
+/* ---------- 7. Footer ---------- */
+html body.mz-vt-shell .mz-footer {
+	background: transparent !important; border-top: 0 !important; box-shadow: none !important;
+	padding: 4px 24px 20px !important; font-size: 11.5px !important; color: var(--mz-color-text-muted) !important; text-align: center;
+}
+html body.mz-vt-shell .mz-footer a { text-decoration: none; }
+
+/* Polish pass: indicators pills inside topbar actions and frosted dashboard canvas */
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators {
+	position: static !important; display: inline-flex !important; flex-wrap: nowrap !important;
+	align-items: center !important; justify-content: flex-end !important; gap: 6px !important;
+	width: auto !important; min-width: 0 !important; height: 30px !important; margin: 0 !important; padding: 0 !important; flex: 0 0 auto !important;
+}
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator] {
+	position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	width: auto !important; min-width: 28px !important; height: 28px !important; margin: 0 !important; padding: 0 9px !important; flex: none !important;
+	font-size: 12px !important; line-height: 1 !important; border-radius: 999px !important; white-space: nowrap; overflow: visible !important;
+}
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count] {
+	font-size: 0 !important; gap: 5px !important; padding: 0 4px 0 8px !important;
+}
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]:not([data-label])::before,
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count][data-label=""]::before { content: none !important; }
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator="poll-status"] {
+	width: 28px !important; padding: 0 !important; font-size: 0 !important; gap: 0 !important;
+}
+@media (max-width: 720px) {
+	html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators { gap: 4px !important; }
+}
+
+html body .mz-view:has(.vt-app) {
+	background: rgba(244, 247, 249, .80) !important;
+	backdrop-filter: blur(16px) saturate(1.12) !important;
+	-webkit-backdrop-filter: blur(16px) saturate(1.12) !important;
+	border-radius: 14px !important;
+}
+html[data-theme="dark"] body .mz-view:has(.vt-app) {
+	background: rgba(13, 18, 26, .88) !important;
+}
+@media (max-width: 720px) {
+	html body .mz-view:has(.vt-app) { padding: 12px 10px 16px !important; background: rgba(244, 247, 249, .88) !important; }
+	html[data-theme="dark"] body .mz-view:has(.vt-app) { background: rgba(13, 18, 26, .92) !important; }
+}
+
+/* High-specificity overrides vs legacy #mz-view rules in mint-admin.min.css */
+/* A. Clean segmented CBI tabs matching Vantage pagetabs */
+html body #mz-view ul.cbi-tabmenu,
+html body #mz-view .cbi-tabmenu {
+	display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 2px !important;
+	width: fit-content; max-width: 100% !important; box-sizing: border-box;
+	padding: 4px !important; margin: 0 0 14px !important;
+	background: rgba(15, 23, 42, .05) !important; border: 0 !important; border-radius: 10px !important;
+	overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important;
+}
+html body #mz-view ul.cbi-tabmenu > li,
+html body #mz-view .cbi-tabmenu > li {
+	list-style: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important;
+	height: auto !important; min-height: 0 !important; max-height: none !important; flex: 0 0 auto !important; background: transparent !important;
+}
+html body #mz-view ul.cbi-tabmenu > li > a,
+html body #mz-view .cbi-tabmenu li > a {
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	box-sizing: border-box; width: auto !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+	margin: 0 !important; padding: 0 14px !important; border: 1px solid transparent !important; border-radius: 8px !important;
+	background: transparent !important; box-shadow: none !important; color: var(--mz-color-text-muted) !important;
+	font-size: 13.5px !important; font-weight: 500 !important; line-height: 1 !important; text-decoration: none !important; white-space: nowrap !important;
+}
+html body #mz-view ul.cbi-tabmenu > li.cbi-tab > a {
+	background: var(--mz-color-surface, #ffffff) !important; color: var(--mz-color-primary, #4d6b00) !important;
+	font-weight: 600 !important; border-color: rgba(110, 135, 20, .45) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html[data-theme="dark"] body #mz-view ul.cbi-tabmenu { background: rgba(255, 255, 255, .06) !important; }
+html[data-theme="dark"] body #mz-view ul.cbi-tabmenu > li.cbi-tab > a { background: #1b2430 !important; }
+
+/* B. Restore page-level h2 headings inside cards/maps */
+html body #mz-view .cbi-map > h2,
+html body #mz-view .cbi-map > h2:first-child,
+html body #mz-view .cbi-map form > h2,
+html body #mz-view > #view > h2,
+html body #mz-view form.cbi-form > h2 {
+	display: block !important; font-size: 18px !important; font-weight: 700 !important;
+	margin: 2px 0 12px !important; padding: 0 !important; border: 0 !important; line-height: 1.35 !important;
+}
+
+/* C. Clean topbar indicators: no raw text-node overlap */
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count] {
+	font-size: 0 !important; gap: 0 !important; padding: 0 5px !important; min-width: 28px !important; width: auto !important;
+}
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]::before { content: none !important; }
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]::after {
+	font-size: 11px !important; min-width: 20px !important; height: 20px !important; padding: 0 5px !important;
+}
+@media (max-width: 720px) {
+	html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators { display: none !important; }
+}
+
+/* D. Mobile interface overview: stack each interface row into a compact card */
+@media (max-width: 854px) {
+	html body #mz-view .mz-table-scroll:has(> table.cbi-section-table .ifacebox) { overflow-x: visible !important; margin-bottom: 0 !important; }
+	html body #mz-view table.cbi-section-table:has(.ifacebox),
+	html body #mz-view .mz-table-scroll > table.cbi-section-table:has(.ifacebox) {
+		display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+		background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 0 !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) thead { display: none !important; }
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tbody,
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tr,
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td {
+		display: block !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tr.cbi-section-table-row {
+		border: 1px solid rgba(15, 23, 42, .09) !important; border-radius: 10px !important;
+		padding: 10px 12px !important; margin: 0 0 10px !important; background: #ffffff !important; height: auto !important;
+	}
+	html[data-theme="dark"] body #mz-view table.cbi-section-table:has(.ifacebox) tr.cbi-section-table-row { background: #1c2532 !important; border-color: rgba(255, 255, 255, .08) !important; }
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tr.cbi-section-table-row > td {
+		padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; height: auto !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tr.cbi-section-table-row > td:first-child { padding-bottom: 8px !important; margin-bottom: 6px !important; border-bottom: 1px solid rgba(15, 23, 42, .07) !important; }
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td .ifacebox {
+		display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
+		flex-wrap: nowrap !important; min-height: 0 !important; height: auto !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 100% !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td .ifacebox-head {
+		flex: 0 1 auto !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+		font-size: 14px !important; font-weight: 700 !important; line-height: 1.3 !important; text-align: left !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td .ifacebox-body {
+		flex: 0 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+		justify-content: flex-end !important; align-items: center !important; gap: 5px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; line-height: 1.2 !important; background: transparent !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td:nth-child(2) {
+		font-size: 12.5px !important; line-height: 1.65 !important; color: var(--mz-color-text) !important; padding: 2px 0 4px !important; overflow-wrap: anywhere;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td.cbi-section-actions {
+		display: flex !important; flex-wrap: wrap !important; gap: 6px !important; padding-top: 6px !important; text-align: left !important; justify-content: flex-start !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td.cbi-section-actions > button,
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td.cbi-section-actions .cbi-button {
+		height: 30px !important; min-height: 30px !important; padding: 0 12px !important; font-size: 12.5px !important; margin: 0 !important; border-radius: 7px !important;
+	}
+}
+
+@media (max-width: 854px) {
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td:nth-child(2) > div,
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td:nth-child(2) > .cbi-value {
+		border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td .ifacebox-head,
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td .ifacebox-head * {
+		background: transparent !important; background-color: transparent !important; box-shadow: none !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) td.cbi-section-actions {
+		justify-content: center !important; text-align: center !important; padding-top: 4px !important;
+	}
+	html body #mz-view table.cbi-section-table:has(.ifacebox) tr.cbi-section-table-row {
+		padding: 12px 12px 10px !important; margin-bottom: 10px !important;
+	}
+}
