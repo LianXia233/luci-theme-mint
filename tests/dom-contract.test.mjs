@@ -118,6 +118,10 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   assert.match(shell, /html body \.mz-view \.et-tabs\s*\{[^}]*flex-wrap: wrap !important/s);
   assert.match(menuJs, /labelTableCells\(t\)/);
   assert.match(menuJs, /fitVtTabs\(\)/);
+  // Dropdown multi-select checkbox must not inherit the 32px text-input box.
+  const widgets = read('theme/htdocs/luci-static/mint/mint-widgets.css');
+  assert.match(widgets, /\.cbi-dropdown > ul > li input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="hidden"\]\)/);
+  assert.match(widgets, /\.cbi-dropdown > ul > li input\[type="checkbox"\]\s*\{[^}]*max-height: 18px !important/s);
   assert.ok(!/vantage/i.test(ov));
   assert.ok(exists('dashboard/po/zh_Hans/mintdashboard.po'));
   const dashMenu = JSON.parse(read('dashboard/root/usr/share/luci/menu.d/luci-app-mint-dashboard.json'));

@@ -1226,10 +1226,15 @@ return baseclass.extend({
      samba4, homeproxy, fm350 …) do not. Existing non-empty data-title wins. */
   labelTableCells(t) {
     try {
+      /* Mark every all-<th> row so the mobile CSS can hide it without :has(). */
+      Array.prototype.forEach.call(t.querySelectorAll("tr"), (tr) => {
+        if (tr.children.length && Array.prototype.every.call(tr.children, (c) => c.tagName === "TH"))
+          tr.classList.add("mz-th-head");
+      });
       let head = t.querySelector("thead tr");
       if (!head) {
         const fr = t.querySelector("tr");
-        if (fr && fr.children.length && Array.prototype.every.call(fr.children, (c) => c.tagName === "TH"))
+        if (fr && fr.classList.contains("mz-th-head"))
           head = fr;
       }
       if (!head) return;
@@ -1257,6 +1262,9 @@ return baseclass.extend({
       if (t.closest(".vt-app, .mzwp, .ifacebox, #tabmenu, #vt-tabs")) return;
       if (t.classList.contains("network-status-table") || t.classList.contains("cbi-dropdown")) return;
       if (t.classList.contains("mz-kv-table")) return;
+      /* Interface overview tables own a bespoke stacked layout (mint-shell.css
+         section D) and must not be wrapped by the generic record wrapper. */
+      if (t.querySelector(".ifacebox")) return;
       if (t.closest(".mz-table-scroll")) {
         this.labelTableCells(t);
         return;
@@ -1275,6 +1283,8 @@ return baseclass.extend({
       wrap.className = "mz-table-scroll";
       t.parentNode.insertBefore(wrap, t);
       wrap.appendChild(t);
+      const cv = t.closest(".cbi-value");
+      if (cv) cv.classList.add("mz-value-table");
     });
   },
   initDrawerScrollLock() {

@@ -845,14 +845,46 @@ html body #modal_overlay :is(input[type="text"], input[type="password"], input[t
 	line-height: 1.4 !important;
 	border-radius: 10px !important;
 }
-html body .cbi-dropdown > ul > li input,
-html body .cbi-dropdown input.create-item-input {
+/* Text/create inputs inside a dropdown list only: multi-select options render
+   <form><input type="checkbox"></form> here, and the 32px rounded-box rule used
+   to stretch those checkboxes into tall pills (18x32). Never style checkbox,
+   radio or hidden inputs as text fields. */
+html body .cbi-dropdown > ul > li input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+html body .cbi-dropdown input.create-item-input:not([type="checkbox"]):not([type="radio"]) {
 	height: 32px !important;
 	min-height: 32px !important;
 	max-height: 32px !important;
 	padding: 0 8px !important;
 	border-radius: 7px !important;
 	box-shadow: none !important;
+}
+/* Multi-select dropdown option checkbox: square 18px box, vertically centred
+   in the option row, with the global Mint checkmark. */
+html body .cbi-dropdown > ul > li > form {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	margin: 0 8px 0 0 !important;
+	padding: 0 !important;
+	flex: 0 0 auto !important;
+}
+html body .cbi-dropdown > ul > li input[type="checkbox"] {
+	width: 18px !important;
+	min-width: 18px !important;
+	max-width: 18px !important;
+	height: 18px !important;
+	min-height: 18px !important;
+	max-height: 18px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: 5px !important;
+	box-sizing: border-box !important;
+}
+html body .cbi-dropdown > ul > li input[type="checkbox"]:checked::after {
+	left: 5px !important;
+	top: 1px !important;
+	width: 5px !important;
+	height: 10px !important;
 }
 
 /* Closed dropdown trigger: fixed 40px height, tidy icon/text, arrow at right */

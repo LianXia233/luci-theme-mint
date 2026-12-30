@@ -291,14 +291,15 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
    ::before prints the column header. menu-mint.js copies the <th> text into
    td[data-title] for tables whose view did not provide it already (UPnP,
    nftables, samba4, homeproxy, fm350 …), so the labels are always present.
-   Tables containing .ifacebox keep their own dedicated layout (section D at
-   the end of this file), and .mz-kv-table keeps the compact KV layout. */
+   Tables containing .ifacebox are NOT wrapped by wrapStatusTables() and
+   keep their dedicated layout (section D); .mz-kv-table keeps KV layout.
+   Deliberately no :has() here: older Android WebViews drop the whole rule. */
 @media (max-width: 854px) {
-	html body .mz-view .mz-table-scroll:not(:has(> table:has(.ifacebox))) {
-		overflow-x: visible !important;
+	html body .mz-view .mz-table-scroll {
+		overflow-x: auto !important;
 		border-radius: 0 !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) {
+	html body .mz-view .mz-table-scroll > table {
 		display: block !important;
 		width: 100% !important;
 		min-width: 0 !important;
@@ -306,15 +307,31 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		table-layout: auto !important;
 		border-collapse: collapse !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) thead,
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr:has(> th) {
+	html body .mz-view .mz-table-scroll > table.table,
+	html body .mz-view .mz-table-scroll > table.cbi-section-table {
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+	}
+	/* ContainerValue fields (e.g. static DHCP leases) put their table section
+	   in the narrow label column of a .cbi-value grid; let them span full width. */
+	html body .mz-view .cbi-value.mz-value-table {
+		display: block !important;
+	}
+	html body .mz-view .cbi-value.mz-value-table > * {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+	}
+	html body .mz-view .mz-table-scroll > table thead,
+	html body .mz-view .mz-table-scroll > table tr.mz-th-head {
 		display: none !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tbody {
+	html body .mz-view .mz-table-scroll > table tbody {
 		display: block !important;
 		width: 100% !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr {
+	html body .mz-view .mz-table-scroll > table tr {
 		display: block !important;
 		box-sizing: border-box !important;
 		width: 100% !important;
@@ -326,13 +343,13 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		background: #ffffff !important;
 		overflow: hidden !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr:last-child { margin-bottom: 0 !important; }
-	html[data-theme="dark"] body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr {
+	html body .mz-view .mz-table-scroll > table tr:last-child { margin-bottom: 0 !important; }
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table tr {
 		background: #1c2532 !important;
 		border-color: rgba(255, 255, 255, .08) !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td,
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) th {
+	html body .mz-view .mz-table-scroll > table td,
+	html body .mz-view .mz-table-scroll > table th {
 		display: block !important;
 		box-sizing: border-box !important;
 		width: auto !important;
@@ -348,21 +365,21 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		font-size: 13px !important;
 		line-height: 1.5 !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td:last-child {
+	html body .mz-view .mz-table-scroll > table td:last-child {
 		border-bottom: 0 !important;
 	}
-	html[data-theme="dark"] body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td {
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table td {
 		border-bottom-color: rgba(255, 255, 255, .07) !important;
 	}
 	/* Column label printed above (or beside) the value. Only cells with a
 	   non-empty data-title get one; action cells without a header stay bare. */
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title]:not([data-title=""]):not([data-title=" "]) {
+	html body .mz-view .mz-table-scroll > table td[data-title]:not([data-title=""]):not([data-title=" "]) {
 		display: flex !important;
 		flex-wrap: wrap !important;
 		align-items: flex-start !important;
 		gap: 2px 12px !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title]:not([data-title=""]):not([data-title=" "])::before {
+	html body .mz-view .mz-table-scroll > table td[data-title]:not([data-title=""]):not([data-title=" "])::before {
 		content: attr(data-title) !important;
 		display: block !important;
 		box-sizing: border-box !important;
@@ -382,31 +399,31 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		text-transform: none !important;
 		letter-spacing: 0 !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td:not([data-title])::before,
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title=""]::before,
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title=" "]::before {
+	html body .mz-view .mz-table-scroll > table td:not([data-title])::before,
+	html body .mz-view .mz-table-scroll > table td[data-title=""]::before,
+	html body .mz-view .mz-table-scroll > table td[data-title=" "]::before {
 		content: none !important;
 		display: none !important;
 	}
 	/* Values inside a cell: controls must shrink to the card width instead of
 	   forcing the row wider than the screen. */
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td > * {
+	html body .mz-view .mz-table-scroll > table td > * {
 		max-width: 100% !important;
 		min-width: 0 !important;
 		box-sizing: border-box !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td :is(input, select, textarea, .cbi-dropdown, .cbi-dynlist, .cbi-progressbar, .btn, .cbi-button) {
+	html body .mz-view .mz-table-scroll > table td :is(input, select, textarea, .cbi-dropdown, .cbi-dynlist, .cbi-progressbar, .btn, .cbi-button) {
 		max-width: 100% !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-dropdown {
+	html body .mz-view .mz-table-scroll > table td .cbi-dropdown {
 		width: 100% !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .btn,
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-button {
+	html body .mz-view .mz-table-scroll > table td .btn,
+	html body .mz-view .mz-table-scroll > table td .cbi-button {
 		margin-inline: 0 !important;
 		white-space: nowrap !important;
 	}
-	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-checkbox {
+	html body .mz-view .mz-table-scroll > table td .cbi-checkbox {
 		margin: 0 !important;
 	}
 }
