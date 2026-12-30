@@ -378,11 +378,11 @@ return view.extend({
 		};
 
 		return m.render().then((formNodes) => {
+			/* form.Map already renders the "Advanced settings" title; the
+			   extra <h3> here printed the same heading twice. */
 			const wrap = E('div', {}, [
 				root,
-				E('div', { 'class': 'mz-wp-adv' }, [
-					E('h3', {}, [_('Advanced settings')])
-				]),
+				E('div', { 'class': 'mz-wp-adv' }),
 				formNodes
 			]);
 			return wrap;

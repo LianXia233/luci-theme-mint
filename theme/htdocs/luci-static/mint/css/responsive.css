@@ -28,7 +28,7 @@
 
 @media (max-width: 1280px) {
 :root {
-		--mz-sidebar-width: 184px;
+		--mz-sidebar-width: 204px;
 		--mz-container-margin: 14px;
 		--mz-container-pad: 20px;
 	}
@@ -349,5 +349,77 @@ table.table td::before,
 table.cbi-section-table td::before {
 		flex: 0 0 auto;
 		font-size: .76rem;
+	}
+}
+
+/* ---------------------------------------------------------------- */
+/* 768px and below - Vantage-style compact rows + tab strips          */
+/* ---------------------------------------------------------------- */
+/* The legacy compat layer (max-width:768) flips .cbi-value to a
+   column: label line, then a 38px control, then the next row - the
+   overview/system forms became 90-150px per row. Keep label + value
+   on ONE grid row (label 36% / value 1fr) like the reference theme
+   so the page stays scannable and half as tall. */
+@media (max-width: 768px) {
+	#mz-view ul.cbi-tabmenu,
+	#mz-view .cbi-tabmenu {
+		/* compat sets width:fit-content on ul.cbi-tabmenu; without
+		   resetting it the overflow strip itself grew to ~575px and
+		   blew the mobile layout viewport out to 594px. */
+		width: auto;
+		max-width: 100%;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+		-webkit-overflow-scrolling: touch;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+
+	#mz-view ul.cbi-tabmenu::-webkit-scrollbar,
+	#mz-view .cbi-tabmenu::-webkit-scrollbar {
+		display: none;
+		height: 0;
+	}
+
+	#mz-view ul.cbi-tabmenu > li,
+	#mz-view .cbi-tabmenu > li {
+		flex: 0 0 auto;
+	}
+
+	#mz-view .cbi-value {
+		display: grid;
+		grid-template-columns: minmax(84px, 36%) minmax(0, 1fr);
+		column-gap: 12px;
+		align-items: start;
+		padding: 9px 0;
+	}
+
+	#mz-view .cbi-value-title {
+		flex: none;
+		min-width: 0;
+		padding-top: 0;
+		font-size: .84rem;
+		font-weight: 600;
+		line-height: 1.55;
+		color: var(--mz-color-text-muted);
+		overflow-wrap: anywhere;
+	}
+
+	#mz-view .cbi-value-field {
+		flex: none;
+		min-width: 0;
+		width: auto;
+	}
+
+	#mz-view .cbi-value > .cbi-value-field:only-child {
+		grid-column: 1 / -1;
+	}
+
+	/* The phone top bar already shows the page title - do not print the
+	   map's own <h2> a second time below it. */
+	#mz-view .cbi-map > h2:first-child,
+	#mz-view .cbi-map > form > h2:first-child {
+		display: none;
 	}
 }

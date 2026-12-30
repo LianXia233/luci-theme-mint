@@ -75,11 +75,21 @@
 	/* ================================================================
 	 * Compute layer
 	 * ================================================================ */
-	function parseStat(str) {
-		if (!str) return null;
-		var p = str.trim().split(/\s+/);
-		if (p[0] && p[0].toLowerCase() === 'cpu') p = p.slice(1);
-		var nums = p.map(Number);
+	function parseStat(raw) {
+		if (!raw) return null;
+		/* mintdash emits /proc/stat's cpu line as a JSON array of numbers;
+		   older/shell variants handed over the raw "cpu 1 2 3 ..." string.
+		   Accept BOTH shapes - calling .trim() on the array threw a
+		   TypeError that the fetch .catch() misreported as "dashboard
+		   unavailable". */
+		var nums;
+		if (Array.isArray(raw)) {
+			nums = raw.map(Number);
+		} else {
+			var p = String(raw).trim().split(/\s+/);
+			if (p[0] && p[0].toLowerCase() === 'cpu') p = p.slice(1);
+			nums = p.map(Number);
+		}
 		if (nums.length < 4 || nums.some(isNaN)) return null;
 		var total = 0, i;
 		for (i = 0; i < nums.length; i++) total += (nums[i] || 0);
@@ -687,7 +697,16 @@
 		var h = sec.querySelector(':scope > h3') || sec.querySelector('h3');
 		if (!h)
 			return null;
-		var txt = (h.textContent || '').replace(/[\u200b\u200c\u200d\ufeff\s]+/g, ' ').trim();
+		/* Read only the heading's own text nodes: the stock overview puts
+		   a "Hide" pill <span> inside the <h3>, so h3.textContent came out
+		   as "SystemHide" and never matched - which is why the stock
+		   System/Memory/Storage blocks stayed visible below the dashboard. */
+		var raw = '';
+		for (var n = 0; n < h.childNodes.length; n++) {
+			if (h.childNodes[n].nodeType === 3)
+				raw += h.childNodes[n].textContent;
+		}
+		var txt = raw.replace(/[\u200b\u200c\u200d\ufeff\s]+/g, ' ').trim();
 		var groups = {
 			system: [_('System'), 'System', '系统'],
 			memory: [_('Memory'), 'Memory', '内存'],
@@ -753,7 +772,13 @@
 		if (!view) return false;
 		if (document.getElementById('mint-overview-dashboard')) return true;
 		buildDom();
-		view.insertBefore(root, view.firstChild);
+		/* Keep the page tab strip (#tabmenu) above the dashboard: inserting
+		   at firstChild used to push Overview/Routing/... tabs below it. */
+		var tabmenu = document.getElementById('tabmenu');
+		if (tabmenu && tabmenu.parentNode === view && tabmenu.nextSibling)
+			view.insertBefore(root, tabmenu.nextSibling);
+		else
+			view.insertBefore(root, view.firstChild);
 		/* Kept for backwards compatibility with third-party page scripts
 		   that test this flag; the stock LuCI blocks stay in the DOM until
 		   the first successful slow snapshot (so a failed/denied RPC never

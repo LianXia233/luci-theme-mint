@@ -68,6 +68,7 @@ return baseclass.extend({
 		this.initMobileBar();
 		this.initPageTopbar();
 		this.initChromeSync();
+		this.initTabMenuPolish();
 		this.initThemeToggle();
 		this.initLogout();
 		this.initGlobalWallpaper();
@@ -612,6 +613,17 @@ return baseclass.extend({
 		title.className = 'mz-mobilebar-title';
 		bar.appendChild(btn);
 		bar.appendChild(title);
+		/* Theme toggle also lives in the phone bar (next to the refresh
+		   button the dashboard re-parents here) so auto/day/night is one
+		   tap away without opening the drawer. initThemeToggle() binds
+		   every .mz-theme-toggle, this clone included. */
+		const themeSrc = document.getElementById('mz-theme-toggle');
+		if (themeSrc) {
+			const themeBtn = themeSrc.cloneNode(true);
+			themeBtn.removeAttribute('id');
+			themeBtn.classList.add('mz-mobilebar-theme');
+			bar.appendChild(themeBtn);
+		}
 		main.insertBefore(bar, main.firstChild);
 
 		const mq = window.matchMedia('(max-width: 854px)');
@@ -700,6 +712,37 @@ return baseclass.extend({
 		window.setTimeout(() => this.scheduleChromeSync(), 400);
 	},
 
+	/* Page tab strips: hide a lone tab (a single "Wallpaper Settings" chip
+	   was pure noise), keep the active tab in view on phones, and make
+	   the nested LuCI section tab menus scroll instead of wrapping. */
+	initTabMenuPolish() {
+		const polish = () => {
+			document.querySelectorAll('#tabmenu .tabs, #mz-view .cbi-tabmenu, #mz-view ul.cbi-tabmenu').forEach((strip) => {
+				const items = strip.querySelectorAll(':scope > li');
+				strip.classList.toggle('mz-tabs-single', items.length <= 1);
+				const active = strip.querySelector(':scope > li.active > a, :scope > li.cbi-tab > a');
+				if (active && strip.scrollWidth > strip.clientWidth + 1) {
+					const target = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+					strip.scrollLeft = Math.max(0, target);
+				}
+			});
+		};
+		if (this._mzTabPolishObserver)
+			return;
+		this._mzTabPolishObserver = new MutationObserver(() => {
+			if (this._mzTabPolishRaf)
+				return;
+			this._mzTabPolishRaf = window.requestAnimationFrame(() => {
+				this._mzTabPolishRaf = null;
+				polish();
+			});
+		});
+		const target = document.getElementById('mz-view') || document.body;
+		this._mzTabPolishObserver.observe(target, { childList: true, subtree: true });
+		polish();
+		window.setTimeout(polish, 600);
+	},
+
 	initSidebarToggle() {
 		const btn = document.querySelector('#mz-sidebar-toggle');
 		const sidebar = document.querySelector('#mz-sidebar');
@@ -731,17 +774,76 @@ return baseclass.extend({
 	/* ----- Color scheme ------------------------------------------ */
 
 	initThemeToggle() {
-		const btn = document.querySelector('#mz-theme-toggle');
-		if (!btn)
-			return;
+		const btns = document.querySelectorAll('.mz-theme-toggle');
+		if (btns.length) {
+			btns.forEach((btn) => {
+				if (btn.dataset.mzThemeBound)
+					return;
+				btn.dataset.mzThemeBound = '1';
+				btn.addEventListener('click', () => {
+					const pref = this.themePref();
+					const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+					const other = sys === 'dark' ? 'light' : 'dark';
+					/* Vantage-style three-state cycle: system -> the look the
+					   OS does NOT currently have -> the look it has -> system.
+					   The first click always changes the page, and "auto" is a
+					   distinct state (data-theme-mode) instead of collapsing
+					   into the resolved light/dark value. */
+					const next = pref === 'system' ? other : (pref === other ? sys : 'system');
+					this.applyTheme(next);
+				});
+			});
+		}
+		this.syncThemeToggleUI();
 
-		/* Cycle: system -> light -> dark -> system */
-		btn.addEventListener('click', () => {
-			const current = document.documentElement.getAttribute('data-theme') || 'system';
-			const next = (current == 'system') ? 'light'
-				: (current == 'light') ? 'dark' : 'system';
+		/* The inline script in header.ut already flips data-theme when the
+		   OS preference changes in system mode; this listener only keeps
+		   the wallpaper layer and the button label in step with it. */
+		if (!this._mzThemeListener) {
+			const mq = window.matchMedia('(prefers-color-scheme: dark)');
+			this._mzThemeListener = () => {
+				if (this.themePref() !== 'system')
+					return;
+				this.syncThemeColor();
+				this.syncThemeToggleUI();
+				this.syncWallpaperTheme();
+			};
+			if (mq.addEventListener)
+				mq.addEventListener('change', this._mzThemeListener);
+			else
+				mq.addListener(this._mzThemeListener);
+		}
+		window.mzSyncThemeUI = () => {
+			this.syncThemeColor();
+			this.syncThemeToggleUI();
+			this.syncWallpaperTheme();
+		};
+	},
 
-			this.applyTheme(next);
+	/* Stored preference: system (auto) | light | dark. */
+	themePref() {
+		let pref = null;
+		try {
+			pref = (typeof window.mzThemePref === 'function')
+				? window.mzThemePref() : localStorage.getItem('mz-theme');
+		} catch (e) { /* private browsing */ }
+		if (pref !== 'light' && pref !== 'dark' && pref !== 'system')
+			pref = 'system';
+		return pref;
+	},
+
+	/* Button label reflects the ACTIVE state (auto / day / night) so the
+	   user can tell which of the three modes is on. */
+	syncThemeToggleUI() {
+		const pref = this.themePref();
+		const label = pref === 'system' ? _('Color scheme: Auto (follow system)')
+			: pref === 'dark' ? _('Color scheme: Dark') : _('Color scheme: Light');
+		document.querySelectorAll('.mz-theme-toggle').forEach((btn) => {
+			if (btn.getAttribute('title') !== label)
+				btn.setAttribute('title', label);
+			if (btn.getAttribute('aria-label') !== label)
+				btn.setAttribute('aria-label', label);
+			btn.setAttribute('data-theme-pref', pref);
 		});
 	},
 
@@ -763,36 +865,19 @@ return baseclass.extend({
 	},
 
 	applyTheme(mode) {
-		/* OT-14: attach the OS-theme listener once; it only acts while the
-		   effective choice is 'system', so toggling back to system mode
-		   follows the OS immediately without a reload. */
-		const mq = window.matchMedia('(prefers-color-scheme: dark)');
-		if (!this._mzThemeListener) {
-			this._mzThemeListener = (ev) => {
-				let saved = null;
-				try { saved = localStorage.getItem('mz-theme'); } catch (e) {}
-				if (saved === 'system' || (saved !== 'light' && saved !== 'dark')) {
-					document.documentElement.setAttribute('data-theme', ev.matches ? 'dark' : 'light');
-					this.syncThemeColor();
-					this.syncWallpaperTheme();
-				}
-			};
-			if (mq.addEventListener)
-				mq.addEventListener('change', this._mzThemeListener);
-			else
-				mq.addListener(this._mzThemeListener);
+		mode = (mode === 'light' || mode === 'dark') ? mode : 'system';
+		if (typeof window.mzApplyThemePref === 'function') {
+			window.mzApplyThemePref(mode);
+		} else {
+			const mq = window.matchMedia('(prefers-color-scheme: dark)');
+			const root = document.documentElement;
+			root.setAttribute('data-theme-mode', mode);
+			root.setAttribute('data-theme',
+				mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode);
+			try { localStorage.setItem('mz-theme', mode); } catch (e) {}
 		}
-		if (mode == 'system')
-			document.documentElement.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
-		else
-			document.documentElement.setAttribute('data-theme', mode);
 		this.syncThemeColor();
-
-		/* Persist the choice per browser (frontend-only override) */
-		try {
-			localStorage.setItem('mz-theme', mode);
-		} catch (e) { /* private browsing */ }
-
+		this.syncThemeToggleUI();
 		this.syncWallpaperTheme();
 	},
 

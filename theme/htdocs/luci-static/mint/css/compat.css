@@ -3147,7 +3147,7 @@ html:not([data-theme="dark"]) body.mz-has-wallpaper {
 	--mz-panel-bg-soft: var(--mz-glass-bg-light);
 	--mz-panel-halo: 0 1px 3px rgba(255, 255, 255, 0.6);
 	--mz-color-text: #20242b;
-	--mz-color-text-muted: rgba(32, 36, 43, 0.62);
+	--mz-color-text-muted: rgba(32, 36, 43, 0.78);
 	--mz-color-surface: var(--mz-glass-bg);
 	--mz-color-surface-2: var(--mz-glass-bg-strong);
 	--mz-color-border: var(--mz-glass-border);

@@ -43,10 +43,15 @@ rm -f /usr/share/luci/acl.d/luci-theme-mint.json
 rm -f /usr/share/luci/acl.d/luci-theme-mintzero.json
 
 # The wallpaper registrations now belong to luci-app-mint-wallpaper. Delete
-# the ones this package used to ship, so a plain theme upgrade cannot leave
-# BOTH a stale "Mint Wallpaper" entry under System AND the app's new
-# top-level one.
-rm -f /usr/share/rpcd/acl.d/luci-theme-mint.json
+# the stale menu entry this package used to ship, so a plain theme upgrade
+# cannot leave BOTH a stale "Mint Wallpaper" entry under System AND the
+# app's new top-level one.
+#
+# NOTE: /usr/share/rpcd/acl.d/luci-theme-mint.json must NOT be deleted here.
+# This package SHIPS that file (it grants mintdash dashboard_fast/slow); an
+# earlier cleanup line removed it on every install, which made the overview
+# dashboard fail with "Access denied" and silently fall back to the stock
+# LuCI panels. Only the legacy /usr/share/luci/acl.d copies above are stale.
 rm -f /usr/share/luci/menu.d/luci-theme-mint.json
 
 if [ "$PKG_UPGRADE" != 1 ] && [ "$changed" = 1 ]; then

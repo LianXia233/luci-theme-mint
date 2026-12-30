@@ -88,33 +88,57 @@
 -%}
 
 <!DOCTYPE html>
-<html lang="{{ dispatcher.lang }}" data-theme="{{ themepref }}" data-wp-random="{{ wp_random ? '1' : '0' }}">
+<html lang="{{ dispatcher.lang }}" data-theme="{{ themepref }}" data-theme-mode="{{ themepref }}" data-wp-random="{{ wp_random ? '1' : '0' }}">
 	<head>
 		<meta charset="utf-8">
 		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
-		{% if (themepref == 'system'): %}
 		<script>
 			(function() {
-				/* Honor a user-chosen override first; fall back to the OS
-				   preference only when no explicit choice was stored. */
+				/* Three-state colour scheme: system (auto / follow OS),
+				   light and dark. `data-theme-mode` carries the user's
+				   PREFERENCE (system|light|dark); `data-theme` carries the
+				   RESOLVED look (light|dark) that every stylesheet reads.
+				   Keeping the two on separate attributes is what makes
+				   "auto" a real state: resolving on data-theme alone made the
+				   cycle system -> light -> dark collapse to light <-> dark
+				   (a system pick in dark OS looked identical to dark and the
+				   next click changed nothing). Run before first paint so the
+				   resolved look is already on <html> when CSS applies. */
+				var root = document.documentElement;
+				var fallback = root.getAttribute('data-theme-mode');
+				if (fallback !== 'light' && fallback !== 'dark') fallback = 'system';
 				var saved = null;
 				try { saved = localStorage.getItem('mz-theme'); } catch (e) {}
+				if (saved !== 'system' && saved !== 'light' && saved !== 'dark') saved = fallback;
 				var mq = window.matchMedia('(prefers-color-scheme: dark)');
-				var apply = function() {
+				var resolve = function() {
 					var mode = saved;
 					if (mode !== 'light' && mode !== 'dark')
-						mode = (mq.matches ? 'dark' : 'light');
-					document.documentElement.setAttribute('data-theme', mode);
+						mode = mq.matches ? 'dark' : 'light';
+					root.setAttribute('data-theme-mode', saved);
+					root.setAttribute('data-theme', mode);
 				};
-				if (saved === 'light' || saved === 'dark') {
-					document.documentElement.setAttribute('data-theme', saved);
-				} else {
-					mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
-					apply();
-				}
+				var syncUi = function() {
+					if (typeof window.mzSyncThemeUI === 'function') window.mzSyncThemeUI();
+				};
+				resolve();
+				if (mq.addEventListener) mq.addEventListener('change', resolve);
+				else if (mq.addListener) mq.addListener(resolve);
+				window.addEventListener('storage', function(ev) {
+					if (ev.key !== 'mz-theme') return;
+					saved = (ev.newValue === 'light' || ev.newValue === 'dark') ? ev.newValue : 'system';
+					resolve();
+					syncUi();
+				});
+				window.mzThemePref = function() { return saved; };
+				window.mzApplyThemePref = function(mode) {
+					saved = (mode === 'light' || mode === 'dark') ? mode : 'system';
+					try { localStorage.setItem('mz-theme', saved); } catch (e) {}
+					resolve();
+					syncUi();
+				};
 			})();
 		</script>
-	{% endif %}
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="darkreader-lock">
 		<meta name="theme-color" content="{{ themepref == 'dark' ? '#0f172a' : '#f5f6f8' }}">
@@ -410,8 +434,12 @@
 					<a href="{{ dispatcher.build_url('admin/system/system') }}" class="mz-icon-btn" title="{{ _('System') }}" aria-label="{{ _('System') }}">
 						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 					</a>
-					<button type="button" class="mz-icon-btn" id="mz-theme-toggle" title="{{ _('Switch color scheme') }}" aria-label="{{ _('Switch color scheme') }}">
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+					<button type="button" class="mz-icon-btn mz-theme-toggle" id="mz-theme-toggle" title="{{ _('Switch color scheme') }}" aria-label="{{ _('Switch color scheme') }}">
+						<svg class="mz-theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<g data-mode="system"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20h8M12 16.5V20"/></g>
+							<g data-mode="light"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></g>
+							<g data-mode="dark"><path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a7 7 0 0 0 10.8 10.8z"/></g>
+						</svg>
 					</button>
 					<a href="#" class="mz-icon-btn" id="mz-logout" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
 						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>

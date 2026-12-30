@@ -307,11 +307,11 @@ body.mz-has-wallpaper.mz-char-bg::after {
  * a photo of unknown brightness and the original opacity is kept. */
 
 body.mz-char-bg:not(.mz-wp-custom) .mz-view {
-	--mz-container-background: rgba(255, 255, 255, .62);
+	--mz-container-background: rgba(255, 255, 255, .80);
 }
 
 html[data-theme="dark"] body.mz-char-bg:not(.mz-wp-custom) .mz-view {
-	--mz-container-background: rgba(26, 33, 44, .68);
+	--mz-container-background: rgba(26, 33, 44, .80);
 }
 
 /* ---------------------------------------------------------------- */
