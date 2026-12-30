@@ -664,3 +664,87 @@ html body .vt-app .vt-sort-dir {
 	min-height: 34px !important;
 	border-radius: var(--mz-radius-sm) !important;
 }
+
+/* === v9-client-filter: single clean outline on .vt-filter, no nested input/button borders === */
+
+html body .vt-app .vt-filter-wrap { min-width: 0 !important; max-width: 100% !important; }
+html body .vt-app label.vt-filter {
+	box-sizing: border-box !important;
+	display: flex !important; align-items: center !important;
+	width: 100% !important; max-width: 100% !important;
+	height: 38px !important; min-height: 38px !important; max-height: 38px !important;
+	padding: 0 6px 0 10px !important; margin: 0 !important;
+	gap: 6px !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important;
+	border-radius: 10px !important;
+	background: #ffffff !important;
+	box-shadow: none !important;
+	outline: none !important;
+	overflow: hidden !important;
+}
+html body .vt-app label.vt-filter:focus-within { border-color: rgba(15, 181, 165, .55) !important; box-shadow: 0 0 0 3px rgba(15, 181, 165, .12) !important; }
+html body .vt-app label.vt-filter > svg:first-child {
+	flex: 0 0 auto !important; width: 16px !important; height: 16px !important;
+	margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important;
+	color: var(--vt-text-3, #64748b) !important;
+}
+html body .vt-app label.vt-filter input.vt-filter-input,
+html body .vt-app .vt-filter-input {
+	box-sizing: border-box !important;
+	flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; max-width: 100% !important;
+	height: 36px !important; min-height: 0 !important; max-height: 36px !important;
+	padding: 0 !important; margin: 0 !important;
+	border: 0 !important; border-radius: 0 !important;
+	background: transparent !important; background-color: transparent !important;
+	box-shadow: none !important; outline: none !important;
+	font-size: 14px !important;
+	color: var(--vt-text, #1a222f) !important;
+}
+html body .vt-app label.vt-filter input.vt-filter-input:focus { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; }
+html body .vt-app label.vt-filter kbd.vt-key-hint { flex: 0 0 auto !important; margin: 0 !important; }
+html body .vt-app label.vt-filter .vt-filter-btn,
+html body .vt-app .vt-filter-btn {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 28px !important; min-width: 28px !important; max-width: 28px !important;
+	height: 28px !important; min-height: 0 !important; max-height: 28px !important;
+	padding: 0 !important; margin: 0 !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	border: 0 !important; border-radius: 7px !important;
+	background: transparent !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app label.vt-filter .vt-filter-btn:hover { background: rgba(15, 23, 42, .06) !important; }
+html body .vt-app label.vt-filter .vt-filter-btn[aria-expanded="true"] { background: rgba(15, 181, 165, .12) !important; color: #0d9488 !important; }
+html body .vt-app label.vt-filter .vt-filter-btn svg { width: 16px !important; height: 16px !important; }
+html body .vt-app label.vt-filter .vt-filter-clear {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 24px !important; min-width: 24px !important; max-width: 24px !important;
+	height: 24px !important; min-height: 0 !important; max-height: 24px !important;
+	padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 6px !important;
+	background: transparent !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app label.vt-filter .vt-ftag { flex: 0 0 auto !important; max-width: 40% !important; box-shadow: none !important; }
+@media (pointer: coarse) {
+	html body .vt-app label.vt-filter input.vt-filter-input { font-size: 16px !important; }
+}
+html body .vt-app .vt-sort-bar { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 8px !important; min-width: 0 !important; max-width: 100% !important; }
+html body .vt-app .vt-sort-field { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; margin: 0 !important; }
+html body .vt-app select.vt-sort-select {
+	box-sizing: border-box !important; width: auto !important; max-width: 180px !important;
+	height: 38px !important; min-height: 0 !important; max-height: 38px !important;
+	padding: 0 10px !important; margin: 0 !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important; border-radius: 10px !important;
+	background: #ffffff !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app .vt-sort-dir {
+	box-sizing: border-box !important; flex: 0 0 auto !important;
+	width: 38px !important; min-width: 38px !important; max-width: 38px !important;
+	height: 38px !important; min-height: 0 !important; max-height: 38px !important;
+	padding: 0 !important; margin: 0 !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	border: 1px solid rgba(15, 23, 42, .14) !important; border-radius: 10px !important;
+	background: #ffffff !important; box-shadow: none !important; outline: none !important;
+}
+html body .vt-app .vt-sort-dir svg { width: 16px !important; height: 16px !important; }
+@media (max-width: 720px) {
+	html body .vt-app .vt-toolbar, html body .vt-app .vt-filter-wrap { width: 100% !important; max-width: 100% !important; }
+}

@@ -1667,3 +1667,152 @@ html body #modal_overlay .cbi-dropdown[open] > ul.preview > li[selected] {
 	background: transparent !important;
 	box-shadow: none !important;
 }
+
+/* === v9: tab initial collapse, wallpaper glass, Vantage PC rail geometry, drawer viewport fix === */
+
+/* A. Initial tab panes: LuCI only writes data-tab-active="true" on the active pane at boot.
+      Hide every inactive [data-tab-title] pane (matches upstream Vantage vantage.css). */
+html body [data-tab-title]:not([data-tab-active="true"]):not(.cbi-dropdown) { display: none !important; }
+
+/* B. Wallpaper visibility + fixed-position safety:
+      #mz-view must NOT have backdrop-filter (it creates a containing block for position:fixed
+      drawers inside dashboard). Wallpaper is already blurred at body::before, so translucent
+      tints without backdrop-filter let wallpaper show cleanly with zero fixed traps. */
+html body #mz-view.mz-view,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) {
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	background: rgba(255, 255, 255, .12) !important;
+}
+html[data-theme="dark"] body #mz-view.mz-view,
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) {
+	background: rgba(15, 20, 28, .82) !important;
+}
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-section-node,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-map,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-section-node,
+html body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > #view > .cbi-map,
+html body #mz-view .cbi-map > .cbi-section,
+html body #mz-view .cbi-map > .cbi-section-node {
+	background: rgba(255, 255, 255, .82) !important;
+	backdrop-filter: none !important;
+	-webkit-backdrop-filter: none !important;
+	border: 1px solid rgba(15, 23, 42, .08) !important;
+}
+html body #mz-view #cbi-network-interface > tbody.cbi-section-tbody > tr.cbi-section-table-row,
+html body #mz-view .cbi-section-table tbody.cbi-section-tbody > tr.cbi-section-table-row {
+	background: rgba(255, 255, 255, .94) !important;
+}
+html body .vt-app .vt-tile, html body .vt-app .vt-card, html body .vt-app .vt-panel {
+	background: rgba(255, 255, 255, .88) !important;
+}
+html[data-theme="dark"] body .mz-view:not(:has(.vt-app)):not(:has(.mzwp)) > .cbi-map,
+html[data-theme="dark"] body #mz-view .cbi-map > .cbi-section,
+html[data-theme="dark"] body #mz-view .cbi-section-table tbody.cbi-section-tbody > tr.cbi-section-table-row,
+html[data-theme="dark"] body .vt-app .vt-tile {
+	background: rgba(27, 36, 48, .92) !important;
+}
+/* Translucent rail and top header without backdrop-filter (keeps fixed flyouts viewport-bound) */
+html body #vt-rail.vt-rail {
+	background: rgba(244, 245, 247, .84) !important;
+	border-right: 1px solid rgba(15, 23, 42, .08) !important;
+}
+html body #maincontent > header:not(.vt-drawer-head) {
+	background: rgba(255, 255, 255, .76) !important;
+}
+html[data-theme="dark"] body #vt-rail.vt-rail { background: rgba(22, 28, 37, .86) !important; }
+html[data-theme="dark"] body #maincontent > header:not(.vt-drawer-head) { background: rgba(22, 28, 37, .84) !important; }
+
+/* C. PC left menu aligned with upstream Vantage geometry and typography */
+@media (width > 900px) {
+	html body #vt-rail.vt-rail { font-size: var(--fs-base, 13px) !important; color: var(--text, #14171a) !important; }
+	html body #vt-rail .vt-rail-list { font-size: var(--fs-base, 13px) !important; }
+	html body #vt-rail .vt-rail-item { box-sizing: border-box !important; padding-left: .5rem !important; padding-right: .5rem !important; margin: 0 !important; width: 100% !important; }
+	html body #vt-rail .vt-rail-link,
+	html body #vt-rail a.vt-rail-link,
+	html body #vt-rail button.vt-rail-link {
+		box-sizing: border-box !important; width: 100% !important; max-width: 100% !important;
+		min-height: 2.5rem !important; height: 2.5rem !important; margin: 0 !important;
+		padding: 0 .75rem !important; border-radius: .5rem !important;
+		font-size: var(--fs-base, 13px) !important; line-height: 1.35 !important;
+		display: flex !important; align-items: center !important; gap: .625rem !important;
+	}
+	html body #vt-rail .vt-rail-label { font-size: var(--fs-md, 14px) !important; line-height: 1.2 !important; }
+	html body #vt-rail .vt-rail-item > .vt-rail-link > svg:first-child { width: 1.125rem !important; height: 1.125rem !important; flex: none !important; }
+	html body #vt-rail .vt-nav-row { box-sizing: border-box !important; width: 100% !important; min-height: var(--ctl-h, 2.25rem) !important; }
+	html body #vt-rail .vt-nav-row > a,
+	html body #vt-rail .vt-rail-sub .vt-nav-row > a {
+		box-sizing: border-box !important; width: auto !important; max-width: 100% !important;
+		font-size: var(--fs-base, 13px) !important; padding: .375rem .625rem !important;
+		border: 0 !important; border-radius: .375rem !important; box-shadow: none !important;
+	}
+	html body #vt-rail .vt-nav-row:has(> a[aria-current]) { background: var(--accent-soft, rgba(122, 163, 0, .13)) !important; }
+	html body #vt-rail .vt-nav-row > a[aria-current] { color: var(--accent-text, #4b6600) !important; font-weight: 600 !important; background: transparent !important; }
+	html body #vt-rail .vt-rail-item.is-active > button.vt-rail-link { background: transparent !important; color: var(--text, #14171a) !important; font-weight: 600 !important; }
+	html body #vt-rail .vt-rail-item.is-active > button.vt-rail-link > svg:first-child { color: var(--accent-text, #4b6600) !important; }
+}
+
+/* D. Dashboard client detail drawer: crisp opaque surface, true viewport bottom, locked background scroll */
+html body:has(.vt-app.vt-drawer-open),
+html:has(.vt-app.vt-drawer-open) body {
+	overflow: hidden !important;
+	overscroll-behavior: none !important;
+}
+html body .vt-app .vt-drawer-back {
+	position: fixed !important; inset: 0 !important;
+	background: rgba(15, 23, 42, .42) !important;
+	overscroll-behavior: none !important;
+}
+html body .vt-app aside.vt-drawer {
+	position: fixed !important;
+	background: #ffffff !important; background-color: #ffffff !important;
+	color: #1a222f !important;
+	border-left: 1px solid rgba(15, 23, 42, .1) !important;
+	box-shadow: -16px 0 48px rgba(12, 14, 17, .18), -2px 0 10px rgba(12, 14, 17, .08) !important;
+	backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+	outline: none !important;
+}
+html body .vt-app aside.vt-drawer .vt-drawer-head {
+	background: #ffffff !important;
+	border-bottom: 1px solid rgba(15, 23, 42, .1) !important;
+}
+html body .vt-app aside.vt-drawer .vt-drawer-body { background: transparent !important; overscroll-behavior: contain !important; }
+html[data-theme="dark"] body .vt-app aside.vt-drawer { background: #1b2230 !important; color: #e5eaf2 !important; border-left-color: rgba(255,255,255,.1) !important; }
+html[data-theme="dark"] body .vt-app aside.vt-drawer .vt-drawer-head { background: #1b2230 !important; border-bottom-color: rgba(255,255,255,.1) !important; }
+@media (max-width: 720px) {
+	html body .vt-app aside.vt-drawer {
+		top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+		width: 100% !important; max-width: 100% !important;
+		height: 88dvh !important; max-height: 88dvh !important;
+		border-left: 0 !important; border-top: 1px solid rgba(15, 23, 42, .12) !important;
+		border-radius: 18px 18px 0 0 !important;
+	}
+}
+
+/* === v9b: lock html root scroll for drawer, ID-weighted filter reset === */
+html:has(.vt-app.vt-drawer-open),
+html:has(.vt-app.vt-drawer-open) body {
+	overflow: hidden !important;
+	overscroll-behavior: none !important;
+}
+html body .vt-app .vt-drawer-back { touch-action: none !important; overscroll-behavior: none !important; }
+html body .vt-app aside.vt-drawer .vt-drawer-body { overscroll-behavior: contain !important; }
+
+html body #mz-view .vt-app label.vt-filter input.vt-filter-input,
+html body #mz-view .vt-app input.vt-filter-input {
+	border: 0 !important; border-top: 0 !important; border-bottom: 0 !important; border-left: 0 !important; border-right: 0 !important;
+	background: transparent !important; background-color: transparent !important;
+	box-shadow: none !important; outline: none !important;
+	border-radius: 0 !important;
+	flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important;
+	height: 36px !important; min-height: 0 !important; max-height: 36px !important;
+	padding: 0 !important; margin: 0 !important;
+}
+html body #mz-view .vt-app label.vt-filter .vt-filter-btn,
+html body #mz-view .vt-app button.vt-filter-btn {
+	border: 0 !important; background: transparent !important; box-shadow: none !important;
+	width: 28px !important; min-width: 28px !important; max-width: 28px !important; height: 28px !important; min-height: 0 !important;
+	padding: 0 !important; border-radius: 7px !important;
+}

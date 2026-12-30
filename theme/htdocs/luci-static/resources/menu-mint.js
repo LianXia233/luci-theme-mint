@@ -260,7 +260,7 @@ return baseclass.extend({
     this.initChromeSync();
     this.initToastStack();
     this.initModalGuard();
-    this.initDropdownClamp();
+    this.initDrawerScrollLock(); this.initDropdownClamp();
 		this.initModalTabScroll();
     ui.menu.load().then((tree) => {
       const admin = tree && tree.children && tree.children.admin ? tree.children.admin : tree;
@@ -1216,6 +1216,33 @@ return baseclass.extend({
       t.parentNode.insertBefore(wrap, t);
       wrap.appendChild(t);
     });
+  },
+  initDrawerScrollLock() {
+    if (this._drawerLockInstalled) return;
+    this._drawerLockInstalled = true;
+    let active = false, sx = 0, sy = 0, checking = false;
+    const onScroll = () => {
+      if (!active || checking) return;
+      if (window.scrollX !== sx || window.scrollY !== sy) {
+        checking = true;
+        window.scrollTo(sx, sy);
+        checking = false;
+      }
+    };
+    const sync = () => {
+      const open = !!document.querySelector(".vt-app.vt-drawer-open");
+      if (open && !active) {
+        active = true; sx = window.scrollX; sy = window.scrollY;
+        window.addEventListener("scroll", onScroll, { passive: true });
+      } else if (!open && active) {
+        active = false;
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    try {
+      new MutationObserver(sync).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
+    sync();
   },
   scheduleChromeSync() {
     if (this._mzChromeTimer) window.clearTimeout(this._mzChromeTimer);
