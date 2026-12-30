@@ -34,14 +34,16 @@ PKG_MAINTAINER:=LianXia233 <LianXia233@users.noreply.github.com>
 # not the theme's own commit, so two SDK builds of the same theme source
 # could even report different versions. PKG_VERSION and PKG_PO_VERSION are
 # deliberately left UNDEFINED here (not even empty): in GNU make an empty
-# `PKG_VERSION ?=` still counts as a definition, so luci.mk's own
-# `PKG_VERSION?=$(findrev)` / `PKG_PO_VERSION?=$(findrev)` defaults would
-# never apply and the luci-i18n-* subpackage dies with "missing the VERSION
-# field". CI injects the theme repository's own revision just before the
-# luci.mk include in scripts/build-package.sh (setup_feeds), so released
-# apk/ipk packages - and the translation package together with them -
-# carry this repository's provenance, while plain feed builds fall back
-# to stock findrev behaviour.
+# `PKG_VERSION ?=` still counts as a definition (origin "file"), which
+# suppresses luci.mk's `origin ... undefined` defaults on PKG_SRC_VERSION /
+# PKG_PO_VERSION. An empty PKG_VERSION alone is harmless (main VERSION falls
+# back to PKG_SRC_VERSION), but an empty PKG_PO_VERSION flows straight into
+# the luci-i18n-* subpackage VERSION and dies with "missing the VERSION
+# field". CI injects PKG_VERSION and PKG_PO_VERSION from the theme repo's own
+# revision just before the luci.mk include in scripts/build-package.sh
+# (setup_feeds), so released apk/ipk packages - and the translation package
+# together with them - carry this repository's provenance, while plain feed
+# builds fall back to stock findrev behaviour.
 
 # NOTE: /etc/config/mint is NOT a conffile of this package any more. It moved
 # to luci-app-mint-wallpaper together with the settings page that writes it

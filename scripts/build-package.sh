@@ -160,7 +160,11 @@ setup_feeds() {
 		# Same revision for the translation package (PKG_PO_VERSION), so
 		# the pair is versioned together - luci.mk would otherwise derive
 		# it from the LuCI feed's git state / file mtimes.
-		if sed -i "s|^include ../../luci.mk|PKG_VERSION := $tver\nPKG_PO_VERSION := $tver\n\ninclude ../../luci.mk|" "$THEME_FEED_DIR/Makefile"; then
+		# sed exits 0 even when the pattern matched nothing, so verify the
+		# assignments actually landed before claiming provenance injection.
+		if sed -i "s|^include ../../luci.mk|PKG_VERSION := $tver\nPKG_PO_VERSION := $tver\n\ninclude ../../luci.mk|" "$THEME_FEED_DIR/Makefile" \
+			&& grep -qx "PKG_VERSION := $tver" "$THEME_FEED_DIR/Makefile" \
+			&& grep -qx "PKG_PO_VERSION := $tver" "$THEME_FEED_DIR/Makefile"; then
 			log "theme version : ${tver} (from theme repo HEAD)"
 		else
 			warn "could not inject PKG_VERSION - luci.mk findrev fallback in effect"
