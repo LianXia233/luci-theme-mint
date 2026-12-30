@@ -8,6 +8,15 @@
 
 ---
 
+## [未发布] - 2026-12-31 · 移除 nightly 发布通道
+
+> 本条不含资产变更，**不生成新的 `MINT_ASSET_REV` 修订戳**；修订戳仍由文件 mtime 动态生成。
+
+### Removed 移除
+
+- **nightly 发布通道**：删除 GitHub 上的 `nightly` prerelease 与同名 git 标签。`release.yml` 不再为 `main` 分支构建发布 `nightly` 版本，仅响应符合 `vX.Y.Z` 格式的标签推送或手动输入的合法 `release_tag`（正则与 `create-release.sh` 一致；手动输入改为必填且强制校验，非法输入直接报错）。带 `-` 后缀的标签（如 `v2.0.0-beta`）仍发布为 prerelease。
+- **默认产物版本标签**：非标签 CI 构建与脚本 `--release-version` 缺省值由 `nightly` 改为 `dev`（`build.yml`、`build-direct.sh`、`build-package.sh`、`make-release-notes.sh`），`RELEASE.md` 同步更新发布流程说明。main 分支 CI 保留构建、结构校验与安装测试门禁，仅不发布 Release。
+
 ## [v1.5.0] - 2026-12-31 · 修复 SDK 直编 i18n 翻译子包缺失 VERSION
 
 > 发布说明：本节与下方 2026-12-23、2026-11-12 两个原未发布条目一并归入正式版本 **v1.5.0**（自 v1.4.0 起包含资产打包管线、mintdash 仪表盘、壁纸 RPC 调整、SDK 构建修复与 Node 24 CI 升级，按 SemVer 提升 MINOR 版本）。

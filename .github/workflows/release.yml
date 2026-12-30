@@ -4,10 +4,9 @@ name: Release
 # release. Runs once per completed build; if the build failed or was for a
 # non-publishable event the job exits without publishing.
 #
-# Only runs of the build workflow on the default branch (-> nightly) or on
-# tags (-> version releases) are publishable. Runs for any other event -
-# pull_request builds, manual dispatches on feature branches - are validated
-# here and skipped.
+# Only version-tag builds (refs/tags/vX.Y.Z) and explicit workflow_dispatch
+# with a vX.Y.Z release_tag publish a release. The nightly channel has been
+# removed: main-branch push builds are CI-only and never publish a release.
 
 on:
   workflow_run:
@@ -16,9 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (e.g. nightly, v1.0.0)'
-        required: false
-        default: 'nightly'
+        description: 'Release tag to publish (vX.Y.Z, e.g. v1.0.0)'
+        required: true
 
 permissions:
   contents: write
@@ -32,8 +30,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     # Never publish from pull_request-triggered builds - a PR must not create
-    # (or update) a release. Tag-push builds (v*) and main-branch builds
-    # (nightly) remain the only publishable events.
+    # (or update) a release. Only tag-push builds (v*) and explicit manual
+    # dispatches with a vX.Y.Z tag are publishable; main-branch builds skip.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
 
     steps:
@@ -51,17 +49,22 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             tag="${{ inputs.release_tag }}"
             sha="$(git rev-parse HEAD)"
+            if ! printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?$'; then
+              echo "::error::release_tag '$tag' is invalid (expected vX.Y.Z; nightly channel has been removed)"
+              exit 1
+            fi
           else
             sha="${{ github.event.workflow_run.head_sha }}"
             branch="${{ github.event.workflow_run.head_branch }}"
-            default="${{ github.event.repository.default_branch }}"
-            if [ "$branch" = "$default" ]; then
-              tag="nightly"
-            else
-              tag="$branch"
-            fi
             if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
               echo "build workflow failed - nothing to publish"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if printf '%s\n' "$branch" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+)?$'; then
+              tag="$branch"
+            else
+              echo "non-tag build on '${branch:-unknown}' - nightly channel removed, keeping CI artifacts only"
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -113,9 +116,9 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.resolve.outputs.tag }}
-          name: ${{ steps.resolve.outputs.tag == 'nightly' && 'nightly' || steps.resolve.outputs.tag }}
+          name: ${{ steps.resolve.outputs.tag }}
           body_path: release-assets/RELEASE-NOTES.md
-          prerelease: ${{ steps.resolve.outputs.tag == 'nightly' }}
+          prerelease: ${{ contains(steps.resolve.outputs.tag, '-') }}
           files: release-assets/*
           # v3 不再接受 allowUpdates / tag_overwrite（v2 中也从未生效）；
           # 覆盖同名资产由 overwrite_files 控制（v3 默认 true）。

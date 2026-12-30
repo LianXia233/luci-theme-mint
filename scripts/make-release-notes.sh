@@ -8,11 +8,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Usage:
-#   ./scripts/make-release-notes.sh --assets dist --tag nightly --out notes.md
+#   ./scripts/make-release-notes.sh --assets dist --tag v1.0.0 --out notes.md
 
 set -euo pipefail
 
-ASSETS="" TAG="nightly" OUT=""
+ASSETS="" TAG="dev" OUT=""
 
 while [ $# -gt 0 ]; do
 	case "$1" in

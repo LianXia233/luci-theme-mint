@@ -8,7 +8,7 @@
 
 ### 构建触发条件
 
-1. **推送到 main 分支** → 自动构建并发布到 `nightly` prerelease
+1. **推送到 main 分支** → 自动构建并运行包校验/安装测试（仅作 CI 验证，不发布 Release；`nightly` 通道已移除）
 2. **推送版本标签** (如 `v1.0.0`) → 自动构建并创建正式 Release
 3. **手动触发** → 在 GitHub Actions 页面手动触发，可指定版本号
 
@@ -25,18 +25,18 @@
 
 #### release.yml（汇总发布）
 
-`Build packages` 成功后，`release.yml` 下载 artifact、复核包结构并发布：
+`Build packages` 成功后，`release.yml` 仅在来源为版本标签推送（`vX.Y.Z`）或手动输入合法 `release_tag` 时下载 artifact、复核包结构并发布 Release；main 分支等非标签构建一律跳过：
 
 ```
-nightly
-├── luci-theme-mint-nightly.apk              # OpenWrt 25.12+
-├── luci-app-mint-wallpaper-nightly.apk
-├── luci-i18n-mint-zh-cn-nightly.apk
-├── luci-i18n-mint-wallpaper-zh-cn-nightly.apk
-├── luci-theme-mint-nightly-all.ipk          # OpenWrt 24.10 / 23.05（opkg）
-├── luci-app-mint-wallpaper-nightly-all.ipk
-├── luci-i18n-mint-zh-cn-nightly-all.ipk
-├── luci-i18n-mint-wallpaper-zh-cn-nightly-all.ipk
+v1.5.0（示例）
+├── luci-theme-mint-v1.5.0.apk              # OpenWrt 25.12+
+├── luci-app-mint-wallpaper-v1.5.0.apk
+├── luci-i18n-mint-zh-cn-v1.5.0.apk
+├── luci-i18n-mint-wallpaper-zh-cn-v1.5.0.apk
+├── luci-theme-mint-v1.5.0-all.ipk          # OpenWrt 24.10 / 23.05（opkg）
+├── luci-app-mint-wallpaper-v1.5.0-all.ipk
+├── luci-i18n-mint-zh-cn-v1.5.0-all.ipk
+├── luci-i18n-mint-wallpaper-zh-cn-v1.5.0-all.ipk
 └── *.buildinfo.txt / RELEASE-NOTES.md
 ```
 

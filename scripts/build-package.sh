@@ -20,7 +20,7 @@
 #   --version         25.12 | 25.12.5 | 24.10 | snapshot   (required)
 #   --target          <target>/<subtarget>                 (required)
 #   --format          apk | ipk                            (required)
-#   --release-version version string used in artifact names (default: nightly)
+#   --release-version version string used in artifact names (default: dev)
 #   --out             where the package + build info are dropped (default: dist)
 #   --workdir         scratch directory                    (default: build)
 #   --allow-legacy    when the requested SDK has no ipk backend, fall back to
@@ -264,7 +264,7 @@ configure_sdk() {
 # arguments
 # ---------------------------------------------------------------------------
 
-VERSION="" TARGET="" FORMAT="" RELEASE_VERSION="nightly"
+VERSION="" TARGET="" FORMAT="" RELEASE_VERSION="dev"
 OUT="dist" WORKDIR="build" ALLOW_LEGACY=0 LUCI_BRANCH="" JOBS="" CACHE_DIR=""
 LUCI_FEED_URL="${LUCI_FEED_URL:-https://github.com/openwrt/luci.git}"
 

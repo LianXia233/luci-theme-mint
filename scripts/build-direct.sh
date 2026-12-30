@@ -24,10 +24,10 @@
 #   luci-i18n-mint-wallpaper-zh-cn-<rel>-all.ipk / ...-<rel>.apk
 #
 # Usage:
-#   ./scripts/build-direct.sh --release-version nightly --out dist
+#   ./scripts/build-direct.sh --release-version dev --out dist
 #
 # Options:
-#   --release-version  version label used in artifact names (default: nightly)
+#   --release-version  version label used in artifact names (default: dev)
 #   --out              output directory (default: dist)
 #   --workdir          scratch directory (default: build)
 #
@@ -50,7 +50,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 THEME_SRC="$REPO_ROOT/theme"
 WALLPAPER_SRC="$REPO_ROOT/wallpaper"
 
-RELEASE_VERSION="nightly"
+RELEASE_VERSION="dev"
 OUT="dist"
 WORKDIR="build"
 
