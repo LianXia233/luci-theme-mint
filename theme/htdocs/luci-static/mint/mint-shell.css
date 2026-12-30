@@ -284,6 +284,150 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 	html body .mz-view table.mz-kv-table td .cbi-progressbar { margin-bottom: 4px; min-width: 110px; }
 }
 
+/* ---------- 6b. Mobile stacked records (phones / small tablets) ----------
+   On phones a data table must not be a horizontally clipped strip. Every
+   wrapped table (see menu-mint.js wrapStatusTables) becomes a stack of
+   record cards: each <tr> is a card, each <td> is a full-width row whose
+   ::before prints the column header. menu-mint.js copies the <th> text into
+   td[data-title] for tables whose view did not provide it already (UPnP,
+   nftables, samba4, homeproxy, fm350 …), so the labels are always present.
+   Tables containing .ifacebox keep their own dedicated layout (section D at
+   the end of this file), and .mz-kv-table keeps the compact KV layout. */
+@media (max-width: 854px) {
+	html body .mz-view .mz-table-scroll:not(:has(> table:has(.ifacebox))) {
+		overflow-x: visible !important;
+		border-radius: 0 !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) {
+		display: block !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+		table-layout: auto !important;
+		border-collapse: collapse !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) thead,
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr:has(> th) {
+		display: none !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tbody {
+		display: block !important;
+		width: 100% !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr {
+		display: block !important;
+		box-sizing: border-box !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		margin: 0 0 10px !important;
+		padding: 0 !important;
+		border: 1px solid rgba(15, 23, 42, .09) !important;
+		border-radius: 10px !important;
+		background: #ffffff !important;
+		overflow: hidden !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr:last-child { margin-bottom: 0 !important; }
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) tr {
+		background: #1c2532 !important;
+		border-color: rgba(255, 255, 255, .08) !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td,
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) th {
+		display: block !important;
+		box-sizing: border-box !important;
+		width: auto !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+		padding: 8px 12px !important;
+		border: 0 !important;
+		border-bottom: 1px solid rgba(15, 23, 42, .06) !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere !important;
+		word-break: break-word !important;
+		text-align: left !important;
+		font-size: 13px !important;
+		line-height: 1.5 !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td:last-child {
+		border-bottom: 0 !important;
+	}
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td {
+		border-bottom-color: rgba(255, 255, 255, .07) !important;
+	}
+	/* Column label printed above (or beside) the value. Only cells with a
+	   non-empty data-title get one; action cells without a header stay bare. */
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title]:not([data-title=""]):not([data-title=" "]) {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		align-items: flex-start !important;
+		gap: 2px 12px !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title]:not([data-title=""]):not([data-title=" "])::before {
+		content: attr(data-title) !important;
+		display: block !important;
+		box-sizing: border-box !important;
+		flex: 0 0 34% !important;
+		max-width: 34% !important;
+		min-width: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		background: none !important;
+		border: 0 !important;
+		font-size: 12px !important;
+		font-weight: 600 !important;
+		line-height: 1.55 !important;
+		color: var(--mz-color-text-muted) !important;
+		white-space: normal !important;
+		overflow-wrap: anywhere !important;
+		text-transform: none !important;
+		letter-spacing: 0 !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td:not([data-title])::before,
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title=""]::before,
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td[data-title=" "]::before {
+		content: none !important;
+		display: none !important;
+	}
+	/* Values inside a cell: controls must shrink to the card width instead of
+	   forcing the row wider than the screen. */
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td > * {
+		max-width: 100% !important;
+		min-width: 0 !important;
+		box-sizing: border-box !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td :is(input, select, textarea, .cbi-dropdown, .cbi-dynlist, .cbi-progressbar, .btn, .cbi-button) {
+		max-width: 100% !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-dropdown {
+		width: 100% !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .btn,
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-button {
+		margin-inline: 0 !important;
+		white-space: nowrap !important;
+	}
+	html body .mz-view .mz-table-scroll > table:not(:has(.ifacebox)) td .cbi-checkbox {
+		margin: 0 !important;
+	}
+}
+
+/* ---------- 6c. Third-party tab strips & page-level guards (phones) ---------- */
+@media (max-width: 768px) {
+	/* easytier ships a single-row 10+ button strip (width > 1000px) that
+	   overflows the card; wrap its tabs so every entry stays reachable. */
+	html body .mz-view .et-tabs {
+		flex-wrap: wrap !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+		box-sizing: border-box !important;
+	}
+	html body .mz-view .et-tabs-container {
+		max-width: 100% !important;
+		overflow-x: visible !important;
+	}
+}
+
 /* ---------- 7. Footer ---------- */
 html body.mz-vt-shell .mz-footer {
 	background: transparent !important; border-top: 0 !important; box-shadow: none !important;

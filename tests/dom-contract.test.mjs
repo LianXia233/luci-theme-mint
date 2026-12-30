@@ -110,6 +110,14 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   const wpUc = read('theme/ucode/mint/wallpaper.uc');
   assert.match(wpUc, /'\/luci-static\/resources\/mint'/);
   assert.match(wpUc, /'\/luci-static\/resources\/view\/mint'/);
+  // Mobile tables stack into labelled cards; third-party wide tab strips are
+  // clamped/wrapped so no page scrolls sideways on a phone.
+  const shell = read('theme/htdocs/luci-static/mint/mint-shell.css');
+  assert.match(shell, /6b\. Mobile stacked records/);
+  assert.match(shell, /td\[data-title\]:not\(\[data-title=""\]\)/);
+  assert.match(shell, /html body \.mz-view \.et-tabs\s*\{[^}]*flex-wrap: wrap !important/s);
+  assert.match(menuJs, /labelTableCells\(t\)/);
+  assert.match(menuJs, /fitVtTabs\(\)/);
   assert.ok(!/vantage/i.test(ov));
   assert.ok(exists('dashboard/po/zh_Hans/mintdashboard.po'));
   const dashMenu = JSON.parse(read('dashboard/root/usr/share/luci/menu.d/luci-app-mint-dashboard.json'));

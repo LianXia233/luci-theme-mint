@@ -1220,14 +1220,47 @@ return baseclass.extend({
     this.paintZoneColors();
   },
   /* ---------------- Status table containment & chrome sync ---------------- */
+  /* Copy the visible column headers into td[data-title] so the mobile stacked
+     record layout (mint-shell.css 6b) can label every value. LuCI table
+     sections often ship data-title already; custom views (UPnP, nftables,
+     samba4, homeproxy, fm350 …) do not. Existing non-empty data-title wins. */
+  labelTableCells(t) {
+    try {
+      let head = t.querySelector("thead tr");
+      if (!head) {
+        const fr = t.querySelector("tr");
+        if (fr && fr.children.length && Array.prototype.every.call(fr.children, (c) => c.tagName === "TH"))
+          head = fr;
+      }
+      if (!head) return;
+      const heads = Array.prototype.map.call(head.children, (c) => (c.textContent || "").replace(/\s+/g, " ").trim());
+      if (!heads.some((h) => h)) return;
+      Array.prototype.forEach.call(t.querySelectorAll("tr"), (tr) => {
+        if (tr === head || tr.querySelector("th")) return;
+        Array.prototype.forEach.call(tr.children, (td, i) => {
+          if (td.tagName !== "TD") return;
+          if (td.colSpan > 1) return;
+          const cur = td.getAttribute("data-title");
+          if (cur !== null && cur.trim() !== "") return;
+          const h = heads[i] || "";
+          if (h) td.setAttribute("data-title", h);
+          else if (cur === null) td.setAttribute("data-title", "");
+        });
+      });
+    } catch (err) {}
+  },
   wrapStatusTables() {
     const view = document.getElementById("mz-view") || document.getElementById("view");
     if (!view) return;
     const tables = view.querySelectorAll("table");
     tables.forEach((t) => {
-      if (t.closest(".vt-app, .mzwp, .ifacebox, .mz-table-scroll, #tabmenu, #vt-tabs")) return;
+      if (t.closest(".vt-app, .mzwp, .ifacebox, #tabmenu, #vt-tabs")) return;
       if (t.classList.contains("network-status-table") || t.classList.contains("cbi-dropdown")) return;
       if (t.classList.contains("mz-kv-table")) return;
+      if (t.closest(".mz-table-scroll")) {
+        this.labelTableCells(t);
+        return;
+      }
       const rows = Array.prototype.slice.call(t.querySelectorAll("tr"));
       const isKV = !t.querySelector("th") && rows.length >= 2 && rows.every((r) => {
         const td = r.querySelectorAll("td").length;
@@ -1237,6 +1270,7 @@ return baseclass.extend({
         t.classList.add("mz-kv-table");
         return;
       }
+      this.labelTableCells(t);
       const wrap = document.createElement("div");
       wrap.className = "mz-table-scroll";
       t.parentNode.insertBefore(wrap, t);
@@ -1397,8 +1431,48 @@ return baseclass.extend({
     sync();
   },
 
+  /* Some third-party views (fm350 tabmenu.js) assume the page tabs bar sits
+     directly in #maincontent and write an inline width equal to the whole
+     frame. In Mint #vt-tabs lives inside the padded .mz-view card, so that
+     width overflows the page by twice the card padding. Clamp it back to the
+     card's content box and re-check when the view rewrites its style. */
+  fitVtTabs() {
+    const view = document.getElementById("mz-view");
+    if (!view) return;
+    const cs = getComputedStyle(view);
+    const avail = Math.floor(view.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
+    if (avail <= 0) return;
+    view.querySelectorAll(":scope > .vt-tabs").forEach((nav) => {
+      const r = nav.getBoundingClientRect();
+      const right = r.left + Math.max(r.width, nav.scrollWidth);
+      const limit = view.getBoundingClientRect().left + view.clientWidth - (parseFloat(cs.paddingRight) || 0);
+      if (r.width > avail + 1 || right > limit + 1) {
+        nav.style.setProperty("box-sizing", "border-box", "important");
+        nav.style.setProperty("margin-left", "0px", "important");
+        nav.style.setProperty("margin-right", "0px", "important");
+        nav.style.setProperty("width", avail + "px", "important");
+        nav.style.setProperty("max-width", "100%", "important");
+      }
+    });
+  },
+  initVtTabsFit() {
+    if (this._vtTabsFit) return;
+    this._vtTabsFit = true;
+    const run = () => this.fitVtTabs();
+    window.addEventListener("resize", run, { passive: true });
+    window.setTimeout(run, 200);
+    window.setTimeout(run, 900);
+    window.setTimeout(run, 2000);
+    const nav = document.querySelector("#mz-view > .vt-tabs");
+    if (nav && window.MutationObserver) {
+      try {
+        new MutationObserver(() => run()).observe(nav, { attributes: true, attributeFilter: ["style"] });
+      } catch (e) {}
+    }
+  },
   initChromeSync() {
     this.syncIndicatorLabels();
+    this.initVtTabsFit();
     if (window.MutationObserver && !this._indObserver) {
       const ind = document.getElementById('indicators');
       if (ind) {
