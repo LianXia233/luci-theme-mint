@@ -8,7 +8,9 @@
 
 ---
 
-## [未发布] - 2026-12-31 · 修复 SDK 直编 i18n 翻译子包缺失 VERSION
+## [v1.5.0] - 2026-12-31 · 修复 SDK 直编 i18n 翻译子包缺失 VERSION
+
+> 发布说明：本节与下方 2026-12-23、2026-11-12 两个原未发布条目一并归入正式版本 **v1.5.0**（自 v1.4.0 起包含资产打包管线、mintdash 仪表盘、壁纸 RPC 调整、SDK 构建修复与 Node 24 CI 升级，按 SemVer 提升 MINOR 版本）。
 
 > 本条不含资产变更，**不生成新的 `MINT_ASSET_REV` 修订戳**；修订戳仍由文件 mtime 动态生成。
 
@@ -17,7 +19,7 @@
 - **外置源直接构建失败**（PR #18）：移除 `theme/Makefile` 与 `wallpaper/Makefile` 中的空赋值 `PKG_VERSION ?=` / `PKG_PO_VERSION ?=`。GNU make 中空 `?=` 同样构成变量定义（origin 为 `file`），会抑制 `luci.mk` 对 `PKG_SRC_VERSION` / `PKG_PO_VERSION` 的 `origin` 默认值判定，导致自动生成的 `luci-i18n-mint-zh-cn`、`luci-i18n-mint-wallpaper-zh-cn` 的 `VERSION` 为空并报 `missing the VERSION field` 中止构建。保持变量未定义后，普通源内构建恢复 `luci.mk` 原生 `findrev` 版本。
 - **CI 版本注入方式同步调整**：`scripts/build-package.sh` 改为在 `include ../../luci.mk` 前插入 `PKG_VERSION := <tver>` 与 `PKG_PO_VERSION := <tver>`（同一主题仓库修订号），并在注入后用 `grep -qx` 校验确实写入，避免 sed 未命中目标行时误报成功。发布包版本来源（主题仓库自身修订号而非 LuCI feed HEAD）保持不变；`wallpaper` 发布包仍由 `scripts/build-direct.sh` 独立编号。
 
-## [未发布] - 2026-12-23 · 性能、兼容性与可维护性全量优化
+## [v1.5.0] - 2026-12-23 · 性能、兼容性与可维护性全量优化
 
 ### Changed 变更
 
@@ -30,7 +32,7 @@
 
 ---
 
-## [未发布] - 2026-11-12 · CI：GitHub Actions 升级至 Node 24 运行时
+## [v1.5.0] - 2026-11-12 · CI：GitHub Actions 升级至 Node 24 运行时
 
 > 本条不含资产变更，**不生成新的 `MINT_ASSET_REV` 修订戳**；修订戳仍由文件 mtime 动态生成。
 
