@@ -82,7 +82,13 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   assert.match(css, /--v-surface:\s*var\(--mz-color-surface\)/);
   assert.match(css, /html\[data-theme="dark"\]/);
   assert.match(css, /@media \(max-width: 720px\)/);
-  assert.match(header, /dispatcher\.build_url\('admin\/dashboard'\)/);
+  // Brand link falls back to an always-available route and is upgraded to the
+  // Mint dashboard only when its menu entry is installed.
+  assert.match(header, /dispatcher\.build_url\('admin\/status\/overview'\)/);
+  assert.match(header, /data-mz-brand="1"/);
+  const menuJs = read('theme/htdocs/luci-static/resources/menu-mint.js');
+  assert.match(menuJs, /syncBrandLink\(\)/);
+  assert.match(menuJs, /a\.vt-rail-link\[href\$="\/admin\/dashboard"\]/);
   assert.ok(!exists('theme/htdocs/luci-static/mint/vantage.css'));
   assert.ok(!exists('theme/htdocs/luci-static/mint/palette.js'));
   assert.ok(!exists('theme/htdocs/luci-static/resources/menu-vantage.js'));
@@ -200,6 +206,16 @@ test('build script and package checks agree on bundled payload', () => {
     ['scripts/verify-package.sh', 'usr/libexec/rpcd/mintdash'],
     ['scripts/install-test.sh', 'usr/libexec/rpcd/mintdash']
   ]) assert.ok(read(p).includes(look));
+  // install-test must know the dashboard packages (and its ucode port helper
+  // is not parsed by `sh -n`); the IPK backend must depend on the ucode
+  // modules imported by luci.mintdash, same as the APK backend.
+  const itest = read('scripts/install-test.sh');
+  assert.match(itest, /luci-app-mint-dashboard-\*\) DASHBOARD=1/);
+  assert.match(itest, /luci-i18n-mint-dashboard-\*\) I18N_DASH=1/);
+  assert.match(itest, /usr\/libexec\/rpcd\/luci\.mintdash\.ports/);
+  assert.match(itest, /DASHBOARD_REQUIRED/);
+  assert.match(build, /build_ipk luci-app-mint-dashboard[^\n]*ucode-mod-rtnl/);
+  assert.match(build, /build_ipk luci-app-mint-dashboard[^\n]*ucode-mod-nl80211/);
 });
 
 test('built payload (when present): bundles exist, legacy assets excluded, JS syntax valid', () => {

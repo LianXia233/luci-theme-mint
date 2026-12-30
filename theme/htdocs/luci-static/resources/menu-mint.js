@@ -270,6 +270,7 @@ return baseclass.extend({
       this.admin = admin;
       this.buildCats(admin);
       this.renderRail();
+      this.syncBrandLink();
       this.renderCrumbs();
       this.renderTabs();
       this.syncRail();
@@ -572,6 +573,12 @@ return baseclass.extend({
       list.appendChild(li);
     });
     list.insertBefore(this.quick, list.children[1] || null);
+  },
+  syncBrandLink() {
+    const brand = document.querySelector(".vt-brand[data-mz-brand]");
+    if (!brand) return;
+    const dash = document.querySelector('#vt-rail-list a.vt-rail-link[href$="/admin/dashboard"]');
+    if (dash && dash.getAttribute("href")) brand.setAttribute("href", dash.getAttribute("href"));
   },
   branch(item, row, button, sub, open, rail) {
     let motion = null;

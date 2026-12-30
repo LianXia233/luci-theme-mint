@@ -464,7 +464,7 @@
 		<a class="mz-skip-link" href="#maincontent">{{ _('Skip to main content') }}</a>
 
 		<nav class="vt-rail" id="vt-rail" aria-label="{{ entityencode(_('Main navigation'), true) }}">
-			<a class="vt-brand" href="{{ dispatcher.build_url('admin/dashboard') }}" aria-label="Mint">
+			<a class="vt-brand" href="{{ dispatcher.build_url('admin/status/overview') }}" data-mz-brand="1" aria-label="Mint">
 				<svg class="vt-svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" class="vt-brand-tile"/><path d="M9 10.5 16 22" class="vt-brand-l"/><path d="M16 22 23 10.5" class="vt-brand-r"/><circle cx="23" cy="10.5" r="1.9" class="vt-brand-dot"/></svg>
 				<span class="vt-brand-name" id="vt-brand-name">{{ entityencode(boardinfo.hostname ?? 'Mint') }}</span>
 			</a>

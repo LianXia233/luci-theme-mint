@@ -619,7 +619,7 @@ build_ipk luci-i18n-mint-zh-cn "$I18N_PKG_VERSION" "luci-theme-mint" \
 build_ipk luci-i18n-mint-wallpaper-zh-cn "$I18N_PKG_VERSION" "luci-app-mint-wallpaper" \
 	"$WIPAYLOAD" "-" "$WALLPAPER_I18N_POSTINST" "-" \
 	"$WALLPAPER_I18N_IPK"
-build_ipk luci-app-mint-dashboard "$DASH_PKG_VERSION" "luci-base, rpcd, rpcd-mod-iwinfo, rpcd-mod-ucode" \
+build_ipk luci-app-mint-dashboard "$DASH_PKG_VERSION" "luci-base, rpcd, rpcd-mod-iwinfo, rpcd-mod-ucode, ucode-mod-uci, ucode-mod-ubus, ucode-mod-fs, ucode-mod-rtnl, ucode-mod-nl80211" \
 	"$DPAYLOAD" "/etc/config/mintdash" "$DASH_POSTINST" "$DASH_POSTRM" \
 	"$DASH_IPK"
 build_ipk luci-i18n-mint-dashboard-zh-cn "$DASH_I18N_VERSION" "luci-app-mint-dashboard" \

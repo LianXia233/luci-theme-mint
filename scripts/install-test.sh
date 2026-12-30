@@ -3,11 +3,14 @@
 # install-test.sh - install a built package into a throw-away root and check
 # that the theme really lands where LuCI expects it.
 #
-# Works for both packages of the release:
-#   luci-theme-mint               - the theme (UI only)
-#   luci-app-mint-wallpaper       - the wallpaper settings app (split 2026-09-11)
-#   luci-i18n-mint-zh-cn          - the theme translation
-#   luci-i18n-mint-wallpaper-zh-cn - the wallpaper translation (auto-detected)
+# Works for every package of the release:
+#   luci-theme-mint                       - the theme (UI only)
+#   luci-app-mint-wallpaper               - wallpaper settings app
+#   luci-app-mint-dashboard               - Mint dashboard app
+#   luci-i18n-mint-zh-cn                  - theme translation
+#   luci-i18n-mint-wallpaper-zh-cn        - wallpaper translation
+#   luci-i18n-mint-dashboard-zh-cn        - dashboard translation
+#   (all auto-detected from the package filename)
 #
 # Copyright (C) 2026 LianXia233
 # SPDX-License-Identifier: GPL-3.0-only
@@ -48,14 +51,19 @@ done
 [ -s "$FILE" ] || { log "$FILE not found"; exit 2; }
 [ -n "$ROOT" ] || ROOT="$(mktemp -d)/rootfs"
 
-# The release ships four packages; each has its own expected payload.
-# Order matters: the wallpaper catalogue matches both i18n patterns.
+# The release ships six packages; each has its own expected payload.
+# Order matters: the wallpaper/dashboard catalogues match the generic
+# luci-i18n-mint-* pattern as well.
 I18N=0
 I18N_WP=0
+I18N_DASH=0
 WALLPAPER=0
+DASHBOARD=0
 case "$(basename "$FILE")" in
+luci-i18n-mint-dashboard-*) I18N_DASH=1 ;;
 luci-i18n-mint-wallpaper-*) I18N_WP=1 ;;
 luci-i18n-mint-*) I18N=1 ;;
+luci-app-mint-dashboard-*) DASHBOARD=1 ;;
 luci-app-mint-wallpaper-*) WALLPAPER=1 ;;
 esac
 
@@ -120,8 +128,6 @@ REQUIRED=(
 	"usr/share/ucode/luci/mint/wallpaper.uc"
 	"www/luci-static/mint/css/mint-admin.min.css"
 	"www/luci-static/mint/css/mint-login.min.css"
-	"www/luci-static/mint/overview-dashboard.css"
-	"www/luci-static/mint/overview-dashboard.js"
 	"www/luci-static/mint/mz-ui.js"
 	"www/luci-static/mint/mz-nftables.js"
 	"www/luci-static/resources/menu-mint.js"
@@ -157,10 +163,32 @@ I18N_WP_REQUIRED=(
 	"etc/uci-defaults/luci-i18n-mint-wallpaper-zh-cn"
 )
 
-if [ "$I18N_WP" = 1 ]; then
+# luci-app-mint-dashboard payload: the Mint live dashboard view, its skin
+# modules and the ucode RPC object / port helper.
+DASHBOARD_REQUIRED=(
+	"www/luci-static/resources/view/mint/overview.js"
+	"www/luci-static/resources/view/mint/firewall.js"
+	"www/luci-static/resources/mint/app.css"
+	"usr/share/luci/menu.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/acl.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/ucode/luci.mintdash"
+	"usr/libexec/rpcd/luci.mintdash.ports"
+	"etc/uci-defaults/30_luci-app-mint-dashboard"
+)
+
+I18N_DASH_REQUIRED=(
+	"usr/lib/lua/luci/i18n/mintdashboard.zh-cn.lmo"
+	"etc/uci-defaults/luci-i18n-mint-dashboard-zh-cn"
+)
+
+if [ "$I18N_DASH" = 1 ]; then
+	CHECK_LIST=("${I18N_DASH_REQUIRED[@]}")
+elif [ "$I18N_WP" = 1 ]; then
 	CHECK_LIST=("${I18N_WP_REQUIRED[@]}")
 elif [ "$I18N" = 1 ]; then
 	CHECK_LIST=("${I18N_REQUIRED[@]}")
+elif [ "$DASHBOARD" = 1 ]; then
+	CHECK_LIST=("${DASHBOARD_REQUIRED[@]}")
 elif [ "$WALLPAPER" = 1 ]; then
 	CHECK_LIST=("${WALLPAPER_REQUIRED[@]}")
 else
@@ -171,16 +199,21 @@ for f in "${CHECK_LIST[@]}"; do
 	[ -e "$ROOT/$f" ] || fail "missing after install: $f"
 done
 
-if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ]; then
+if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ] && [ "$I18N_DASH" = 0 ]; then
 	# Executable bits must survive packaging (R-01): cron executes
-	# /usr/bin/mz-wallpaper-fetch.sh directly and rpcd execs the backend, so a
+	# /usr/bin/mz-wallpaper-fetch.sh directly and rpcd execs the backends, so a
 	# 0644 payload silently kills the server-side wallpaper cache feature.
-	# (The i18n package has no executable payloads of its own.)
+	# (The i18n packages have no executable payloads of their own.)
 	if [ "$WALLPAPER" = 1 ]; then
 		REQUIRED_EXEC=(
 			"usr/bin/mz-wallpaper-fetch.sh"
 			"usr/libexec/rpcd/mint"
 			"etc/uci-defaults/30_luci-app-mint-wallpaper"
+		)
+	elif [ "$DASHBOARD" = 1 ]; then
+		REQUIRED_EXEC=(
+			"usr/libexec/rpcd/luci.mintdash.ports"
+			"etc/uci-defaults/30_luci-app-mint-dashboard"
 		)
 	else
 		REQUIRED_EXEC=(
@@ -196,8 +229,15 @@ if [ "$I18N" = 0 ] && [ "$I18N_WP" = 0 ]; then
 fi
 
 # Shell scripts must be syntactically valid for the target shell (ash/dash).
+# Only check files whose shebang is a POSIX shell: the dashboard package also
+# ships ucode scripts under /usr/libexec/rpcd, which `sh -n` cannot parse.
 while IFS= read -r script; do
-	sh -n "$script" 2>/dev/null || fail "shell syntax error: ${script#$ROOT}"
+	first="$(head -n 1 "$script" 2>/dev/null)"
+	case "$first" in
+	'#!/bin/sh'*|'#!/bin/ash'*|'#!/bin/dash'*|'#!/usr/bin/env sh'*|'#!/usr/bin/env ash'*)
+		sh -n "$script" 2>/dev/null || fail "shell syntax error: ${script#$ROOT}"
+		;;
+	esac
 done < <(find "$ROOT/etc/uci-defaults" "$ROOT/usr/bin" "$ROOT/usr/libexec" \
 	-type f 2>/dev/null | sort)
 

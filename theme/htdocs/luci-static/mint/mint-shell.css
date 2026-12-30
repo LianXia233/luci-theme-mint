@@ -368,13 +368,29 @@ html body #mz-view form.cbi-form > h2 {
 	margin: 2px 0 12px !important; padding: 0 !important; border: 0 !important; line-height: 1.35 !important;
 }
 
-/* C. Clean topbar indicators: no raw text-node overlap */
+/* C. Topbar count pills (e.g. inbox): label + count stay inline inside one
+   pill. Third-party inbox widgets absolutely position the ::after badge; pin
+   both pseudo-elements to normal flow so the count can never float over the
+   pill edge or the neighbouring indicator. */
 html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count] {
-	font-size: 0 !important; gap: 0 !important; padding: 0 5px !important; min-width: 28px !important; width: auto !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	gap: 6px !important; padding: 0 6px 0 10px !important; min-width: 0 !important; width: auto !important;
+	font-size: 0 !important; overflow: hidden !important;
 }
-html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]::before { content: none !important; }
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]::before {
+	content: attr(data-label) / "" !important; position: static !important; inset: auto !important; transform: none !important;
+	display: inline !important; width: auto !important; height: auto !important; margin: 0 !important;
+	font-size: 12px !important; line-height: 1.25 !important; font-weight: 500 !important; color: var(--text-2) !important;
+	-webkit-mask: none !important; mask: none !important; background: none !important;
+}
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]:not([data-label])::before,
+html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count][data-label=""]::before { content: none !important; }
 html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicator][data-count]::after {
-	font-size: 11px !important; min-width: 20px !important; height: 20px !important; padding: 0 5px !important;
+	content: attr(data-count) / "" !important; position: static !important; inset: auto !important; transform: none !important;
+	display: inline-flex !important; align-items: center !important; justify-content: center !important;
+	box-sizing: border-box !important; min-width: 18px !important; height: 18px !important; padding: 0 5px !important; margin: 0 !important;
+	border-radius: 999px !important; background: var(--warn) !important; color: var(--warn-ink) !important;
+	font: 700 11px/1 var(--mono) !important;
 }
 @media (max-width: 720px) {
 	html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators { display: none !important; }
