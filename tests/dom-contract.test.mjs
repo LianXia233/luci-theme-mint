@@ -86,6 +86,10 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   // Mint dashboard only when its menu entry is installed.
   assert.match(header, /dispatcher\.build_url\('admin\/status\/overview'\)/);
   assert.match(header, /data-mz-brand="1"/);
+  // Wallpaper shortcut (and palette entry, keyed on #vt-look) renders only
+  // when the optional luci-app-mint-wallpaper menu file is installed.
+  assert.match(header, /stat\('\/usr\/share\/luci\/menu\.d\/luci-app-mint-wallpaper\.json'\)/);
+  assert.match(header, /\{% if \(hasWallpaperApp\): %\}\s*<a class="vt-icon-btn" id="vt-look"/);
   const menuJs = read('theme/htdocs/luci-static/resources/menu-mint.js');
   assert.match(menuJs, /syncBrandLink\(\)/);
   assert.match(menuJs, /a\.vt-rail-link\[href\$="\/admin\/dashboard"\]/);

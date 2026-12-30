@@ -84,6 +84,14 @@
 		const stL = stat('/www' + media + '/css/mint-login.min.css');
 		hasLoginCss = !!(stL && stL.type == 'file');
 	} catch (e) {}
+	/* The wallpaper shortcut and palette entry target a route registered by
+	   the optional luci-app-mint-wallpaper package; only render it when that
+	   app actually installed its menu file. */
+	let hasWallpaperApp = false;
+	try {
+		const stW = stat('/usr/share/luci/menu.d/luci-app-mint-wallpaper.json');
+		hasWallpaperApp = !!(stW && stW.type == 'file');
+	} catch (e) {}
 	const pageKey = join('-', length(ctx.request_path) ? ctx.request_path : ctx.path);
 -%}
 
@@ -521,9 +529,11 @@
 					<button type="button" class="vt-icon-btn" id="vt-theme" data-theme-pref="system" aria-label="{{ entityencode(_('Switch color scheme'), true) }}" title="{{ entityencode(_('Switch color scheme'), true) }}">
 						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="vt-fill"/></svg>
 					</button>
+					{% if (hasWallpaperApp): %}
 					<a class="vt-icon-btn" id="vt-look" href="{{ dispatcher.build_url('admin/system/mint-wallpaper') }}" aria-label="{{ entityencode(_('Wallpaper settings'), true) }}" title="{{ entityencode(_('Wallpaper settings'), true) }}">
 						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.26 5.01L10.51 2.62A9.5 9.5 0 0 1 13.49 2.62L13.74 5.01A7.2 7.2 0 0 1 15.71 5.83L17.58 4.31A9.5 9.5 0 0 1 19.69 6.42L18.17 8.29A7.2 7.2 0 0 1 18.99 10.26L21.38 10.51A9.5 9.5 0 0 1 21.38 13.49L18.99 13.74A7.2 7.2 0 0 1 18.17 15.71L19.69 17.58A9.5 9.5 0 0 1 17.58 19.69L15.71 18.17A7.2 7.2 0 0 1 13.74 18.99L13.49 21.38A9.5 9.5 0 0 1 10.51 21.38L10.26 18.99A7.2 7.2 0 0 1 8.29 18.17L6.42 19.69A9.5 9.5 0 0 1 4.31 17.58L5.83 15.71A7.2 7.2 0 0 1 5.01 13.74L2.62 13.49A9.5 9.5 0 0 1 2.62 10.51L5.01 10.26A7.2 7.2 0 0 1 5.83 8.29L4.31 6.42A9.5 9.5 0 0 1 6.42 4.31L8.29 5.83A7.2 7.2 0 0 1 10.26 5.01Z"/><circle cx="12" cy="12" r="3"/></svg>
 					</a>
+					{% endif %}
 					<a class="vt-icon-btn" href="{{ dispatcher.build_url('admin/logout') }}" id="mz-logout" aria-label="{{ entityencode(_('Log out'), true) }}" title="{{ entityencode(_('Log out'), true) }}">
 						<svg class="vt-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>
 					</a>
