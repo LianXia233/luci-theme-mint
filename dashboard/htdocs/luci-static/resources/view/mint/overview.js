@@ -901,7 +901,7 @@ return view.extend(Object.assign({
 
 	loadAliases: function() {
 		var self = this;
-		return L.resolveDefault(callUciGet('mintdashboard'), {}).then(function(values) {
+		return L.resolveDefault(callUciGet('mintdash'), {}).then(function(values) {
 			var list = (values && typeof values === 'object') ? Object.keys(values).map(function(k) { return values[k]; }) : [];
 			var of = function(t) { return list.filter(function(s) { return s && s['.type'] === t; }); };
 			self.aliases = names.aliasMap(of('client').slice(0, names.ALIAS_MAX + 1));

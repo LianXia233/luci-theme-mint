@@ -114,7 +114,7 @@ mint_wp_test() {
 		ffd8ff*) [ "$size" -ge 3072 ] && kind="JPEG" ;;
 		89504e470d0a1a0a*) [ "$size" -ge 3072 ] && kind="PNG" ;;
 		474946383*) [ "$size" -ge 3072 ] && kind="GIF" ;;
-		52494646*) [ "$size" -ge 3072 ] && kind="WEBP" ;;
+		52494646????????57454250*) [ "$size" -ge 3072 ] && kind="WEBP" ;;
 	esac
 	rm -f "$tmp"
 	if [ -n "$kind" ]; then
@@ -157,7 +157,7 @@ mint_wp_import_url() {
 		ffd8ff*) [ "$size" -ge 3072 ] && ext="jpg" ;;
 		89504e470d0a1a0a*) [ "$size" -ge 3072 ] && ext="png" ;;
 		474946383*) [ "$size" -ge 3072 ] && ext="gif" ;;
-		52494646*) [ "$size" -ge 3072 ] && ext="webp" ;;
+		52494646????????57454250*) [ "$size" -ge 3072 ] && ext="webp" ;;
 	esac
 	if [ -z "$ext" ]; then
 		rm -f "$tmp"
@@ -433,7 +433,7 @@ mint_wp_import_tmp() {
 	sig=$(head -c 16 "$src" 2>/dev/null | hexdump -v -e '/1 "%02x"' 2>/dev/null)
 	[ -n "$sig" ] || sig=$(head -c 16 "$src" 2>/dev/null | od -An -tx1 | tr -d ' \n')
 	case "$sig" in
-		ffd8ff*|89504e470d0a1a0a*|47494638*|52494646*) : ;;
+		ffd8ff*|89504e470d0a1a0a*|47494638*|52494646????????57454250*) : ;;
 		*) rm -f "$src"; echo '{"error":"Not a valid JPG, PNG, GIF or WEBP image"}'; return ;;
 	esac
 	mkdir -p "$WP_DIR"

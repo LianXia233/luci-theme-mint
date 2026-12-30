@@ -49,11 +49,8 @@ img_ext() {
 		ffd8ff*) echo "jpg"; return 0 ;;
 		89504e470d0a1a0a*) echo "png"; return 0 ;;
 		474946383*) echo "gif"; return 0 ;;
-		5249464657*) echo "webp"; return 0 ;;
-	esac
-	# Some RIFF webp variants differ at byte 4-8 spacing; check WEBP at offset 8
-	case "$sig" in
-		52494646*57454250) echo "webp"; return 0 ;;
+		# RIFF<4-byte size>WEBP...: "WEBP" sits at byte offset 8 (hex 17-24)
+		52494646????????57454250*) echo "webp"; return 0 ;;
 	esac
 	return 1
 }
