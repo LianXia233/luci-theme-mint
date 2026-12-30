@@ -1,14 +1,14 @@
 /*
- * mint - Vantage dashboard Mint skin (refactored & beautified for Mint shell)
+ * mint - Mint dashboard Mint skin (refactored & beautified for Mint shell)
  * Copyright (C) 2026 LianXia233
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * Scope: Vantage's dashboard view (luci-app-vantage, .vt-app) running INSIDE
- * Mint's native shell (menu-mint.js, Mint header/sidebar/topbar). No Vantage
+ * Scope: Mint's dashboard view (luci-app-mint-dashboard, .vt-app) running INSIDE
+ * Mint's native shell (menu-mint.js, Mint header/sidebar/topbar). No Mint
  * theme shell, fonts or palette files are involved.
  *
  * Cascade notes:
- *  - Vantage loads app.css through document.adoptedStyleSheets, which sits
+ *  - Mint loads app.css through document.adoptedStyleSheets, which sits
  *    AFTER ordinary <link> sheets in the cascade. Every structural override
  *    below therefore carries `html body .vt-app` specificity so it wins
  *    over `.vt-app ...` rules inside app.css.
@@ -113,7 +113,7 @@ html[data-theme="dark"] {
 
 /* ------------------------------------------ 2. outer Mint view wrapper */
 
-/* On pages hosting the Vantage dashboard (admin/dashboard, firewall
+/* On pages hosting the Mint dashboard (admin/dashboard, firewall
    overview), let the dashboard's own Mint glass tiles be the visual cards
    instead of nesting a second card grid inside Mint's single-sheet frame.
    backdrop-filter is explicitly cleared so position:fixed drawers anchor
@@ -463,7 +463,7 @@ html[data-theme="dark"] body .vt-app .vt-node {
 
 
 /* ================================================ 8. MINT GRID FLOW OVERRIDE
- * Replaces Vantage's absolute column-flow slot positioning (which left large
+ * Replaces Mint's absolute column-flow slot positioning (which left large
  * voids under shorter columns and tall stretched tiles) with a clean CSS Grid.
  * Scoped to non-editing view so Customize drag handles keep working normally.
  * grid.js appends cells in layout order on every pass, so DOM order here

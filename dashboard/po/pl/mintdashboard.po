@@ -1,0 +1,3958 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-mint-dashboard\n"
+"PO-Revision-Date: 2026-12-25 17:30+0100\n"
+"Last-Translator: Payti\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d IPv4 port map"
+msgid_plural "%d IPv4 port maps"
+msgstr[0] "%d mapowanie portu IPv4"
+msgstr[1] "%d mapowania portów IPv4"
+msgstr[2] "%d mapowań portów IPv4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%d MHz (%d–%d MHz)"
+msgstr "%d MHz (%d–%d MHz)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d SSID broadcasting"
+msgid_plural "%d SSIDs broadcasting"
+msgstr[0] "Rozgłasza %d SSID"
+msgstr[1] "Rozgłasza %d SSID"
+msgstr[2] "Rozgłasza %d SSID"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d SSID broadcasting, %d idle"
+msgid_plural "%d SSIDs broadcasting, %d idle"
+msgstr[0] "Rozgłasza %d SSID, %d bezczynny"
+msgstr[1] "Rozgłasza %d SSID, %d bezczynne"
+msgstr[2] "Rozgłasza %d SSID, %d bezczynnych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d SSID on air"
+msgid_plural "%d SSIDs on air"
+msgstr[0] "%d SSID w eterze"
+msgstr[1] "%d SSID w eterze"
+msgstr[2] "%d SSID w eterze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d SSID · %d idle"
+msgid_plural "%d SSIDs · %d idle"
+msgstr[0] "%d SSID · %d bezczynny"
+msgstr[1] "%d SSID · %d bezczynne"
+msgstr[2] "%d SSID · %d bezczynnych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "%d change of access point"
+msgid_plural "%d changes of access point"
+msgstr[0] "%d zmiana punktu dostępowego"
+msgstr[1] "%d zmiany punktu dostępowego"
+msgstr[2] "%d zmian punktu dostępowego"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "%d change of access point during a gap, in no room"
+msgid_plural "%d changes of access point during gaps, in no room"
+msgstr[0] "%d zmiana punktu dostępowego w przerwie pomiaru, bez przypisania do pomieszczenia"
+msgstr[1] "%d zmiany punktu dostępowego w przerwach pomiaru, bez przypisania do pomieszczenia"
+msgstr[2] "%d zmian punktu dostępowego w przerwach pomiaru, bez przypisania do pomieszczenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d clients"
+msgstr "%d klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%d connected"
+msgstr "Połączono %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d connection offloaded to hardware may be missing"
+msgid_plural "%d connections offloaded to hardware may be missing"
+msgstr[0] "Może brakować %d połączenia odciążonego sprzętowo"
+msgstr[1] "Może brakować %d połączeń odciążonych sprzętowo"
+msgstr[2] "Może brakować %d połączeń odciążonych sprzętowo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] "%d dzień temu"
+msgstr[1] "%d dni temu"
+msgstr[2] "%d dni temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d devices"
+msgstr "%d urządzeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "%d gap"
+msgid_plural "%d gaps"
+msgstr[0] "%d przerwa w pomiarze"
+msgstr[1] "%d przerwy w pomiarze"
+msgstr[2] "%d przerw w pomiarze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "%d h ago"
+msgstr "%d godz. temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d local Wi-Fi clients"
+msgstr "%d lokalnych klientów Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d measured client is above %s"
+msgid_plural "%d measured clients are above %s"
+msgstr[0] "%d zmierzony klient jest powyżej %s"
+msgstr[1] "%d zmierzonych klientów jest powyżej %s"
+msgstr[2] "%d zmierzonych klientów jest powyżej %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgctxt "mintdashboard"
+msgid "%d min"
+msgstr "%d min"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgctxt "mintdashboard"
+msgid "%d min ago"
+msgstr "%d min temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "%d miesiąc temu"
+msgstr[1] "%d miesiące temu"
+msgstr[2] "%d miesięcy temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%d of %d"
+msgstr "%d z %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%d of %d columns"
+msgstr "%d z %d kolumn"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d of %d connected"
+msgstr "Połączono %d z %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d older devices (Wi-Fi 4 or earlier) slow airtime"
+msgstr "%d starszych urządzeń (Wi-Fi 4 lub starszych) spowalnia czas antenowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%d on this router, %d into your network"
+msgstr "%d na tym routerze, %d do Twojej sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d or more IPv4 port map"
+msgid_plural "%d or more IPv4 port maps"
+msgstr[0] "%d lub więcej mapowanie portu IPv4"
+msgstr[1] "%d lub więcej mapowania portów IPv4"
+msgstr[2] "%d lub więcej mapowań portów IPv4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d peers"
+msgstr "%d peerów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d radio down"
+msgid_plural "%d radios down"
+msgstr[0] "%d radio nieaktywne"
+msgstr[1] "%d radia nieaktywne"
+msgstr[2] "%d radioodbiorników nieaktywnych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d radio off"
+msgid_plural "%d radios off"
+msgstr[0] "%d radio wyłączone"
+msgstr[1] "%d radia wyłączone"
+msgstr[2] "%d radioodbiorników wyłączonych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d radio up"
+msgid_plural "%d radios up"
+msgstr[0] "%d radio aktywne"
+msgstr[1] "%d radia aktywne"
+msgstr[2] "%d radioodbiorników aktywnych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d radios"
+msgstr "%d radioodbiorników"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "%d reading"
+msgid_plural "%d readings"
+msgstr[0] "%d odczyt"
+msgstr[1] "%d odczyty"
+msgstr[2] "%d odczytów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgctxt "mintdashboard"
+msgid "%d s"
+msgstr "%d s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgctxt "mintdashboard"
+msgid "%d s ago"
+msgstr "%d s temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%d things need attention"
+msgstr "%d elementów wymaga uwagi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%d weak"
+msgstr "%d słabych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%d wired"
+msgstr "%d przewodowych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] "%d rok temu"
+msgstr[1] "%d lata temu"
+msgstr[2] "%d lat temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%d–%d MHz of the %d–%d MHz band"
+msgstr "%d–%d MHz pasma %d–%d MHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s (%s) is disabled"
+msgstr "%s (%s) jest wyłączony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s (%s) is enabled but not up"
+msgstr "%s (%s) jest włączony, ale nieaktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s (IPv%d)"
+msgstr "%s (IPv%d)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "%s (TKIP allowed)"
+msgstr "%s (dozwolone TKIP)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s (new this session)"
+msgstr "%s (nowy w tej sesji)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s (not available)"
+msgstr "%s (niedostępny)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "%s Gbit/s"
+msgstr "%s Gbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s IPv4"
+msgstr "%s IPv4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s IPv6"
+msgstr "%s IPv6"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s MHz"
+msgstr "%s MHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "%s Mbit/s"
+msgstr "%s Mbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s UTC"
+msgstr "%s UTC"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s accepts every connection"
+msgstr "%s akceptuje każde połączenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s ago"
+msgstr "%s temu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s allows traffic into %s"
+msgstr "%s zezwala na ruch do %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s at %s; below %s roaming and throughput suffer"
+msgstr "%s przy %s; poniżej %s roaming i przepustowość ucierpią"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "%s available"
+msgstr "Dostępne: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s dB"
+msgstr "%s dB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s dBm"
+msgstr "%s dBm"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "%s device"
+msgstr "Urządzenie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s device on a newer radio; uses more airtime per byte"
+msgstr "Urządzenie %s na nowszym radiu; zużywa więcej czasu antenowego na bajt"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s error"
+msgid_plural "%s errors"
+msgstr[0] "%s błąd"
+msgstr[1] "%s błędy"
+msgstr[2] "%s błędów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s experience"
+msgstr "Jakość: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s free"
+msgstr "Wolne: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s free on the root filesystem (%s used)"
+msgstr "Wolne %s w głównym systemie plików (użyte: %s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s has no carrier: cable unplugged or switch port down"
+msgstr "%s nie ma sygnału nośnego: kabel odłączony lub port switcha wyłączony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s hidden"
+msgstr "%s ukryty"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s in %s"
+msgstr "%s w %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s in · %s out"
+msgstr "%s wej. · %s wyj."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s is disabled"
+msgstr "%s jest wyłączony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s is forwarded into %s"
+msgstr "%s jest przekierowywany do %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s is in no zone and accepts every connection"
+msgstr "%s nie znajduje się w żadnej strefie i akceptuje każde połączenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s is narrower"
+msgstr "%s jest węższy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s is not up"
+msgstr "%s jest nieaktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s is running"
+msgstr "%s działa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%s is shared by %d devices (a switch or another access point behind it); its %s link is not theirs"
+msgstr "%s jest współdzielony przez %d urządzeń (switch lub inny punkt dostępowy za nim); jego łącze %s nie należy wyłącznie do nich"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%s is shared by %d devices behind the switch"
+msgstr "%s jest współdzielony przez %d urządzeń za switchem"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s is stopped"
+msgstr "%s jest zatrzymany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s is wider"
+msgstr "%s jest szerszy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s lets the internet into %s"
+msgstr "%s wpuszcza internet do %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s link"
+msgstr "Łącze %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "%s link observed on a %s radio"
+msgstr "Zaobserwowano łącze %s na radiu %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "%s may open the router's admin"
+msgstr "%s może otwierać panel administracyjny routera"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%s more address"
+msgid_plural "%s more addresses"
+msgstr[0] "jeszcze %s adres"
+msgstr[1] "jeszcze %s adresy"
+msgstr[2] "jeszcze %s adresów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s moved"
+msgstr "Przeniesiono %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s moved down"
+msgstr "%s przeniesiono w dół"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s moved left"
+msgstr "%s przeniesiono w lewo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s moved right"
+msgstr "%s przeniesiono w prawo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s moved up"
+msgstr "%s przeniesiono w górę"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s ms"
+msgstr "%s ms"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s negotiated half duplex; check the cable and switch port"
+msgstr "%s negocjował półdupleks; sprawdź kabel i port switcha"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s negotiated only %d Mbit/s; a cable pair or port may be faulty"
+msgstr "%s wynegocjował tylko %d Mbit/s; para kabli lub port mogą być uszkodzone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s of %s"
+msgstr "%s z %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s of %s available (%s in use)"
+msgstr "Dostępne %s z %s (używane: %s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s of frames fail"
+msgstr "Współczynnik utraty ramek: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s of frames to the device fail"
+msgstr "Ramki do urządzenia ulegające awarii: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s of frames to the device fail; interference likely"
+msgstr "Ramki do urządzenia ulegające awarii: %s, prawdopodobne zakłócenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s of new IPv4 connections"
+msgstr "%s nowych połączeń IPv4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s of new IPv4 connections · %s of new IPv6 connections"
+msgstr "%s nowych połączeń IPv4 · %s nowych połączeń IPv6"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s of new IPv6 connections"
+msgstr "%s nowych połączeń IPv6"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s of new connections"
+msgstr "%s nowych połączeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s over %d core"
+msgid_plural "%s over %d cores"
+msgstr[0] "%s na %d rdzeniu"
+msgstr[1] "%s na %d rdzeniach"
+msgstr[2] "%s na %d rdzeniach"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s peer"
+msgid_plural "%s peers"
+msgstr[0] "%s peer"
+msgstr[1] "%s peery"
+msgstr[2] "%s peerów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "%s radio"
+msgstr "Radio %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%s reports these as addresses of its own too: %s"
+msgstr "%s zgłasza również te adresy jako własne: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s sent · %s retried · %s failed"
+msgstr "Wysłano %s · ponowiono %s · nieudane %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s sent · %s retries · %s failed"
+msgstr "Wysłano %s · ponowienia %s · nieudane %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "%s shown"
+msgstr "%s wyświetlony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s up"
+msgstr "%s aktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s up at %s"
+msgstr "%s aktywny przy %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s used"
+msgstr "Używane: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s used of %s"
+msgstr "Użyto %s z %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "%s · %d devices"
+msgstr "%s · %d urządzeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s · %s"
+msgstr "%s · %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "%s · channel %d · %d MHz"
+msgstr "%s · kanał %d · %d MHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s · check cable"
+msgstr "%s · sprawdź kabel"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s · slow link"
+msgstr "%s · wolne łącze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "%s, reported by %s"
+msgstr "%s, zgłoszone przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "%s/s"
+msgstr "%s/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "%s: no carrier"
+msgstr "%s: brak nośnej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "(configured %d dBm, limited by regulatory rules)"
+msgstr "(skonfigurowano %d dBm, ograniczone przepisami prawa)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "(hidden)"
+msgstr "(ukryte)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "+%d more"
+msgstr "+%d więcej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "1 client"
+msgstr "1 klient"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "1 connected"
+msgstr "Połączono 1"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "1 device"
+msgstr "1 urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "1 local Wi-Fi client"
+msgstr "1 lokalny klient Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "1 older device (Wi-Fi 4 or earlier) slows airtime"
+msgstr "1 starsze urządzenie (Wi-Fi 4 lub starsze) spowalnia czas antenowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "1 peer"
+msgstr "1 peer"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "1 radio"
+msgstr "1 radio"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "1 thing needs attention"
+msgstr "1 element wymaga uwagi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "1 wired"
+msgstr "1 przewodowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "2.4 GHz"
+msgstr "2,4 GHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "3D printer"
+msgstr "Drukarka 3D"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "5 GHz"
+msgstr "5 GHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "5 GHz not observed here"
+msgstr "Nie zaobserwowano tu pasma 5 GHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "6 GHz"
+msgstr "6 GHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "60 GHz"
+msgstr "60 GHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "A device leaves this list about five minutes after it was last heard"
+msgstr "Urządzenie znika z tej listy po ok. 5 minutach od ostatniej aktywności"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "A station: how long it has been connected. A wired device: when it was last heard."
+msgstr "Stacja Wi-Fi: czas połączenia. Urządzenie przewodowe: kiedy było ostatnio słyszane."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "A walk test with %s is not finished."
+msgstr "Test z urządzeniem %s nie został zakończony."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Access point"
+msgstr "Punkt dostępowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Access points"
+msgstr "Punkty dostępowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Active"
+msgstr "Aktywne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Active connections"
+msgstr "Aktywne połączenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Add"
+msgstr "Dodaj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Address type"
+msgstr "Typ adresu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Addresses"
+msgstr "Adresy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "After a crash"
+msgstr "Po awarii"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Air conditioner"
+msgstr "Klimatyzator"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Airtime"
+msgstr "Czas antenowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgctxt "mintdashboard"
+msgid "Alias"
+msgstr "Alias"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "All"
+msgstr "Wszystkie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Allowed IPs: %s"
+msgstr "Dozwolone IP: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Also reported by %s"
+msgstr "Zgłaszane też przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Another node of this mesh, not a client"
+msgstr "Inny węzeł sieci mesh, nie klient"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Another program resets the connection counters (nlbwmon?): too low"
+msgstr "Inny program zeruje liczniki połączeń (nlbwmon?): wartości są zaniżone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Another room"
+msgstr "Inne pomieszczenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Any zone"
+msgstr "Dowolna strefa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Anything on the internet can reach that network. Remove the forwarding unless you mean it."
+msgstr "Cokolwiek z internetu może dotrzeć do tej sieci. Usuń przekierowanie, chyba że jest celowe."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Ascending, reverse order"
+msgstr "Rosnąco, odwróć kolejność"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "At least %d moves between paired access points in the last 5 minutes"
+msgstr "Co najmniej %d przełączeń między sparowanymi punktami dostępowymi w ciągu ostatnich 5 minut"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "At least %d moves between paired access points in the last 5 minutes."
+msgstr "Co najmniej %d przełączeń między sparowanymi punktami dostępowymi w ciągu ostatnich 5 minut."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Automatic"
+msgstr "Automatycznie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "B"
+msgstr "B"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "B/s"
+msgstr "B/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "BSSID"
+msgstr "BSSID"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Back to the client"
+msgstr "Wróć do klienta"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Bathroom"
+msgstr "Łazienka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Bedroom"
+msgstr "Sypialnia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Behind %s, its port %s"
+msgstr "Za %s, jego port %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Built locally from what this page already knows. Excludes addresses, SSIDs, names, error details and provider text; data hidden by permissions is marked unavailable."
+msgstr "Wygenerowano lokalnie z danych już załadowanych na tej stronie. Pomija adresy, SSID, nazwy, szczegóły błędów i teksty dostawców; dane ukryte przez uprawnienia są oznaczone jako niedostępne."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Busiest radio: %s of Wi-Fi traffic"
+msgstr "Najbardziej obciążone radio: %s ruchu Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Busy share of each CPU core"
+msgstr "Wykorzystanie każdego rdzenia procesora"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Busy · load %s"
+msgstr "Zajęty · obciążenie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Busy; load %s on %d core; see the busiest processes"
+msgid_plural "Busy; load %s on %d cores; see the busiest processes"
+msgstr[0] "Zajęty; obciążenie %s na %d rdzeniu; zobacz najaktywniejsze procesy"
+msgstr[1] "Zajęty; obciążenie %s na %d rdzeniach; zobacz najaktywniejsze procesy"
+msgstr[2] "Zajęty; obciążenie %s na %d rdzeniach; zobacz najaktywniejsze procesy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "By network"
+msgstr "Według sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "CPU"
+msgstr "CPU"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "Cache (reclaimable)"
+msgstr "Pamięć podręczna (odzyskiwalna)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Calls itself %s"
+msgstr "Zgłasza się jako %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Can't tell right now: the port maps could not be read."
+msgstr "Nie można teraz sprawdzić: nie udało się odczytać mapowań portów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Capabilities"
+msgstr "Możliwości"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Car"
+msgstr "Samochód"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Carrier"
+msgstr "Nośna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Carry this client through your home with this page open on it. Tap a room as you enter it and stay for about half a minute."
+msgstr "Przejdź po domu z tym urządzeniem, pozostawiając tę stronę otwartą. Po wejściu do pomieszczenia stuknij jego nazwę i zostań w nim przez około pół minuty."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Cause"
+msgstr "Przyczyna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Centre frequency"
+msgstr "Częstotliwość środkowa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Ch %d"
+msgstr "Kanał %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Ch %d · %d MHz"
+msgstr "Kanał %d · %d MHz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Channel"
+msgstr "Kanał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Channel width"
+msgstr "Szerokość kanału"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Channel —"
+msgstr "Kanał —"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Check which devices can reach the source zone before allowing traffic between these zones."
+msgstr "Sprawdź, jakie urządzenia mają dostęp do strefy źródłowej, zanim zezwolisz na ruch między tymi strefami."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "Clear filter"
+msgstr "Wyczyść filtr"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Client list incomplete"
+msgstr "Lista klientów niekompletna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Clients"
+msgstr "Klienci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Clients on this radio"
+msgstr "Klienci na tym radiu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Close"
+msgstr "Zamknij"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Collisions: %s"
+msgstr "Kolizje: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Compact, one line each"
+msgstr "Kompaktowa, po jednym wierszu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Configured gateway"
+msgstr "Skonfigurowana brama"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Configured metric"
+msgstr "Skonfigurowana metryka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Connected"
+msgstr "Połączono"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Connected after you opened this page"
+msgstr "Połączono po otwarciu tej strony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Connected for"
+msgstr "Czas połączenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Connected to %s, a paired access point: signal, link rates and traffic as it reports them."
+msgstr "Połączono z %s (sparowanym punktem dostępowym): sygnał, prędkości łącza i ruch wg jego raportu."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Connection"
+msgstr "Połączenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Connection accounting is off on this router: per-device traffic counts nothing"
+msgstr "Zliczanie połączeń jest wyłączone na tym routerze: ruch per urządzenie nie jest mierzony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Connection share"
+msgstr "Udział połączeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Copied"
+msgstr "Skopiowano"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Copy summary"
+msgstr "Kopiuj podsumowanie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Core %d: %s"
+msgstr "Rdzeń %d: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Could not load the walk test."
+msgstr "Nie udało się wczytać testu zasięgu."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Could not read the firewall configuration"
+msgstr "Nie udało się odczytać konfiguracji zapory sieciowej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Could not save the name (no permission or the device refused it)."
+msgstr "Nie udało się zapisać nazwy (brak uprawnień lub urządzenie odmówiło)."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Could not save this for every browser. Try again."
+msgstr "Nie udało się zapisać dla wszystkich przeglądarek. Spróbuj ponownie."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Could not save this."
+msgstr "Nie udało się zapisać."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Counted by %s on its port %s"
+msgstr "Zliczane przez %s na jego porcie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Counters since boot"
+msgstr "Liczniki od uruchomienia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Country"
+msgstr "Kraj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Custom rule files are configured (%s); rules in them are not listed here."
+msgstr "Skonfigurowano niestandardowe pliki reguł (%s); reguły w nich zawarte nie są tutaj wymienione."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Customize"
+msgstr "Dostosuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Customize the dashboard"
+msgstr "Dostosuj pulpit"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "DHCP"
+msgstr "DHCP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "DHCP hostname"
+msgstr "Nazwa hosta DHCP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "DNS"
+msgstr "DNS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "DNS %s"
+msgstr "DNS %s"
+
+#: luci-app-mint-dashboard/root/usr/share/luci/menu.d/zz-luci-app-mint-dashboard.json
+msgid "Dashboard"
+msgstr "Pulpit"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Degraded"
+msgstr "Ograniczone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Descending, reverse order"
+msgstr "Malejąco, odwróć kolejność"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Device"
+msgstr "Urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Device details"
+msgstr "Szczegóły urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Device name"
+msgstr "Nazwa urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Device type"
+msgstr "Typ urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Devices on the Ethernet ports appear here once they send traffic; quiet ones leave the list after about five minutes."
+msgstr "Urządzenia na portach Ethernet pojawiają się tutaj po wysłaniu ruchu; nieaktywne znikają po ok. 5 minutach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Devices on this port"
+msgstr "Urządzenia na tym porcie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Did not answer in time"
+msgstr "Nie odpowiedział na czas"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Disabled"
+msgstr "Wyłączone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Discard"
+msgstr "Odrzuć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Discard it"
+msgstr "Odrzuć test"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Disconnected %s; shown from the last sample."
+msgstr "Rozłączono %s; pokazano z ostatniej próbki."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Don't warn about its signal"
+msgstr "Nie ostrzegaj o jego sygnale"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgctxt "mintdashboard"
+msgid "Done"
+msgstr "Gotowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Down"
+msgstr "Offline"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Download"
+msgstr "Pobieranie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Download (to clients)"
+msgstr "Pobieranie (do klientów)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Downloaded"
+msgstr "Pobrane"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Done saves it for medium screens in every browser."
+msgstr "Przeciągnij kafelek za uchwyt lub użyj przycisków. Gotowe zapisuje układ dla średnich ekranów we wszystkich przeglądarkach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Done saves it for narrow screens in every browser."
+msgstr "Przeciągnij kafelek za uchwyt lub użyj przycisków. Gotowe zapisuje układ dla wąskich ekranów we wszystkich przeglądarkach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Done saves it for wide screens in every browser."
+msgstr "Przeciągnij kafelek za uchwyt lub użyj przycisków. Gotowe zapisuje układ dla szerokich ekranów we wszystkich przeglądarkach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Saved in this browser for medium screens."
+msgstr "Przeciągnij kafel za uchwyt lub użyj przycisków. Zapisano w tej przeglądarce dla średnich ekranów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Saved in this browser for narrow screens."
+msgstr "Przeciągnij kafel za uchwyt lub użyj przycisków. Zapisano w tej przeglądarce dla węższych ekranów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag a tile by its handle or use its buttons. Saved in this browser for wide screens."
+msgstr "Przeciągnij kafel za uchwyt lub użyj przycisków. Zapisano w tej przeglądarce dla szerokich ekranów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Drag to move"
+msgstr "Przeciągnij, aby przenieść"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Dropped"
+msgstr "Porzucone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Dropped: %s in · %s out"
+msgstr "Porzucone: %s wej. · %s wyj."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "E-reader"
+msgstr "Czytnik e-booków"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Edit"
+msgstr "Edytuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "Enhanced Open (OWE)"
+msgstr "Enhanced Open (OWE)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Error"
+msgstr "Błąd"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Errors: %s in · %s out"
+msgstr "Błędy: %s wej. · %s wyj."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Every client here is set not to warn about its signal"
+msgstr "Dla każdego klienta wyłączono ostrzeżenia o sygnale"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Everything looks healthy"
+msgstr "Wszystko wygląda dobrze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "Excellent"
+msgstr "Doskonały"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Experience"
+msgstr "Jakość"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Expires in %s"
+msgstr "Wygasa za %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Export as JSON"
+msgstr "Eksportuj jako JSON"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "External port %s"
+msgstr "Port zewnętrzny %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Failed"
+msgstr "Awaria"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "Fair"
+msgstr "Dostateczny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Fair signal"
+msgstr "Dostateczny sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Fair signal %s; lower rates at range"
+msgstr "Dostateczny sygnał %s; niższe prędkości na większą odległość"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Filter by name, address, SSID, port…"
+msgstr "Filtruj wg nazwy, adresu, SSID, portu…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Filter by name, address, SSID…"
+msgstr "Filtruj wg nazwy, adresu, SSID…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Filter by name, address, port…"
+msgstr "Filtruj wg nazwy, adresu, portu…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Filter clients"
+msgstr "Filtruj klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Finish"
+msgstr "Zakończ"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Firmware"
+msgstr "Oprogramowanie układowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Firmware built"
+msgstr "Data kompilacji"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Forwarding %s to %s"
+msgstr "Przekierowanie z %s do %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Forwarding is accepted by default"
+msgstr "Przekierowanie jest domyślnie akceptowane"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Frames to device"
+msgstr "Ramki do urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgctxt "mintdashboard"
+msgid "Free"
+msgstr "Wolne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "From another package: %s"
+msgstr "Z innego pakietu: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "From device"
+msgstr "Od urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "From device: %s"
+msgstr "Od urządzenia: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "From network"
+msgstr "Z sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "From part of the connection table: reading all of it took too long"
+msgstr "Z części tabeli połączeń: odczyt całości trwał zbyt długo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "From the firewall configuration. Ports opened by UPnP or by custom rule files are not shown."
+msgstr "Z konfiguracji zapory sieciowej. Porty otwarte przez UPnP lub niestandardowe pliki reguł nie są pokazywane."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgctxt "mintdashboard"
+msgid "Full"
+msgstr "Pełna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "GB/s"
+msgstr "GB/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Gateway"
+msgstr "Brama"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Gateway %s"
+msgstr "Brama %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "Gbit/s"
+msgstr "Gbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "General Settings"
+msgstr "Ustawienia ogólne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Generation"
+msgstr "Generacja"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "GiB"
+msgstr "GiB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Globally unique"
+msgstr "Globalnie unikalny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Globally unique · %s"
+msgstr "Globalnie unikalny · %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Go to it"
+msgstr "Przejdź do testu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "Good"
+msgstr "Dobry"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Good signal"
+msgstr "Dobry sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Good signal %s"
+msgstr "Dobry sygnał %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Grey: no reading. %s."
+msgstr "Szary oznacza brak odczytu. %s."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Grid"
+msgstr "Siatka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "HTTP (port 80)"
+msgstr "HTTP (port 80)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "HTTPS (port 443)"
+msgstr "HTTPS (port 443)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Half duplex"
+msgstr "Półdupleks"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Hallway"
+msgstr "Korytarz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Handshake %s"
+msgstr "Uzgadnianie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Headphones"
+msgstr "Słuchawki"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Health checks"
+msgstr "Kontrola stanu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Healthy"
+msgstr "Sprawne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Hidden"
+msgstr "Ukryty"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Hide %s"
+msgstr "Ukryj %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Hide details for screenshots"
+msgstr "Ukryj szczegóły do zrzutów ekranu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Hide details for screenshots: cover names, addresses and SSIDs on the dashboard, not in the page header or the search"
+msgstr "Ukryj szczegóły do zrzutów ekranu: zasłania nazwy, adresy i SSID na pulpicie (bez nagłówka i wyszukiwarki)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Home Assistant"
+msgstr "Home Assistant"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Host key changed: pair again"
+msgstr "Klucz hosta uległ zmianie: sparuj ponownie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Humidifier"
+msgstr "Nawilżacz powietrza"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "IP addresses"
+msgstr "Adresy IP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "IPv4"
+msgstr "IPv4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "IPv4 weight %d"
+msgstr "Waga IPv4: %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "IPv6"
+msgstr "IPv6"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "IPv6 prefix"
+msgstr "Prefiks IPv6"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "IPv6 traffic on %s"
+msgstr "Ruch IPv6 na %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Icon"
+msgstr "Ikona"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Identity"
+msgstr "Tożsamość"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "In"
+msgstr "Wej."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "In no zone: the default policies apply."
+msgstr "Brak w strefie: obowiązują domyślne zasady."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "In the tunnel"
+msgstr "W tunelu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgctxt "mintdashboard"
+msgid "In use"
+msgstr "Używane"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Include the client's name and MAC address and the Wi-Fi names"
+msgstr "Uwzględnij nazwę i adres MAC klienta oraz nazwy sieci Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Inferred between paired access points over the last 30 minutes; this router’s own Wi-Fi is not included."
+msgstr "Wykryte między sparowanymi punktami dostępowymi z ostatnich 30 minut; własne Wi-Fi tego routera nie jest uwzględnione."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "Input"
+msgstr "Wejście"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Input on %s is set to accept"
+msgstr "Wejście na %s jest ustawione na akceptację"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Interface"
+msgstr "Interfejs"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Interface up for"
+msgstr "Interfejs włączony od"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Interfaces"
+msgstr "Interfejsy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Internet"
+msgstr "Internet"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Internet exposure is uncertain"
+msgstr "Ekspozycja na internet jest niepewna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Internet-facing: %s"
+msgstr "Od strony internetu: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Into your network"
+msgstr "Do Twojej sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "It accepts every port from any address, like a zone forwarding. Limit it to the ports and addresses you need."
+msgstr "Akceptuje każdy port z dowolnego adresu, jak przekierowanie strefowe. Ogranicz to do portów i adresów, których potrzebujesz."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "It forwards %s from any address on the internet to %s. The interface list could not be read, so this page cannot tell whether that is the router itself."
+msgstr "Przekierowuje %s z dowolnego adresu w internecie do %s. Nie udało się odczytać listy interfejsów, więc nie można ustalić, czy to sam router."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Its weak signal is left out of the warnings."
+msgstr "Jego słaby sygnał jest pomijany w ostrzeżeniach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Keep the screen on: while it is off there are no readings. A paired access point reports about every 10 seconds."
+msgstr "Pozostaw ekran włączony. Gdy ekran jest wyłączony, pomiary nie są wykonywane. Sparowany punkt dostępowy przesyła dane mniej więcej co 10 sekund."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Kernel"
+msgstr "Jądro"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Kernel %s"
+msgstr "Jądro %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Kernel bug"
+msgstr "Błąd jądra (BUG)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Kernel oops"
+msgstr "Awaria jądra (Oops)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Kernel panic"
+msgstr "Panika jądra (Panic)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "KiB"
+msgstr "KiB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Kind of client"
+msgstr "Typ klienta"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Kitchen"
+msgstr "Kuchnia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Last activity"
+msgstr "Ostatnia aktywność"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Last address"
+msgstr "Ostatni adres"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Last crash"
+msgstr "Ostatnia awaria"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Last crash: %s"
+msgstr "Ostatnia awaria: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Last heard"
+msgstr "Ostatnia aktywność"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Last report %s"
+msgstr "Ostatni raport %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Last seen"
+msgstr "Ostatnio widziany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Layout reset"
+msgstr "Reset układu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Left %s"
+msgstr "Rozłączono %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgctxt "mintdashboard"
+msgid "Legacy"
+msgstr "Starszy typ"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Link"
+msgstr "Łącze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Link rate"
+msgstr "Prędkość łącza"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Live"
+msgstr "Na żywo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Living room"
+msgstr "Salon"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Load"
+msgstr "Obciążenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Load %s on %d core"
+msgid_plural "Load %s on %d cores"
+msgstr[0] "Obciążenie %s na %d rdzeniu"
+msgstr[1] "Obciążenie %s na %d rdzeniach"
+msgstr[2] "Obciążenie %s na %d rdzeniach"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Load %s · %d core"
+msgid_plural "Load %s · %d cores"
+msgstr[0] "Obciążenie %s · %d rdzeń"
+msgstr[1] "Obciążenie %s · %d rdzenie"
+msgstr[2] "Obciążenie %s · %d rdzeni"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Load average"
+msgstr "Średnie obciążenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Load average over 1, 5 and 15 minutes"
+msgstr "Średnie obciążenie z 1, 5 i 15 minut"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Load avg %s"
+msgstr "Śr. obciążenie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Load balancer"
+msgstr "Równoważenie obciążenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Load balancing"
+msgstr "Równoważenie obciążenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Loading…"
+msgstr "Ładowanie…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Local diagnostics for bug reports"
+msgstr "Lokalna diagnostyka do zgłoszeń błędów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Local time"
+msgstr "Czas lokalny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Log in again to save this for every browser."
+msgstr "Zaloguj się ponownie, aby zapisać dla wszystkich przeglądarek."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Low link rate %s despite good signal; interference or an old device"
+msgstr "Niska prędkość łącza %s pomimo dobrego sygnału; zakłócenia lub stare urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Low link rate for its signal"
+msgstr "Niska prędkość łącza jak na ten sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "MAC"
+msgstr "MAC"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "MAC address"
+msgstr "Adres MAC"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "MB/s"
+msgstr "MB/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "MCS %d"
+msgstr "MCS %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Make %s narrower"
+msgstr "Zwęź %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Make %s wider"
+msgstr "Poszerz %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "Mbit/s"
+msgstr "Mbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Measuring over the next poll"
+msgstr "Pomiar w następnym cyklu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Measuring…"
+msgstr "Pomiary…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Media server"
+msgstr "Serwer multimediów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Memory"
+msgstr "Pamięć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Memory in use"
+msgstr "Używana pamięć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Mesh peer"
+msgstr "Węzeł mesh"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "MiB"
+msgstr "MiB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Mirrored"
+msgstr "Zlustrowane"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Mirrored, scale per direction"
+msgstr "Zlustrowane, skala osobno dla każdego kierunku"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Mode"
+msgstr "Tryb"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Model"
+msgstr "Model"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Move %s down"
+msgstr "Przenieś %s w dół"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Move %s left"
+msgstr "Przenieś %s w lewo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Move %s right"
+msgstr "Przenieś %s w prawo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Move %s up"
+msgstr "Przenieś %s w górę"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Move %s: drag, or use the arrow keys"
+msgstr "Przenieś %s: przeciągnij lub użyj strzałek"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "NAS"
+msgstr "NAS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Name"
+msgstr "Nazwa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Name contains invisible or control characters"
+msgstr "Nazwa zawiera niewidoczne lub sterujące znaki"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Name from"
+msgstr "Nazwa z"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Name from: %s"
+msgstr "Nazwa z: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Name is longer than %d characters"
+msgstr "Nazwa jest dłuższa niż %d znaków"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "Name must be text"
+msgstr "Nazwa musi być tekstem"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Name this device"
+msgstr "Nazwij to urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Name this port"
+msgstr "Nazwij ten port"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Named ports not reported right now:"
+msgstr "Nazwane porty obecnie niezgłaszane:"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Network"
+msgstr "Sieć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Network not known"
+msgstr "Sieć nieznana"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Network path"
+msgstr "Ścieżka sieciowa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Network path background"
+msgstr "Tło ścieżki sieciowej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Network switch"
+msgstr "Switch sieciowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Networks"
+msgstr "Sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Networks: %s"
+msgstr "Sieci: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "New"
+msgstr "Nowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "New walk"
+msgstr "Nowy test"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No Ethernet ports are reported right now."
+msgstr "Brak zgłoszonych portów Ethernet."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No IPv4 port maps right now."
+msgstr "Brak aktywnych mapowań portów IPv4."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "No SSIDs"
+msgstr "Brak SSID"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No WireGuard tunnel is reported right now."
+msgstr "Brak zgłoszonych tuneli WireGuard."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No clients"
+msgstr "Brak klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "No clients connected"
+msgstr "Brak połączonych klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No clients connected."
+msgstr "Brak połączonych klientów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "No clients in this view"
+msgstr "Brak klientów w tym widoku"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "No clients match “%s”"
+msgstr "Brak klientów pasujących do „%s”"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "No current report from this access point"
+msgstr "Brak bieżącego raportu z tego punktu dostępowego"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "No default route"
+msgstr "Brak trasy domyślnej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No device has a port to itself; traffic on a shared port is not counted per device."
+msgstr "Żadne urządzenie nie ma portu na wyłączność; ruch na porcie współdzielonym nie jest liczony per urządzenie."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "No devices heard on this port"
+msgstr "Brak wykrytych urządzeń na tym porcie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "No fresh report"
+msgstr "Brak aktualnego raportu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No handshake yet"
+msgstr "Brak uzgodnienia (handshake)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No interface with a route"
+msgstr "Brak interfejsu z trasą"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "No interface with a route is up."
+msgstr "Żaden interfejs z trasą nie jest aktywny."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "No internet-facing zone found"
+msgstr "Nie znaleziono strefy skierowanej do internetu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No link"
+msgstr "Brak łącza"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "No moves recorded in the last 30 minutes."
+msgstr "Brak zarejestrowanych przełączeń w ciągu ostatnich 30 minut."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No network interface with a route is up"
+msgstr "Żaden interfejs sieciowy z trasą nie jest aktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "No other interfaces are up"
+msgstr "Brak innych aktywnych interfejsów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No peers configured."
+msgstr "Brak skonfigurowanych peerów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No problems detected"
+msgstr "Nie wykryto problemów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No radios reported"
+msgstr "Nie zgłoszono radioodbiorników"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "No reading here"
+msgstr "Brak odczytu w tym miejscu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "No room marked yet."
+msgstr "Nie oznaczono jeszcze żadnego pomieszczenia."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "No rule or port forward opens anything; the warnings above say what does."
+msgstr "Żadna reguła ani przekierowanie portów niczego nie otwiera; powyższe ostrzeżenia mówią, co otwiera."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "No signal"
+msgstr "Brak sygnału"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No signal, link rate or delivery measurements"
+msgstr "Brak pomiarów sygnału, prędkości łącza lub dostarczania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No stations are associated right now"
+msgstr "Obecnie brak powiązanych stacji"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No traffic rates for the connected devices right now."
+msgstr "Brak danych o prędkości ruchu dla podłączonych urządzeń."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "No warnings asked for"
+msgstr "Ostrzeżenia wyłączone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "No wired devices heard"
+msgstr "Brak wykrytych urządzeń przewodowych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "No wireless networks configured."
+msgstr "Nie skonfigurowano sieci bezprzewodowych."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "No wireless radios are reported by this device."
+msgstr "Urządzenie nie zgłasza żadnych radioodbiorników."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "No zone masquerades, holds the uplink or is called wan, so this page cannot tell which side faces the internet. On an access point that is expected; on a router, check the zones below."
+msgstr "Żadna strefa nie wykonuje maskowania (masquerade), nie utrzymuje uplinku ani nie nazywa się wan, więc ta strona nie może określić, która strona jest zwrócona do internetu. W punkcie dostępowym jest to normalne; w routerze sprawdź poniższe strefy."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "No zones are configured."
+msgstr "Nie skonfigurowano żadnych stref."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Nobody is moving data right now."
+msgstr "W tej chwili nikt nie przesyła danych."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Noise"
+msgstr "Szum"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Noise / SNR"
+msgstr "Szum / SNR"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Noise floor"
+msgstr "Poziom szumów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "None"
+msgstr "Brak"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Not a station MAC address"
+msgstr "To nie jest adres MAC stacji"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not connected"
+msgstr "Nie połączono"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not connected right now. A wired device that stays quiet is forgotten after about five minutes."
+msgstr "Obecnie niepołączone. Nieaktywne urządzenie przewodowe znika po ok. 5 minutach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not copied"
+msgstr "Nie skopiowano"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not counted per device on a shared port"
+msgstr "Nie zliczane osobno na porcie współdzielonym"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not counted: traffic with devices on the same network"
+msgstr "Nie wliczane: ruch między urządzeniami w tej samej sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Not enough data"
+msgstr "Za mało danych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Not in effect"
+msgstr "Nie działa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Not kept on this device"
+msgstr "Nie przechowywane na tym urządzeniu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Not on a Low-power router, which reads every 10 seconds"
+msgstr "W trybie „Router o niskiej mocy” odczyty są wykonywane co 10 sekund"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Not reachable over SSH"
+msgstr "Nieosiągalny przez SSH"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Not reported"
+msgstr "Nie zgłoszono"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Not reported by the driver"
+msgstr "Nie zgłaszane przez sterownik"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Nothing better known"
+msgstr "Brak lepszych informacji"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Nothing is open in your firewall rules"
+msgstr "Nic nie jest otwarte w regułach zapory sieciowej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Nothing is open in your firewall rules."
+msgstr "Nic nie jest otwarte w regułach zapory sieciowej."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Now in %s"
+msgstr "Bieżące pomieszczenie: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "OWE"
+msgstr "OWE"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Office"
+msgstr "Gabinet"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Offline"
+msgstr "Offline"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Offline · last report %s"
+msgstr "Offline · ostatni raport %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Older %s device"
+msgstr "Starsze urządzenie %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Older Wi-Fi generation than the radio; uses more airtime"
+msgstr "Starsza generacja Wi-Fi niż radio; zużywa więcej czasu antenowego"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "On this router"
+msgstr "Na tym routerze"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "Online"
+msgstr "Online"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Only for clients on this router's own Wi-Fi"
+msgstr "Tylko dla klientów połączonych bezpośrednio z siecią Wi-Fi tego routera"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Only standard housekeeping (ping, DHCP renewals and the like): %d rule"
+msgid_plural "Only standard housekeeping (ping, DHCP renewals and the like): %d rules"
+msgstr[0] "Tylko standardowy ruch techniczny (ping, odnowienia DHCP itp.): %d reguła"
+msgstr[1] "Tylko standardowy ruch techniczny (ping, odnowienia DHCP itp.): %d reguły"
+msgstr[2] "Tylko standardowy ruch techniczny (ping, odnowienia DHCP itp.): %d reguł"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "Open"
+msgstr "Otwarte"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Open details of %s"
+msgstr "Otwórz szczegóły %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Open from the internet"
+msgstr "Otwarte z internetu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Open from the internet: %d"
+msgstr "Otwarte z internetu: %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "Open network"
+msgstr "Sieć otwarta"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "OpenWrt device"
+msgstr "Urządzenie OpenWrt"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Option %s in General Settings has a value firewall4 refuses, so it loads no new rules: what is open is unknown."
+msgstr "Opcja %s w Ustawieniach ogólnych ma wartość odrzucaną przez firewall4, więc nie załadowano nowych reguł: stan otwarcia portów jest nieznany."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Other access points"
+msgstr "Inne punkty dostępowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Oven"
+msgstr "Piekarnik"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Overflow"
+msgstr "Nadmiarowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Overlaid"
+msgstr "Nałożone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Overlaid, log scale"
+msgstr "Nałożone, skala logarytmiczna"
+
+#: luci-app-mint-dashboard/root/usr/share/luci/menu.d/zz-luci-app-mint-dashboard.json
+msgid "Overview"
+msgstr "Przegląd"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "PMF"
+msgstr "PMF"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgctxt "mintdashboard"
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Paused"
+msgstr "Wstrzymano"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Paused for %s while no dashboard was open"
+msgstr "Wstrzymano na %s, gdy panel nie był otwarty"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Paused while hidden"
+msgstr "Wstrzymano podczas ukrycia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "PiB"
+msgstr "PiB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Ping and other control messages, multicast, DHCP renewals and IPsec passed on to your network: what every router lets in."
+msgstr "Ping i inne wiadomości sterujące, multicast, odnowienia DHCP oraz IPsec przepuszczane do sieci: to, co każdy router przepuszcza."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Platform"
+msgstr "Platforma"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgctxt "mintdashboard"
+msgid "Poor"
+msgstr "Słaby"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Port"
+msgstr "Port"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "Port %d"
+msgstr "Port %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Port %s"
+msgstr "Port %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Port %s of %s"
+msgstr "Port %s w %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Port name"
+msgstr "Nazwa portu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Port total: %s"
+msgstr "Razem na porcie: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Ports"
+msgstr "Porty"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Ports opened for IPv6 addresses are not listed here."
+msgstr "Porty otwarte dla adresów IPv6 nie są tutaj wymienione."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Preview"
+msgstr "Podgląd"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Primary"
+msgstr "Główne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "Private"
+msgstr "Prywatny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Private Wi-Fi address (randomised by the device)"
+msgstr "Prywatny adres Wi-Fi (losowany przez urządzenie)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Private address (randomised by the device)"
+msgstr "Adres prywatny (losowany przez urządzenie)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "Private device"
+msgstr "Urządzenie prywatne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Processes"
+msgstr "Procesy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Protocol"
+msgstr "Protokół"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Proxies"
+msgstr "Proxy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Public key %s"
+msgstr "Klucz publiczny %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Quick filters"
+msgstr "Szybkie filtry"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Rack server"
+msgstr "Serwer rack"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Radio"
+msgstr "Radio"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Radio details"
+msgstr "Szczegóły radia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Radio is disabled"
+msgstr "Radio jest wyłączone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Radio is enabled but not up"
+msgstr "Radio jest włączone, ale nieaktywne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Radio settings"
+msgstr "Ustawienia radia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Radios"
+msgstr "Radia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Reachability not probed"
+msgstr "Brak testów osiągalności"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Reached through the uplink port %s, not connected to this device"
+msgstr "Osiągalny przez port uplink %s, niepodłączony bezpośrednio do tego urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Read every 2 seconds instead of 5"
+msgstr "Odczyt co 2 sekundy zamiast co 5 sekund"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Reading the port maps…"
+msgstr "Odczytywanie mapowań portów…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Realtime graphs"
+msgstr "Wykresy w czasie rzeczywistym"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Received"
+msgstr "Odebrano"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Received %s, sent %s"
+msgstr "Odebrano %s, wysłano %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Recent moves"
+msgstr "Ostatnie przełączenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Reconnecting…"
+msgstr "Ponowne łączenie…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Refrigerator"
+msgstr "Lodówka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Refused this device's key"
+msgstr "Odrzucono klucz tego urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Reload page"
+msgstr "Odśwież stronę"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Remove filter: %s"
+msgstr "Usuń filtr: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Remove name"
+msgstr "Usuń nazwę"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Reported by %s"
+msgstr "Zgłoszone przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Reset"
+msgstr "Resetuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgctxt "mintdashboard"
+msgid "Restart"
+msgstr "Restart"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Restarted after a crash: %s"
+msgstr "Zrestartowano po awarii: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgctxt "mintdashboard"
+msgid "Resume"
+msgstr "Wznów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Resume walk test"
+msgstr "Wznów test zasięgu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Reverse DNS of its address"
+msgstr "Odwrotny DNS (rDNS) adresu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "Roaming"
+msgstr "Przełącza się"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Robot vacuum"
+msgstr "Robot sprzątający"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Role"
+msgstr "Rola"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Rooms"
+msgstr "Pomieszczenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "Root (overlay)"
+msgstr "Root (overlay)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Route metric"
+msgstr "Metryka trasy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Router admin open: %s"
+msgstr "Panel administracyjny routera otwarty: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "SSH (port 22)"
+msgstr "SSH (port 22)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Satellite dish"
+msgstr "Antena satelitarna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Save"
+msgstr "Zapisz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Security camera"
+msgstr "Kamera monitoringu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "Seen"
+msgstr "Widziany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Seen since"
+msgstr "Widziany od"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Sensor"
+msgstr "Czujnik"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Sent"
+msgstr "Wysłano"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Sent a report that could not be read"
+msgstr "Wysłano raport, którego nie udało się odczytać"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Separate lanes"
+msgstr "Osobne pasy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Settings to check"
+msgstr "Ustawienia do sprawdzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Shared by %d devices"
+msgstr "Współdzielony przez %d urządzeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Shared port"
+msgstr "Port współdzielony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Shared with a LAN VLAN and flow offloading status could not be checked"
+msgstr "Współdzielony z VLAN-em LAN, a stanu flow offloadingu nie udało się sprawdzić"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Shared with a LAN VLAN while hardware flow offloading is on: offloaded traffic bypasses the VLAN counters"
+msgstr "Współdzielony z VLAN-em LAN przy włączonym sprzętowym flow offloadingu: odciążony ruch omija liczniki VLAN"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Shared with a LAN VLAN while software flow offloading is on: upload is counted as download too"
+msgstr "Współdzielony z VLAN-em LAN przy włączonym programowym flow offloadingu: wysyłanie jest wliczane również do pobierania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Show %s"
+msgstr "Pokaż %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show all"
+msgstr "Pokaż wszystkie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Show all clients"
+msgstr "Pokaż wszystkich klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show details"
+msgstr "Pokaż szczegóły"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Show fewer"
+msgstr "Pokaż mniej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Show or hide system details"
+msgstr "Pokaż lub ukryj szczegóły systemu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show or hide the network path"
+msgstr "Pokaż lub ukryj ścieżkę sieciową"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Show or hide the radio details"
+msgstr "Pokaż lub ukryj szczegóły radia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "Show or hide the throughput chart"
+msgstr "Pokaż lub ukryj wykres przepustowości"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Show or hide the wireless networks"
+msgstr "Pokaż lub ukryj sieci bezprzewodowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Show the clients of %s"
+msgstr "Pokaż klientów %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show the devices on %s"
+msgstr "Pokaż urządzenia na %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show the peers of %s"
+msgstr "Pokaż peery dla %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Show the wired devices of %s"
+msgstr "Pokaż urządzenia przewodowe w %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Signal"
+msgstr "Sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Signal not reported"
+msgstr "Brak raportu o sygnale"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Single-board computer"
+msgstr "Komputer jednopłytkowy (SBC)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Smart plug"
+msgstr "Inteligentne gniazdko"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Solar panel"
+msgstr "Panel fotowoltaiczny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Some devices may be missing"
+msgstr "Może brakować części urządzeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgctxt "mintdashboard"
+msgid "Sort"
+msgstr "Sortuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Sort by"
+msgstr "Sortuj według"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Sort clients"
+msgstr "Sortuj klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Source"
+msgstr "Źródło"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Speed"
+msgstr "Prędkość"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Standard housekeeping: %d rule"
+msgid_plural "Standard housekeeping: %d rules"
+msgstr[0] "Ruch techniczny: %d reguła"
+msgstr[1] "Ruch techniczny: %d reguły"
+msgstr[2] "Ruch techniczny: %d reguł"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Standby"
+msgstr "Rezerwowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Starfield"
+msgstr "Gwiazdy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Start the walk"
+msgstr "Rozpocznij test"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Stations appear here as soon as they associate with one of the SSIDs."
+msgstr "Stacje pojawią się tutaj, gdy tylko połączą się z jednym z SSID."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Status"
+msgstr "Status"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Storage"
+msgstr "Pamięć masowa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Stored on this device in /etc/config/vantage"
+msgstr "Zapisane na tym urządzeniu w /etc/config/vantage"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Strong signal"
+msgstr "Silny sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Strong signal %s, %s link"
+msgstr "Silny sygnał %s, łącze %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Strong signal, %s"
+msgstr "Silny sygnał, %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Support summary"
+msgstr "Podsumowanie dla wsparcia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Swap"
+msgstr "Swap"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Switch ports"
+msgstr "Porty switcha"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Switch ports of VLAN %d on %s: %s"
+msgstr "Porty switcha dla VLAN %d na %s: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Switched off"
+msgstr "Wyłączone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "System"
+msgstr "System"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "System settings"
+msgstr "Ustawienia systemu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "TB/s"
+msgstr "TB/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "Tbit/s"
+msgstr "Tbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Telnet (port 23)"
+msgstr "Telnet (port 23)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Temperature %s"
+msgstr "Temperatura %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "Temporary (RAM)"
+msgstr "Tymczasowa (RAM)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "The bridges have learned so many addresses that listing them here would strain this device."
+msgstr "Mostki nauczyły się zbyt wielu adresów — wyświetlenie ich obciążyłoby urządzenie."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "The client was not connected"
+msgstr "Klient nie był połączony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The default Forward policy allows traffic between networks. Check which networks can reach each other."
+msgstr "Domyślna polityka przekazywania (Forward) zezwala na ruch między sieciami. Sprawdź, które sieci mają do siebie dostęp."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The default Input policy accepts incoming connections here. Changing the zone or policy can block access to LuCI and SSH."
+msgstr "Domyślna polityka wejścia (Input) akceptuje tu połączenia przychodzące. Zmiana strefy lub polityki może zablokować dostęp do LuCI i SSH."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "The device could not write /etc/config/vantage."
+msgstr "Urządzenie nie mogło zapisać pliku /etc/config/vantage."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "The driver reports no signal levels"
+msgstr "Sterownik nie raportuje poziomów sygnału"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The firewall cannot load these settings"
+msgstr "Zapora sieciowa nie może załadować tych ustawień"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The firewall lets any address on the internet reach %s. Limit the rule to the addresses you use."
+msgstr "Zapora pozwala dowolnemu adresowi z internetu połączyć się z %s. Ogranicz regułę do używanych adresów."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The interface list could not be read. An uplink in no zone would accept incoming connections. Check how you reach LuCI and SSH before changing the default Input policy."
+msgstr "Nie można odczytać listy interfejsów. Uplink poza strefą akceptowałby połączenia przychodzące. Sprawdź swój dostęp do LuCI i SSH przed zmianą domyślnej polityki Input."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "The name the device announces (WPS)"
+msgstr "Nazwa ogłaszana przez urządzenie (WPS)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "The one measured client is above %s"
+msgstr "Jedyny zmierzony klient ma sygnał powyżej %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "The only measured client"
+msgstr "Jedyny zmierzony klient"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "The results stay until you leave this page."
+msgstr "Wyniki są dostępne do chwili opuszczenia tej strony."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The router accepts incoming connections from this zone by default. Restricting Input can block LuCI and SSH if you use this zone to manage the router."
+msgstr "Router domyślnie akceptuje połączenia z tej strefy. Ograniczenie wejścia (Input) może zablokować LuCI i SSH, jeśli zarządzasz routerem z tej strefy."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "The router this device sends its traffic to"
+msgstr "Router, do którego to urządzenie wysyła swój ruch"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The settings below apply if traffic reaches them as configured."
+msgstr "Poniższe ustawienia mają zastosowanie, jeśli ruch dociera do nich zgodnie z konfiguracją."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "The stored name has an invalid section id"
+msgstr "Zapisana nazwa ma nieprawidłowe ID sekcji"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "The uplinks could not be checked"
+msgstr "Nie udało się sprawdzić łączy nadrzędnych (uplink)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "The walk was interrupted"
+msgstr "Test został przerwany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Thermostat"
+msgstr "Termostat"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "This access point"
+msgstr "Ten punkt dostępowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This address family is in no zone: the default policies apply."
+msgstr "Ta rodzina adresów nie jest w żadnej strefie: obowiązują zasady domyślne."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "This device"
+msgstr "To urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "This device already keeps %d of these; turn some off first."
+msgstr "To urządzenie przechowuje już %d takich wpisów; najpierw wyłącz część."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "This device already stores %d names; remove some first."
+msgstr "To urządzenie przechowuje już %d nazw; najpierw usuń niektóre."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "This device looks healthy"
+msgstr "To urządzenie działa prawidłowo"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "This device reports no radios"
+msgstr "To urządzenie nie zgłasza żadnych radioodbiorników"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This device uses a gateway on %s. Masquerading alone does not show what can reach it. Check the upstream firewall for both IPv4 and IPv6."
+msgstr "To urządzenie korzysta z bramy na %s. Samo maskowanie (masquerade) nie określa, co ma do niego dostęp. Sprawdź zaporę nadrzędną dla IPv4 i IPv6."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This line has a private address (%s): another router, or the provider, translates addresses in front of this one (double NAT). Port forwards can be reached from the internet only where that one passes them on."
+msgstr "To łącze ma adres prywatny (%s): inny router lub operator wykonuje NAT przed tym urządzeniem (podwójny NAT). Przekierowania portów zadziałają z internetu tylko jeśli urządzenie wyżej je przepuszcza."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This line has a shared address (%s): the provider translates addresses for many customers (carrier-grade NAT). Port forwards cannot be reached from the internet over IPv4."
+msgstr "To łącze ma adres współdzielony (%s): operator stosuje CGNAT dla wielu klientów. Przekierowania portów nie będą osiągalne z internetu po IPv4."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This line is down or has no default route now."
+msgstr "To łącze jest nieaktywne lub nie ma obecnie trasy domyślnej."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This page cannot tell what is open. Reload it; if that does not help, check the firewall pages."
+msgstr "Ta strona nie może określić, co jest otwarte. Odśwież ją; jeśli to nie pomoże, sprawdź strony zapory sieciowej."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This page cannot tell where IPv6 on %s comes in from. If another router sits in front of this device, as with an access point, that router's firewall decides what gets through. Check it and the firewall pages here."
+msgstr "Ta strona nie może określić źródła ruchu IPv6 na %s. Jeśli przed tym urządzeniem stoi inny router, to jego zapora decyduje o przepuszczaniu ruchu. Sprawdź go oraz strony zapory tutaj."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This port is not reported right now."
+msgstr "Ten port nie jest obecnie zgłaszany."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This radio is not reported any more."
+msgstr "To radio nie jest już zgłaszane."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgctxt "mintdashboard"
+msgid "This router"
+msgstr "Ten router"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This rule allows access to %s from any source address in its zone. Check who can reach that zone."
+msgstr "Ta reguła zezwala na dostęp do %s z dowolnego adresu źródłowego w jej strefie. Sprawdź, kto ma dostęp do tej strefy."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "This setup is beyond what this overview checks"
+msgstr "Ta konfiguracja wykracza poza zakres sprawdzany przez ten przegląd"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "This station is not associated right now."
+msgstr "Ta stacja nie jest obecnie powiązana."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "This tab was in the background"
+msgstr "Ta karta była w tle"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "This walk is as long as it can get. Finish it to keep the results."
+msgstr "Test osiągnął limit. Zakończ go, aby zachować wyniki."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "This walk was interrupted. Resuming shows the time in between as a gap."
+msgstr "Test został przerwany. Po wznowieniu czas przerwy będzie widoczny jako luka w pomiarach."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Through this router, from its connection tracking (read every %d s)"
+msgstr "Przez ten router, ze śledzenia połączeń (odczyt co %d s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgctxt "mintdashboard"
+msgid "Throughput"
+msgstr "Przepustowość"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Throughput chart"
+msgstr "Wykres przepustowości"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "Throughput per link; arrow keys read the values over time"
+msgstr "Przepustowość dla każdego łącza; strzałki pozwalają odczytać wartości w czasie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "TiB"
+msgstr "TiB"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Tiles from other packages"
+msgstr "Kafelki z innych pakietów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Timeline"
+msgstr "Oś czasu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "To device"
+msgstr "Do urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "To device %s, from device %s"
+msgstr "Do urządzenia %s, od urządzenia %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "To device: %s"
+msgstr "Do urządzenia: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "To network"
+msgstr "Do sieci"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Too many devices to list"
+msgstr "Zbyt wiele urządzeń do wyświetlenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Top talkers"
+msgstr "Najwięksi konsumenci pasma"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Traffic"
+msgstr "Ruch"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "Traffic Rules"
+msgstr "Reguły ruchu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Traffic from the internet that no forwarding covers still reaches your other networks. Set Forward to reject in General Settings."
+msgstr "Ruch z internetu, którego nie obejmuje żadne przekierowanie, nadal dociera do Twoich innych sieci. Ustaw przekierowanie (Forward) na odrzucanie w Ustawieniach ogólnych."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Traffic to the internet goes through %s, a tunnel over this line"
+msgstr "Ruch do internetu przechodzi przez %s (tunel nad tym łączem)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Tunnel"
+msgstr "Tunel"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Two access points listed the client"
+msgstr "Dwa punkty dostępowe zgłosiły tego klienta"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Tx power"
+msgstr "Moc nadawania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "UDP port %d"
+msgstr "Port UDP %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "UPnP"
+msgstr "UPnP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "UPnP is installed: devices on your network can open ports on their own while it runs, and those are not listed here."
+msgstr "UPnP jest zainstalowane: urządzenia w Twojej sieci mogą samodzielnie otwierać porty, gdy usługa działa, a porty te nie są tutaj wymienione."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Unavailable"
+msgstr "Niedostępne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgctxt "mintdashboard"
+msgid "Unknown device"
+msgstr "Nieznane urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Unknown device type"
+msgstr "Nieznany typ urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Unknown radio"
+msgstr "Nieznane radio"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Unnamed port forward"
+msgstr "Nienazwane przekierowanie portu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "Unnamed rule"
+msgstr "Nienazwana reguła"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Up"
+msgstr "Aktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Up %s"
+msgstr "Uruchomiony %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+msgid "Up to %d at once"
+msgstr "Maksymalnie %d naraz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Uplink"
+msgstr "Łącze Uplink"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "Uplink %s"
+msgstr "Łącze Uplink %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Uplink · %s"
+msgstr "Łącze Uplink · %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "Upload"
+msgstr "Wysyłanie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "Upload (from clients)"
+msgstr "Wysyłanie (od klientów)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "Uploaded"
+msgstr "Wysłane"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Upstream"
+msgstr "Łącze nadrzędne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Uptime"
+msgstr "Czas pracy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "VLAN %d"
+msgstr "VLAN %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Vantage %s: what's new"
+msgstr "Vantage %s: co nowego"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Vantage add-on not installed on it"
+msgstr "Dodatek Vantage nie jest na nim zainstalowany"
+
+#: luci-app-mint-dashboard/root/usr/share/rpcd/acl.d/luci-app-mint-dashboard.json
+msgid "Vantage dashboard: client names from reverse DNS (lets the holder make the device send DNS PTR queries to any DNS server and port it names)"
+msgstr "Pulpit Vantage: nazwy klientów z odwrotnego DNS (pozwala urządzeniu wysyłać zapytania DNS PTR do wskazanego serwera i portu DNS)"
+
+#: luci-app-mint-dashboard/root/usr/share/rpcd/acl.d/luci-app-mint-dashboard.json
+msgid "Vantage dashboard: name stations and ports, and keep a station's weak signal out of the warnings (luci.vantage set_alias, set_port and set_quiet: validated names and quiet MACs in /etc/config/vantage only, at most 512 station names, 64 port names and 512 quiet MACs)"
+msgstr "Pulpit Vantage: nazywanie stacji i portów oraz wyciszanie ostrzeżeń o słabym sygnale (luci.vantage set_alias, set_port, set_quiet w /etc/config/vantage)"
+
+#: luci-app-mint-dashboard/root/usr/share/rpcd/acl.d/luci-app-mint-dashboard.json
+msgid "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet and whether flow offloading is active (luci.vantage routes: family, device, metric and offload state, no gateways or firewall rules), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch)"
+msgstr "Pulpit Vantage: status tylko do odczytu urządzenia, uplinku, radia, stacji, czujników temperatury, awarii jądra (pstore), hostów przewodowych, portów switcha, tras domyślnych i stanu flow offloadingu (luci.vantage routes: bez bram i reguł zapory), stanu dozwolonych pakietów proxy (luci.vantage proxies) oraz liczników portów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Vantage's access point add-on is not installed on it"
+msgstr "Dodatek punktów dostępowych Vantage nie jest na nim zainstalowany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "Vendor"
+msgstr "Producent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Very weak signal %s; expect drops"
+msgstr "Bardzo słaby sygnał %s; spodziewaj się rozłączeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Very weak signal; expect drops"
+msgstr "Bardzo słaby sygnał; spodziewaj się rozłączeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Via %s"
+msgstr "Przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Video doorbell"
+msgstr "Wideodomofon"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WEP"
+msgstr "WEP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WEP (insecure)"
+msgstr "WEP (niebezpieczny)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "WPA"
+msgstr "WPA"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA-Ent"
+msgstr "WPA-Ent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA-Enterprise (legacy)"
+msgstr "WPA-Enterprise (starszy)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA-Personal (legacy)"
+msgstr "WPA-Personal (starszy)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "WPA/WPA2"
+msgstr "WPA/WPA2"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA/WPA2-Ent"
+msgstr "WPA/WPA2-Ent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA/WPA2-Enterprise"
+msgstr "WPA/WPA2-Enterprise"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA/WPA2-Personal (TKIP allowed)"
+msgstr "WPA/WPA2-Personal (dozwolone TKIP)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "WPA2"
+msgstr "WPA2"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2-Ent"
+msgstr "WPA2-Ent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2-Enterprise"
+msgstr "WPA2-Enterprise"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2-Personal"
+msgstr "WPA2-Personal"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2/3"
+msgstr "WPA2/3"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2/3-Ent"
+msgstr "WPA2/3-Ent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2/WPA3-Enterprise"
+msgstr "WPA2/WPA3-Enterprise"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA2/WPA3-Personal"
+msgstr "WPA2/WPA3-Personal"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgctxt "mintdashboard"
+msgid "WPA3"
+msgstr "WPA3"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA3-Ent"
+msgstr "WPA3-Ent"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA3-Enterprise"
+msgstr "WPA3-Enterprise"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "WPA3-Personal"
+msgstr "WPA3-Personal"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "WPS"
+msgstr "WPS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "WPS device name"
+msgstr "Nazwa urządzenia WPS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Waiting for a fresh reading"
+msgstr "Oczekiwanie na nowy odczyt"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Waiting for its first report"
+msgstr "Oczekiwanie na pierwszy raport"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Walk test"
+msgstr "Test zasięgu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "Warning"
+msgstr "Ostrzeżenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "Warnings"
+msgstr "Ostrzeżenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Washing machine"
+msgstr "Pralka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Watchdog"
+msgstr "Watchdog"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "Weak"
+msgstr "Słaby"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Weak below %s"
+msgstr "Słaby sygnał poniżej %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Weak signal"
+msgstr "Słaby sygnał"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Weak signal %s; may roam poorly"
+msgstr "Słaby sygnał %s; problemy z roamingiem"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Weakest of %d client"
+msgid_plural "Weakest of %d clients"
+msgstr[0] "Najsłabszy z %d klienta"
+msgstr[1] "Najsłabszy z %d klientów"
+msgstr[2] "Najsłabszy z %d klientów"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "What is open depends on how firewall4 handles %s, which this page does not follow. Check the firewall pages."
+msgstr "Co jest otwarte zależy od tego, jak firewall4 obsługuje %s, czego ta strona nie śledzi. Sprawdź strony zapory sieciowej."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "What the port leads to"
+msgstr "Dokąd prowadzi port"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Which room are you in?"
+msgstr "W którym pomieszczeniu jesteś?"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "Wi-Fi walk test"
+msgstr "Test zasięgu Wi-Fi"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "WireGuard"
+msgstr "WireGuard"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Wired"
+msgstr "Przewodowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "Wired to %s on %s"
+msgstr "Podłączony przewodowo do %s na %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "Wired to %s, port %s"
+msgstr "Podłączony przewodowo do %s, port %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/grid.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgctxt "mintdashboard"
+msgid "Wireless networks"
+msgstr "Sieci bezprzewodowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Wireless settings"
+msgstr "Ustawienia sieci bezprzewodowej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "With Low-power router on, this router's own Wi-Fi is read every 10 seconds, every 30 seconds after five minutes without a tap, and paired access points are asked every 30 seconds."
+msgstr "W trybie „Router o niskiej mocy” odczyty z sieci Wi-Fi tego routera odbywają się co 10 sekund, a po pięciu minutach bez dotykania ekranu co 30 sekund. Sparowane punkty dostępowe są odpytywane co 30 sekund."
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "Your name for this device"
+msgstr "Twoja nazwa dla tego urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Zone %s"
+msgstr "Strefa %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "Zones"
+msgstr "Strefy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "accept"
+msgstr "akceptuj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "all ports except %s"
+msgstr "wszystkie porty oprócz %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "all protocols"
+msgstr "wszystkie protokoły"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "an unnamed rule"
+msgstr "nienazwana reguła"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "any zone"
+msgstr "dowolna strefa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "any zone (default policy)"
+msgstr "dowolna strefa (zasada domyślna)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "ap"
+msgstr "Punkt dostępowy"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "auto"
+msgstr "auto"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "before this page opened"
+msgstr "przed otwarciem tej strony"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+msgid "behind %s"
+msgstr "za %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "behind %s, VLAN %d"
+msgstr "za %s, VLAN %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "bit/s"
+msgstr "bit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "camera"
+msgstr "Kamera"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "channel %d"
+msgstr "kanał %d"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "collecting · %s of data"
+msgstr "zbieranie · %s danych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "collecting · first samples"
+msgstr "zbieranie · pierwsze próbki"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "collecting…"
+msgstr "zbieranie danych…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "console"
+msgstr "Konsola"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "custom rule file"
+msgstr "niestandardowy plik reguł"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "dBm"
+msgstr "dBm"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "default route"
+msgstr "trasa domyślna"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "default route via %s"
+msgstr "trasa domyślna przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "desktop"
+msgstr "Komputer"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "device"
+msgstr "Urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "down"
+msgstr "nieaktywny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "download unavailable"
+msgstr "pobieranie niedostępne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "drop"
+msgstr "porzuć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "mintdashboard"
+msgid "e.g. Living room TV"
+msgstr "np. Telewizor w salonie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "e.g. Upstairs access point"
+msgstr "np. Punkt dostępowy piętro"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "except %s"
+msgstr "oprócz %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "forwards nowhere"
+msgstr "nigdzie nie przekierowuje"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "from %s"
+msgstr "od %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "from anywhere"
+msgstr "skądkolwiek"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "from anywhere except %s"
+msgstr "skądkolwiek oprócz %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+msgid "full duplex"
+msgstr "dupleks"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "gateway %s"
+msgstr "brama %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/model.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "half duplex"
+msgstr "półdupleks"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "idle"
+msgstr "bezczynny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: a port forward needs one source zone, not any zone"
+msgstr "zignorowano: przekierowanie portu wymaga jednej strefy źródłowej, a nie dowolnej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: its address families conflict"
+msgstr "zignorowano: rodziny adresów są w konflikcie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: no source zone"
+msgstr "zignorowano: brak strefy źródłowej"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: not marked as compatible with firewall4"
+msgstr "zignorowano: nie oznaczono jako kompatybilne z firewall4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: option %s has a value firewall4 refuses"
+msgstr "zignorowano: opcja %s ma wartość odrzucaną przez firewall4"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "ignored: zone %s does not exist or is switched off"
+msgstr "zignorowano: strefa %s nie istnieje lub jest wyłączona"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "internet"
+msgstr "internet"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "iot"
+msgstr "IoT"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "its port %s"
+msgstr "jego port %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "just now"
+msgstr "przed chwilą"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "kB/s"
+msgstr "kB/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgctxt "mintdashboard"
+msgid "kbit/s"
+msgstr "kbit/s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "laptop"
+msgstr "Laptop"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "last 5 min"
+msgstr "ostatnie 5 min"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "legacy"
+msgstr "starszy typ"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "link up"
+msgstr "łącze aktywne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/names.js
+msgid "mDNS"
+msgstr "mDNS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "mDNS announcement"
+msgstr "ogłoszenie mDNS"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "measuring"
+msgstr "pomiar"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "measuring…"
+msgstr "mierzenie…"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/walk.js
+msgid "median %s, weakest %s"
+msgstr "mediana %s, najsłabszy sygnał %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgctxt "mintdashboard"
+msgid "no data"
+msgstr "brak danych"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "no uplink"
+msgstr "brak uplinku"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "not known to this AP"
+msgstr "nieznany dla tego AP"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "not known to this device"
+msgstr "nieznany dla tego urządzenia"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "not reported"
+msgstr "nie zgłoszono"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "not reported (driver placeholder %s)"
+msgstr "nie zgłoszono (zastępcza wartość sterownika %s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "not reported by the driver"
+msgstr "nie zgłoszono przez sterownik"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgctxt "mintdashboard"
+msgid "now"
+msgstr "teraz"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "now %s down"
+msgstr "teraz %s pobierania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "now %s down, %s up"
+msgstr "teraz %s pobierania, %s wysyłania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "now %s up"
+msgstr "teraz %s wysyłania"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "older than the radio (%s)"
+msgstr "starszy niż radio (%s)"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgctxt "mintdashboard"
+msgid "peak"
+msgstr "szczyt"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "per core"
+msgstr "na rdzeń"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "phone"
+msgstr "Telefon"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "port forward"
+msgstr "przekierowanie portu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "printer"
+msgstr "Drukarka"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "range %s … %s"
+msgstr "zakres %s … %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "rates unavailable"
+msgstr "prędkości niedostępne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "received on %s"
+msgstr "odebrano na %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "reject"
+msgstr "odrzuć"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "router"
+msgstr "Router"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "router port %s"
+msgstr "port routera %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "running"
+msgstr "działa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "sent on %s"
+msgstr "wysłano na %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "shared port · flow offload"
+msgstr "port współdzielony · flow offload"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/kit.js
+msgid "shared port · offload unknown"
+msgstr "port współdzielony · stan offloadu nieznany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/wifi.js
+msgid "short GI"
+msgstr "krótki GI"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "speaker"
+msgstr "Głośnik"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "static entry"
+msgstr "wpis statyczny"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgctxt "mintdashboard"
+msgid "stopped"
+msgstr "zatrzymany"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "switch port %s"
+msgstr "port switcha %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "switched off"
+msgstr "wyłączone"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "tablet"
+msgstr "Tablet"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "the covered subnets of zone %s"
+msgstr "objęte podsieci strefy %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "the port in total: %s"
+msgstr "łącznie na porcie: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgid "the port: %s"
+msgstr "port: %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "the set in %s"
+msgstr "zbiór w %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "this router"
+msgstr "ten router"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/fmt.js
+msgid "today"
+msgstr "dzisiaj"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "traffic rule"
+msgstr "reguła ruchu"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "tv"
+msgstr "Telewizor"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+msgid "up %s"
+msgstr "aktywny %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/insight.js
+msgid "upload unavailable"
+msgstr "wysyłanie niedostępne"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/clients.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/hero.js
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/overview.js
+msgid "via %s"
+msgstr "przez %s"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/drawer.js
+msgctxt "vantage-icon"
+msgid "watch"
+msgstr "Zegarek"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgctxt "mintdashboard"
+msgid "zone"
+msgstr "strefa"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "zone forwarding"
+msgstr "przekierowanie strefowe"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/view/mint/firewall.js
+msgid "zones %s and %s if they share a device"
+msgstr "strefy %s i %s, jeśli dzielą urządzenie"
+
+#: luci-app-mint-dashboard/htdocs/luci-static/resources/mint/chart.js
+msgid "−%d min"
+msgstr "−%d min"
+
+#~ msgid "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch)"
+#~ msgstr "Pulpit Vantage: status tylko do odczytu urządzenia, uplinku, radia, stacji, czujników temperatury, awarii jądra (pstore), hostów przewodowych, portów switcha, tras domyślnych, stanu dozwolonych pakietów proxy (luci.vantage proxies) oraz liczników portów"
+
+#~ msgid "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch)"
+#~ msgstr "Pulpit Vantage: status tylko do odczytu urządzenia, uplinku, radia, stacji, czujników temperatury, awarii jądra (pstore), hostów przewodowych, portów switcha, tras domyślnych oraz liczników portów"

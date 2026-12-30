@@ -87,10 +87,18 @@ test('dashboard: Mint shell + refactored Vantage dashboard skin, no Vantage shel
   assert.ok(!exists('theme/htdocs/luci-static/mint/palette.js'));
   assert.ok(!exists('theme/htdocs/luci-static/resources/menu-vantage.js'));
   assert.ok(!exists('theme/htdocs/luci-static/resources/mint/host.js'));
-  assert.ok(exists('dashboard/htdocs/luci-static/resources/view/vantage/overview.js'));
-  const ov = read('dashboard/htdocs/luci-static/resources/view/vantage/overview.js');
+  assert.ok(exists('dashboard/htdocs/luci-static/resources/view/mint/overview.js'));
+  assert.ok(exists('dashboard/htdocs/luci-static/resources/view/mint/firewall.js'));
+  assert.ok(exists('dashboard/htdocs/luci-static/resources/mint/app.css'));
+  const ov = read('dashboard/htdocs/luci-static/resources/view/mint/overview.js');
   assert.match(ov, /theme === 'mint'/);
-  assert.ok(exists('dashboard/po/zh_Hans/vantage.po'));
+  assert.match(ov, /L\.resource\('mint\/app\.css'\)/);
+  assert.match(ov, /'require mint\.model as model'/);
+  assert.ok(!/vantage/i.test(ov));
+  assert.ok(exists('dashboard/po/zh_Hans/mintdashboard.po'));
+  const dashMenu = JSON.parse(read('dashboard/root/usr/share/luci/menu.d/luci-app-mint-dashboard.json'));
+  assert.equal(dashMenu['admin/dashboard'].action.path, 'mint/overview');
+  assert.deepEqual(dashMenu['admin/dashboard'].depends.acl, ['luci-app-mint-dashboard']);
 });
 
 test('mz-ui: uses LuCI i18n and safe, scoped enhancement', () => {

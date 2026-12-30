@@ -1,0 +1,47 @@
+{
+  "admin/dashboard": {
+    "title": "Dashboard",
+    "order": 1,
+    "action": {
+      "type": "view",
+      "path": "mint/overview"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-mint-dashboard"
+      ]
+    }
+  },
+  "admin/status/dashboard": {
+    "title": "Dashboard",
+    "order": 2,
+    "action": {
+      "type": "view",
+      "path": "dashboard/index"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-dashboard-index"
+      ],
+      "fs": {
+        "/www/luci-static/resources/view/dashboard/index.js": "file"
+      }
+    }
+  },
+  "admin/network/firewall/overview": {
+    "title": "Overview",
+    "order": 5,
+    "action": {
+      "type": "view",
+      "path": "mint/firewall"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-firewall"
+      ],
+      "uci": {
+        "firewall": true
+      }
+    }
+  }
+}

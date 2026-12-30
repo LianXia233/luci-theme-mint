@@ -1,0 +1,20 @@
+#!/bin/sh
+# uci-defaults for luci-app-mint-dashboard.
+# One-time migration of saved station/port aliases into Mint config name
+# (/etc/config/mintdash), without overwriting existing user edits.
+
+if [ ! -s /etc/config/mintdash ]; then
+	if [ -f /etc/config/vantage ]; then
+		cp /etc/config/vantage /etc/config/mintdash
+		sed -i -e 's/config[[:space:]]\+vantage/config dashboard/' -e 's/Vantage dashboard settings/Mint dashboard settings/' -e 's/luci-app-vantage/luci-app-mint-dashboard/g' /etc/config/mintdash
+	else
+		printf '%s\n' "config dashboard 'main'" > /etc/config/mintdash
+	fi
+	chmod 0644 /etc/config/mintdash
+fi
+
+# Remove the legacy standalone menu file so admin/dashboard only resolves to
+# mint/overview from luci-app-mint-dashboard.json.
+rm -f /usr/share/luci/menu.d/zz-luci-app-vantage.json
+
+exit 0

@@ -36,6 +36,7 @@
           "wp_refresh",
           "wp_test",
           "wp_import_url",
+          "wp_import_tmp",
           "wp_settings"
         ],
         "cgi-io": [
@@ -46,6 +47,9 @@
         "mint"
       ],
       "file": {
+        "/tmp/*": [
+          "write"
+        ],
         "/www/luci-static/mint/custom-pc.jpg": [
           "write"
         ],

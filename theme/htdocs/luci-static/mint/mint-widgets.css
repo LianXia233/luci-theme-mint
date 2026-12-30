@@ -1668,10 +1668,10 @@ html body #modal_overlay .cbi-dropdown[open] > ul.preview > li[selected] {
 	box-shadow: none !important;
 }
 
-/* === v9: tab initial collapse, wallpaper glass, Vantage PC rail geometry, drawer viewport fix === */
+/* === v9: tab initial collapse, wallpaper glass, Mint PC rail geometry, drawer viewport fix === */
 
 /* A. Initial tab panes: LuCI only writes data-tab-active="true" on the active pane at boot.
-      Hide every inactive [data-tab-title] pane (matches upstream Vantage vantage.css). */
+      Hide every inactive [data-tab-title] pane (matches upstream Mint theme css). */
 html body [data-tab-title]:not([data-tab-active="true"]):not(.cbi-dropdown) { display: none !important; }
 
 /* B. Wallpaper visibility + fixed-position safety:
@@ -1725,7 +1725,7 @@ html body #maincontent > header:not(.vt-drawer-head) {
 html[data-theme="dark"] body #vt-rail.vt-rail { background: rgba(22, 28, 37, .86) !important; }
 html[data-theme="dark"] body #maincontent > header:not(.vt-drawer-head) { background: rgba(22, 28, 37, .84) !important; }
 
-/* C. PC left menu aligned with upstream Vantage geometry and typography */
+/* C. PC left menu aligned with upstream Mint geometry and typography */
 @media (width > 900px) {
 	html body #vt-rail.vt-rail { font-size: var(--fs-base, 13px) !important; color: var(--text, #14171a) !important; }
 	html body #vt-rail .vt-rail-list { font-size: var(--fs-base, 13px) !important; }

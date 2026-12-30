@@ -1,4 +1,4 @@
-/* Mint shell bridge + status-page surfaces for the Vantage-style chrome.
+/* Mint shell bridge + status-page surfaces for the Mint-style chrome.
  * Loaded after mint-vt-nav.css on authenticated pages only.
  */
 html body.mz-vt-shell .mz-skip-link {
@@ -17,7 +17,7 @@ html body.mz-vt-shell .vt-quick[hidden] {
 	display: none !important;
 }
 
-/* ---------- 1. Main frame offset from fixed Vantage rail ---------- */
+/* ---------- 1. Main frame offset from fixed Mint rail ---------- */
 html body.mz-vt-shell .mz-frame {
 	position: relative;
 	box-sizing: border-box;
@@ -329,7 +329,7 @@ html[data-theme="dark"] body .mz-view:has(.vt-app) {
 }
 
 /* High-specificity overrides vs legacy #mz-view rules in mint-admin.min.css */
-/* A. Clean segmented CBI tabs matching Vantage pagetabs */
+/* A. Clean segmented CBI tabs matching Mint pagetabs */
 html body #mz-view ul.cbi-tabmenu,
 html body #mz-view .cbi-tabmenu {
 	display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 2px !important;

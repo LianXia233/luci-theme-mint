@@ -101,4 +101,17 @@ else
 	fi
 fi
 
+
+# Pre-warm local random wallpaper caches in the background so a fresh install
+# shows a local cached image immediately instead of waiting for the first cron run.
+if [ "$(uci -q get mint.wallpaper.enabled)" != "0" ] && [ -x /usr/bin/mz-wallpaper-fetch.sh ]; then
+	for _k in pc mobile; do
+		_m=$(uci -q get "mint.wallpaper.${_k}_mode")
+		[ -n "$_m" ] || _m="random"
+		if [ "$_m" = "random" ] && [ ! -s "/www/luci-static/mint/wallpaper-${_k}.img" ]; then
+			( /usr/bin/mz-wallpaper-fetch.sh "$_k" >/dev/null 2>&1 & )
+		fi
+	done
+fi
+
 exit 0

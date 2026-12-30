@@ -276,12 +276,12 @@ function resolveCustom(cfg, kind) {
 			return { url: u, kind: 'library' };
 	}
 
+	if (remote)
+		return { url: remote, kind: 'url' };
+
 	const legacy = localUrl(legacyPath, '/luci-static/mint/');
 	if (legacy)
 		return { url: legacy, kind: 'legacy' };
-
-	if (remote)
-		return { url: remote, kind: 'url' };
 
 	return null;
 }
@@ -291,14 +291,13 @@ function deviceGroup(cfg, kind) {
 	const proxyPath = (kind == 'mobile') ? PROXY_MOBILE : PROXY_PC;
 	const proxyUrl = (kind == 'mobile') ? PROXY_MOBILE_URL : PROXY_PC_URL;
 
-	/* Library / legacy / remote custom image wins whenever one exists,
-	   even if mode is still 'random' — the settings page sets mode
-	   together with the selection, but a half-migrated config must not
-	   drop the user's image. */
-	const custom = resolveCustom(cfg, kind);
+	/* Strictly follow the configured mode: a leftover custom-pc.jpg or a
+	   stale pc_url / library entry must NEVER hijack random mode, and random
+	   cache files must never replace an explicitly selected custom image. */
+	const custom = isCustom ? resolveCustom(cfg, kind) : null;
 
 	const st = stat(proxyPath);
-	const proxy = (!custom && st && st.type == 'file' && st.size)
+	const proxy = (st && st.type == 'file' && st.size)
 		? withVersion(copyStr(proxyUrl), proxyPath)
 		: null;
 

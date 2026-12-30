@@ -226,11 +226,11 @@
 		{% if (!blank_page): %}
 		<script>
 			/* LuCI _(s, c) and N_(n, s, p, c) treat c as msgctxt, not catalog domain.
-			   Upstream Vantage modules pass ('...', 'vantage') as a domain and LuCI's
+			   Dashboard modules pass ('...', 'mintdashboard') as a domain and LuCI's
 			   plural lookup hashes s + '\u0002' + i while some LMO keys are plain s.
 			   Define setter-trapped properties so later luci.js assignments stay wrapped. */
 			(function() {
-				var DOM_CTX = { 'vantage': 1, 'vantage-theme': 1, 'mint': 1, 'luci-theme-mint': 1, 'luci-app-mint-wallpaper': 1 };
+				var DOM_CTX = { 'mintdashboard': 1, 'mint-icon': 1, 'mint': 1, 'luci-theme-mint': 1, 'luci-app-mint-wallpaper': 1 };
 				function makeWrapT(orig) {
 					if (typeof orig !== 'function' || orig.__mzFixedT) return orig;
 					var MSG_FIX = { 'Up': '\u5728\u7ebf', '%s available': '%s \u53ef\u7528' };

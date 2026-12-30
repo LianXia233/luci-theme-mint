@@ -353,7 +353,7 @@ table.cbi-section-table td::before {
 }
 
 /* ---------------------------------------------------------------- */
-/* 768px and below - Vantage-style compact rows + tab strips          */
+/* 768px and below - Mint-style compact rows + tab strips          */
 /* ---------------------------------------------------------------- */
 /* The legacy compat layer (max-width:768) flips .cbi-value to a
    column: label line, then a 38px control, then the next row - the

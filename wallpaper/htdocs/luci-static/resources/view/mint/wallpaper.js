@@ -1,4 +1,4 @@
-// Mint Wallpaper settings centre (Vantage-native layout, PC & phone)
+// Mint Wallpaper settings centre (Mint layout, PC & phone)
 // Copyright (C) 2026 LianXia233. Licensed under GPL-3.0-only.
 //
 // Upload uses LuCI's official /cgi-bin/cgi-upload (session-authenticated
@@ -14,9 +14,10 @@ var callMintWpList = rpc.declare({ object: 'mint', method: 'wp_list', expect: {}
 var callMintWpSet = rpc.declare({ object: 'mint', method: 'wp_set', params: ['target', 'value'], expect: {} });
 var callMintWpDelete = rpc.declare({ object: 'mint', method: 'wp_delete', params: ['name'], expect: {} });
 var callMintWpRefresh = rpc.declare({ object: 'mint', method: 'wp_refresh', params: ['kind'], expect: {} });
-var callMintWpTest = rpc.declare({ object: 'mint', method: 'wp_test', expect: {} });
-var callMintWpImport = rpc.declare({ object: 'mint', method: 'wp_import_url', expect: {} });
-var callMintWpSettings = rpc.declare({ object: 'mint', method: 'wp_settings', expect: {} });
+var callMintWpTest = rpc.declare({ object: 'mint', method: 'wp_test', params: { url: null }, expect: {} });
+var callMintWpImport = rpc.declare({ object: 'mint', method: 'wp_import_url', params: { url: null, target: null }, expect: {} });
+var callMintWpImportTmp = rpc.declare({ object: 'mint', method: 'wp_import_tmp', params: ['name', 'target'], expect: {} });
+var callMintWpSettings = rpc.declare({ object: 'mint', method: 'wp_settings', params: { enabled: null, overlay: null, blur: null, interval: null, ui_random: null, target: null, mode: null, custom_url: null, sources: null }, expect: {} });
 
 
 /* Mint native live background bridge: window.mintWallpaper is the live config
@@ -346,6 +347,7 @@ return view.extend({
 	itemUrl: function(name) {
 		var ws = this.data.wallpapers || [];
 		for (var i = 0; i < ws.length; i++) if (ws[i].name === name) return ws[i].url;
+		if (name) return '/luci-static/mint/wallpapers/' + encodeURIComponent(name);
 		return '';
 	},
 
@@ -720,7 +722,7 @@ return view.extend({
 	buildLibraryCard: function() {
 		this.fileInput = E('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: 'multiple', style: 'display:none' });
 		var self = this;
-		this.fileInput.addEventListener('change', function() { self.handleFiles(this.fileInput.files); });
+		this.fileInput.addEventListener('change', function() { self.handleFiles(self.fileInput.files); });
 
 		var upBtn = this.mkBtn(_('Upload images'), 'mzwp-btn-pri', function() { self.fileInput.click(); });
 		this.libCount = E('span', { 'class': 'mzwp-sub' }, ['']);
@@ -729,7 +731,7 @@ return view.extend({
 		return E('div', { 'class': 'mzwp-card' }, [
 			E('div', { 'class': 'mzwp-head' }, [
 				E('h3', { 'class': 'mzwp-h' }, [_('Wallpaper library')]),
-				E('div', { style: 'display:flex;align-items:center;gap:.75rem;flex-wrap:wrap' }, [this.libCount, upBtn])
+				E('div', { style: 'display:flex;align-items:center;gap:.75rem;flex-wrap:wrap' }, [this.fileInput, this.libCount, upBtn])
 			]),
 			E('p', { 'class': 'mzwp-sub' }, [_('Uploads survive theme upgrades. Click PC, Mobile or Both to apply instantly.')]),
 			this.libGrid
@@ -829,7 +831,8 @@ return view.extend({
 		var safeName = safeUploadName(file.name, extOf(file.name));
 		var form = new FormData();
 		form.append('sessionid', rpc.getSessionID());
-		form.append('filename', WP_DIR + safeName);
+		/* cgi-upload ACL allows writing under /tmp; full target path in filename */
+		form.append('filename', '/tmp/' + safeName);
 		form.append('filedata', file);
 
 		self.toast(_('Uploading') + ' ' + safeName + '…');
@@ -837,20 +840,22 @@ return view.extend({
 			var reply = res;
 			if (res && typeof res.json === 'function') reply = res.json();
 			else if (typeof res === 'string') { try { reply = JSON.parse(res); } catch (e) { reply = {}; } }
-			if (reply && reply.failure) throw new Error(reply.failure[1] || _('Upload failed'));
+			if (reply && reply.failure) throw new Error(Array.isArray(reply.failure) ? (reply.failure[1] || reply.failure[0]) : String(reply.failure));
 			if (reply && typeof reply.result === 'number' && reply.result !== 0) throw new Error(_('Upload failed') + ' (' + reply.result + ')');
-			return callMintWpSet(self.kind, safeName);
+			return callMintWpImportTmp(safeName, self.kind);
 		}).then(function(r) {
-			if (r && r.error) throw new Error(r.error);
+			if (!r || r.error || !r.item) throw new Error((r && r.error) || _('Upload failed'));
+			if (!self.data.wallpapers) self.data.wallpapers = [];
+			self.data.wallpapers = self.data.wallpapers.filter(function(w) { return w.name !== r.item.name; });
+			self.data.wallpapers.unshift(r.item);
 			self.cur[self.kind + '_mode'] = 'custom';
-			self.cur[self.kind + '_wallpaper'] = safeName;
+			self.cur[self.kind + '_wallpaper'] = r.item.name || safeName;
 			self.cur[self.kind + '_url'] = '';
-			return self.reloadList(true).then(function() {
-				self.updatePreviewStages();
-				self.syncWindowWallpaper();
-				mzLiveRefresh();
-				self.toast(_('Uploaded and applied.'));
-			});
+			self.renderLibrary();
+			self.updatePreviewStages();
+			self.syncWindowWallpaper();
+			mzLiveRefresh();
+			self.toast(_('Uploaded and applied.'));
 		}).catch(function(e) {
 			self.toast(_('Upload failed') + ': ' + (e && e.message || e), true);
 		});

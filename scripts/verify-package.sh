@@ -127,22 +127,22 @@ I18N_WP_REQUIRED_FILES=(
 # assertion exists so that class of mistake can never ship silently again.
 
 DASH_REQUIRED_FILES=(
-	"www/luci-static/resources/view/vantage/overview.js"
-	"www/luci-static/resources/vantage/app.css"
-	"usr/share/luci/menu.d/zz-luci-app-vantage.json"
-	"usr/share/rpcd/acl.d/luci-app-vantage.json"
-	"usr/share/rpcd/ucode/luci.vantage"
-	"usr/libexec/rpcd/luci.vantage.ports"
-	"etc/config/vantage"
-	"etc/uci-defaults/30_luci-app-vantage"
+	"www/luci-static/resources/view/mint/overview.js"
+	"www/luci-static/resources/view/mint/firewall.js"
+	"www/luci-static/resources/mint/app.css"
+	"usr/share/luci/menu.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/acl.d/luci-app-mint-dashboard.json"
+	"usr/share/rpcd/ucode/luci.mintdash"
+	"usr/libexec/rpcd/luci.mintdash.ports"
+	"etc/uci-defaults/30_luci-app-mint-dashboard"
 )
 DASH_REQUIRED_EXEC=(
-	"usr/libexec/rpcd/luci.vantage.ports"
-	"etc/uci-defaults/30_luci-app-vantage"
+	"usr/libexec/rpcd/luci.mintdash.ports"
+	"etc/uci-defaults/30_luci-app-mint-dashboard"
 )
 I18N_DASH_REQUIRED_FILES=(
-	"usr/lib/lua/luci/i18n/vantage.zh-cn.lmo"
-	"etc/uci-defaults/luci-i18n-vantage-zh-cn"
+	"usr/lib/lua/luci/i18n/mintdashboard.zh-cn.lmo"
+	"etc/uci-defaults/luci-i18n-mint-dashboard-zh-cn"
 )
 
 REQUIRED_EXEC=(
@@ -170,16 +170,16 @@ for pkg in "${FILES[@]}"; do
 	DASH=0
 	I18N_DASH=0
 	case "$(basename "$pkg")" in
+	luci-i18n-mint-dashboard-*) I18N_DASH=1 ;;
 	luci-i18n-mint-wallpaper-*) I18N_WP=1 ;;
 	luci-i18n-mint-*) I18N=1 ;;
 	luci-app-mint-wallpaper-*) WALLPAPER=1 ;;
-	luci-i18n-vantage-*) I18N_DASH=1 ;;
-	luci-app-vantage-*) DASH=1 ;;
+	luci-app-mint-dashboard-*) DASH=1 ;;
 	esac
 	IS_I18N=0
 	if [ "$I18N" = 1 ] || [ "$I18N_WP" = 1 ] || [ "$I18N_DASH" = 1 ]; then IS_I18N=1; fi
 	if [ "$I18N_DASH" = 1 ]; then
-		EXPECT_NAME_PKG="luci-i18n-vantage-zh-cn"
+		EXPECT_NAME_PKG="luci-i18n-mint-dashboard-zh-cn"
 	elif [ "$I18N_WP" = 1 ]; then
 		EXPECT_NAME_PKG="luci-i18n-mint-wallpaper-zh-cn"
 	elif [ "$I18N" = 1 ]; then
@@ -187,7 +187,7 @@ for pkg in "${FILES[@]}"; do
 	elif [ "$WALLPAPER" = 1 ]; then
 		EXPECT_NAME_PKG="luci-app-mint-wallpaper"
 	elif [ "$DASH" = 1 ]; then
-		EXPECT_NAME_PKG="luci-app-vantage"
+		EXPECT_NAME_PKG="luci-app-mint-dashboard"
 	else
 		EXPECT_NAME_PKG="$EXPECT_NAME"
 	fi
@@ -252,8 +252,8 @@ for pkg in "${FILES[@]}"; do
 
 	if [ "$I18N_DASH" = 1 ]; then
 		case " $depends " in
-		*luci-app-vantage*) : ;;
-		*) fail "dependency luci-app-vantage missing (got: ${depends:-<none>})" ;;
+		*luci-app-mint-dashboard*) : ;;
+		*) fail "dependency luci-app-mint-dashboard missing (got: ${depends:-<none>})" ;;
 		esac
 	elif [ "$DASH" = 1 ]; then
 		case " $depends " in
@@ -328,6 +328,11 @@ for pkg in "${FILES[@]}"; do
 		printf '%s\n' "${payload[@]}" | grep -qx "$req" \
 			|| fail "$pkg is missing ${req}"
 	done
+	if [ "$DASH" = 1 ] || [ "$I18N_DASH" = 1 ]; then
+		if printf '%s\n' "${payload[@]}" | grep -qi 'vantage'; then
+			fail "$pkg payload still carries legacy non-Mint path names"
+		fi
+	fi
 
 	if [ "$IS_I18N" = 0 ]; then
 		mapfile -t xpayload < <(get xfile | sed 's|^\./||' | sort -u)

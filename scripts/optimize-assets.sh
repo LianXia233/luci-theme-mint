@@ -89,7 +89,7 @@ minify_js() {
 }
 
 mz_esbuild "$mint_dir/mint-dash.css" --minify \
-	--banner:css="/*! Mint Theme Vantage dashboard skin | GPL-3.0-only */" \
+	--banner:css="/*! Mint Theme dashboard skin | GPL-3.0-only */" \
 	--outfile="$mint_dir/mint-dash.css.min.tmp" \
 	|| die "esbuild failed for mint-dash.css"
 mv -f "$mint_dir/mint-dash.css.min.tmp" "$mint_dir/mint-dash.css"

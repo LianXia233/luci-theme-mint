@@ -15,6 +15,6 @@ docs/audit/
 scripts/audit-report.json
 scripts/menu-tree.json
 
-# Local Vantage/Mint build scratch and release dirs
+# Local Mint build scratch and release dirs
 build-*/
 dist-*/

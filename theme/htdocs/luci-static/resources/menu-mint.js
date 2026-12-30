@@ -21,9 +21,14 @@ function mzReinitWallpaper() {
   document.documentElement.style.removeProperty("--mz-wallpaper");
   if (mzMenuRef && typeof mzMenuRef.initGlobalWallpaper === "function") mzMenuRef.initGlobalWallpaper();
 }
+function mzClearPhotoWallpaper(root, body) {
+  root.style.removeProperty("--mz-wallpaper");
+  root.style.removeProperty("--mz-wallpaper-blur");
+  body.classList.remove("mz-wp-custom");
+}
 window.mzWallpaperRefresh = mzReinitWallpaper;
 const VT_RAIL_KEY = "mz.nav.rail";
-const VT_PINS_KEY = "vantage.nav.pins";
+const VT_PINS_KEY = "mint.nav.pins";
 function storageGet(k) {
   try {
     return localStorage.getItem(k);
@@ -119,7 +124,6 @@ function vtSvg(name, size) {
 const PAGE_GLYPH = {
   network: "lanports",
   wireless: "wireless",
-  vantage_aps: "apnode",
   routes: "routes",
   routesj: "routes",
   dhcp: "forwarding",
@@ -157,7 +161,6 @@ const PAGE_GLYPH = {
   transmission: "storage",
   qbittorrent: "storage",
   attendedsysupgrade: "refresh",
-  vantage_updater: "refresh",
   style: "palette",
   nikki: "globe",
   openclash: "globe",
@@ -332,16 +335,29 @@ return baseclass.extend({
     }
     const cfg = window.mintWallpaper;
     if (!cfg || cfg.enabled === false) {
+      mzClearPhotoWallpaper(root, body);
+      body.classList.remove("mz-has-wallpaper");
       return;
     }
+    if (cfg.overlay != null)
+      root.style.setProperty("--mz-wallpaper-overlay", String(cfg.overlay));
+    if (cfg.blur && parseInt(cfg.blur) > 0)
+      root.style.setProperty("--mz-wallpaper-blur", parseInt(cfg.blur) + "px");
+    else
+      root.style.removeProperty("--mz-wallpaper-blur");
     const mobile = this.isMobileUA();
     const grp = mobile ? cfg.mobile || {} : cfg.pc || {};
-    if (grp.mode === "custom" && grp.url) {
-      this.applyPhotoWallpaper([grp.url], null);
+    if (grp.mode === "custom") {
+      if (grp.url)
+        this.applyPhotoWallpaper([grp.url], null);
+      else
+        mzClearPhotoWallpaper(root, body);
       return;
     }
-    if (cfg.ui_random !== true)
+    if (cfg.ui_random !== true) {
+      mzClearPhotoWallpaper(root, body);
       return;
+    }
     const CACHE_KEY = "mz-wp-url-" + (mobile ? "mobile" : "pc");
     const CACHE_TTL = 5 * 60 * 1e3;
     let cached = null;
@@ -379,6 +395,7 @@ return baseclass.extend({
     const tryNext = (i) => {
       if (i >= urls.length) {
         window.clearTimeout(timer);
+        mzClearPhotoWallpaper(root, document.body);
         return;
       }
       const img = new Image();
@@ -391,6 +408,8 @@ return baseclass.extend({
           root.style.setProperty("--mz-wallpaper-overlay", String(cfg.overlay));
         if (cfg.blur && parseInt(cfg.blur) > 0)
           root.style.setProperty("--mz-wallpaper-blur", parseInt(cfg.blur) + "px");
+        else
+          root.style.removeProperty("--mz-wallpaper-blur");
         document.body.classList.add("mz-wp-custom");
         if (cacheKey) {
           try {
@@ -414,7 +433,7 @@ return baseclass.extend({
   reinitWallpaper() {
     mzReinitWallpaper();
   },
-  /* ---------------- Vantage navigation model ---------------- */
+  /* ---------------- Mint navigation model ---------------- */
   buildCats(admin) {
     const mapSubs = (node, depth) => {
       if (!node || depth > 3) return [];

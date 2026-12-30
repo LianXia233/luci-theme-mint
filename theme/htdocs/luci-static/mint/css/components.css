@@ -290,7 +290,7 @@ input[type="radio"] {
 	flex: 0 0 auto;
 }
 
-/* Custom checkbox (Vantage-style). The native box washed out to almost
+/* Custom checkbox (Mint-style). The native box washed out to almost
    nothing on the light glass sheet. appearance:none keeps keyboard focus
    and form semantics while drawing an explicit border + check mark in
    both colour schemes. */
