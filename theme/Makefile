@@ -32,18 +32,16 @@ PKG_MAINTAINER:=LianXia233 <LianXia233@users.noreply.github.com>
 # from whichever git repository contains the build directory - for an
 # out-of-tree checkout copied into feeds/luci that is the LUCIFeed's HEAD,
 # not the theme's own commit, so two SDK builds of the same theme source
-# could even report different versions. Leave this empty for plain feed
-# builds (stock findrev behaviour); CI injects the theme repository's own
-# revision in scripts/build-package.sh (setup_feeds), so released apk/ipk
-# packages carry this repository's provenance.
-PKG_VERSION ?=
-# Same provenance for the auto-generated translation package
-# (luci-i18n-mint-zh-cn): luci.mk versions it via PKG_PO_VERSION, which
-# defaults to findrev over po/ (the LuCI feed's HEAD, or a file-mtime
-# fallback when there is no git context). CI injects the theme revision
-# here too, so the translation package is versioned together with the
-# theme it belongs to.
-PKG_PO_VERSION ?=
+# could even report different versions. PKG_VERSION and PKG_PO_VERSION are
+# deliberately left UNDEFINED here (not even empty): in GNU make an empty
+# `PKG_VERSION ?=` still counts as a definition, so luci.mk's own
+# `PKG_VERSION?=$(findrev)` / `PKG_PO_VERSION?=$(findrev)` defaults would
+# never apply and the luci-i18n-* subpackage dies with "missing the VERSION
+# field". CI injects the theme repository's own revision just before the
+# luci.mk include in scripts/build-package.sh (setup_feeds), so released
+# apk/ipk packages - and the translation package together with them -
+# carry this repository's provenance, while plain feed builds fall back
+# to stock findrev behaviour.
 
 # NOTE: /etc/config/mint is NOT a conffile of this package any more. It moved
 # to luci-app-mint-wallpaper together with the settings page that writes it

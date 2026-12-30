@@ -144,9 +144,12 @@ setup_feeds() {
 
 	# R-11: version the package by the THEME repository's own revision
 	# (same <yy>.<doy>.<secs>~<hash> scheme luci.mk's findrev uses), not by
-	# whatever HEAD feeds/luci happens to sit on. The Makefile ships
-	# "PKG_VERSION ?=" exactly for this injection; a plain in-feed build
-	# (no PKG_VERSION line match / no git) silently keeps stock behaviour.
+	# whatever HEAD feeds/luci happens to sit on. The assignments are
+	# inserted just before the luci.mk include: they must NOT exist as
+	# empty `?=` pins in the shipped Makefile, because even an empty
+	# definition suppresses luci.mk's own `?=$(findrev)` defaults and
+	# breaks the luci-i18n-* subpackage (missing VERSION field). A plain
+	# in-feed build (no injection / no git) keeps stock findrev behaviour.
 	local trev thash tsecs tyday tver
 	trev="$(git -C "$REPO_ROOT" log -1 --format='%ct' --abbrev=7 -- theme 2>/dev/null || true)"
 	thash="$(git -C "$REPO_ROOT" log -1 --format='%h' --abbrev=7 -- theme 2>/dev/null || true)"
@@ -154,13 +157,14 @@ setup_feeds() {
 		tsecs=$((trev % 86400))
 		tyday="$(date --utc --date="@$trev" '+%y.%j')"
 		tver="$(printf '%s.%05d~%s' "$tyday" "$tsecs" "$thash")"
-		sed -i "s/^PKG_VERSION ?=.*/PKG_VERSION := $tver/" "$THEME_FEED_DIR/Makefile" \
-			&& log "theme version : ${tver} (from theme repo HEAD)" \
-			|| warn "could not inject PKG_VERSION - luci.mk findrev fallback in effect"
-		# Same revision for the translation package, so the pair is versioned
-		# together (luci.mk would otherwise derive PKG_PO_VERSION from the
-		# LuCI feed's git state / file mtimes).
-		sed -i "s/^PKG_PO_VERSION ?=.*/PKG_PO_VERSION := $tver/" "$THEME_FEED_DIR/Makefile"
+		# Same revision for the translation package (PKG_PO_VERSION), so
+		# the pair is versioned together - luci.mk would otherwise derive
+		# it from the LuCI feed's git state / file mtimes.
+		if sed -i "s|^include ../../luci.mk|PKG_VERSION := $tver\nPKG_PO_VERSION := $tver\n\ninclude ../../luci.mk|" "$THEME_FEED_DIR/Makefile"; then
+			log "theme version : ${tver} (from theme repo HEAD)"
+		else
+			warn "could not inject PKG_VERSION - luci.mk findrev fallback in effect"
+		fi
 	fi
 
 	# feeds install cannot see directories injected after "update", so link it
