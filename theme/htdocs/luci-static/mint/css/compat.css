@@ -3330,18 +3330,10 @@ body.mz-has-wallpaper .cbi-section[disabled] {
 	opacity: .8;
 }
 
-/* Text halo keeps titles and form labels readable (review TZ-11,
-   2026-09-07): narrowed from "every table cell" to headings and
-   labels - full-table shadows cost scroll performance and blur small
-   text,
-body.mz-has-wallpaper h2,
-body.mz-has-wallpaper h3,
-body.mz-has-wallpaper h4,
-body.mz-has-wallpaper .cbi-value-title,
-body.mz-has-wallpaper .cbi-value-description,
-body.mz-has-wallpaper .cbi-map-descr {
-	text-shadow: var(--mz-panel-halo);
-}
+/* Text halo (review TZ-11, 2026-09-07): removed 2026-12-31 — since the
+   mobile flattening every heading / label / description sits inside the
+   opaque page panel, so the halo only reads as a smudged double image.
+   Legibility is now carried by the panel fill itself. */
 
 /* (Removed 2026-09-07 review TZ-05: the "* 0.8" override contradicted its own
    "deepen" comment and silently weakened the user's configured overlay.
@@ -3866,12 +3858,11 @@ and the slot no longer
 	font-size: .8rem;
 }
 
-/* Page description text over bright wallpaper: full-strength color
-   plus a subtle shadow for legibility. */
+/* Page description text (2026-12-31): shadow removed — the text lives
+   inside the opaque page panel now, the shadow only read as a smudge. */
 body.mz-has-wallpaper .cbi-map-descr,
 body.mz-has-wallpaper .cbi-section-descr {
 	color: var(--mz-color-text);
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 /* Open dropdown: show every option.
