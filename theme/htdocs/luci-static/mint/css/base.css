@@ -22,6 +22,11 @@ html {
 	/* Smooth in-page anchors without hijacking scroll on load. */
 	scroll-behavior: smooth;
 	-webkit-text-size-adjust: 100%;
+	/* Kill the Android tap flash: the default semi-transparent grey slab
+	   that flashes over every tapped element reads as a dark frame over
+	   photo wallpapers and fades abruptly. Controls that draw their own
+	   active states keep their feedback; everything else stops flashing. */
+	-webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

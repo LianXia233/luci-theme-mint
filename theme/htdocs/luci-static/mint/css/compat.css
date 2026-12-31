@@ -61,10 +61,16 @@ a:hover {
 	color: var(--mz-color-primary-hover);
 }
 
-:focus-visible {
-	outline: 2px solid var(--mz-color-primary);
-	outline-offset: 2px;
-	border-radius: var(--mz-radius-sm);
+/* Keyboard focus ring: fine pointers only. On touch, :focus-visible
+   matches on every tap (Chromium matches it for checkboxes on ANY focus)
+   and the ring sticks around the last-tapped control with no way to
+   dismiss it. Touch users rely on the platform caret/ripple instead. */
+@media (hover: hover) and (pointer: fine) {
+	:focus-visible {
+		outline: 2px solid var(--mz-color-primary);
+		outline-offset: 2px;
+		border-radius: var(--mz-radius-sm);
+	}
 }
 
 /* Skip link (a11y) */
@@ -3292,24 +3298,24 @@ body.mz-has-wallpaper .mz-overview-panel {
 	margin-bottom: var(--mz-spacing-md);
 }
 
-/* Interaction states: more opaque where the eye is looking. Hover only:
-   on touch devices :focus-within lingers forever after a tap, which used
-   to paint a permanent 2px green outline around the whole section plus a
-   dark 32px shadow band under it (the "green frame + black line" report).
-   Touch users get no section-level hover/focus chrome at all. */
-body.mz-has-wallpaper .cbi-section:hover,
-body.mz-has-wallpaper .mz-net-card:hover,
-body.mz-has-wallpaper .ifacebox:hover,
-body.mz-has-wallpaper .cbi-dynlist > .item:hover {
-	background: var(--mz-panel-bg-strong);
-	border-color: rgba(148, 163, 184, 0.45);
-	box-shadow: var(--mz-shadow-lg);
-}
-
-/* Keyboard-focus indication survives only on fine pointers, where focus
-   is transient (mouse users tab through fields deliberately) and the
-   outline never sticks after a stray tap. */
+/* Interaction states: more opaque where the eye is looking. Hover-only and
+   fine-pointer-only: on touch devices :hover latches after a tap exactly
+   like :focus-within, which kept a lifted background + a dark 32px shadow
+   band painted on the section until the user tapped elsewhere - the
+   "black frame" report. Touch users get no section-level chrome at all. */
 @media (hover: hover) and (pointer: fine) {
+	body.mz-has-wallpaper .cbi-section:hover,
+	body.mz-has-wallpaper .mz-net-card:hover,
+	body.mz-has-wallpaper .ifacebox:hover,
+	body.mz-has-wallpaper .cbi-dynlist > .item:hover {
+		background: var(--mz-panel-bg-strong);
+		border-color: rgba(148, 163, 184, 0.45);
+		box-shadow: var(--mz-shadow-lg);
+	}
+
+	/* Keyboard-focus indication survives only on fine pointers, where focus
+	   is transient (mouse users tab through fields deliberately) and the
+	   outline never sticks after a stray tap. */
 	body.mz-has-wallpaper .cbi-section:focus-within {
 		outline: 1px solid var(--mz-color-primary);
 		outline-offset: 1px;
