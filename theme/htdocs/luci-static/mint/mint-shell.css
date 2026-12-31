@@ -620,3 +620,17 @@ html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicat
 		padding: 12px 12px 10px !important; margin-bottom: 10px !important;
 	}
 }
+
+/* Final mobile tab-menu override: must sit after the #mz-view desktop rule above. */
+@media (max-width: 854px) {
+	html body.mz-vt-shell #mz-view ul.cbi-tabmenu,
+	html body.mz-vt-shell #mz-view .cbi-tabmenu {
+		flex-wrap: wrap !important;
+		overflow-x: visible !important;
+		overflow-y: visible !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+		height: auto !important;
+	}
+}
