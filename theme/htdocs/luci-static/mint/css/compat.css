@@ -3292,21 +3292,28 @@ body.mz-has-wallpaper .mz-overview-panel {
 	margin-bottom: var(--mz-spacing-md);
 }
 
-/* Interaction states: more opaque where the eye is looking */
+/* Interaction states: more opaque where the eye is looking. Hover only:
+   on touch devices :focus-within lingers forever after a tap, which used
+   to paint a permanent 2px green outline around the whole section plus a
+   dark 32px shadow band under it (the "green frame + black line" report).
+   Touch users get no section-level hover/focus chrome at all. */
 body.mz-has-wallpaper .cbi-section:hover,
 body.mz-has-wallpaper .mz-net-card:hover,
 body.mz-has-wallpaper .ifacebox:hover,
-body.mz-has-wallpaper .cbi-section:focus-within,
-body.mz-has-wallpaper .cbi-section-node:focus-within,
 body.mz-has-wallpaper .cbi-dynlist > .item:hover {
 	background: var(--mz-panel-bg-strong);
 	border-color: rgba(148, 163, 184, 0.45);
 	box-shadow: var(--mz-shadow-lg);
 }
 
-body.mz-has-wallpaper .cbi-section:focus-within {
-	outline: 2px solid var(--mz-color-primary);
-	outline-offset: 1px;
+/* Keyboard-focus indication survives only on fine pointers, where focus
+   is transient (mouse users tab through fields deliberately) and the
+   outline never sticks after a stray tap. */
+@media (hover: hover) and (pointer: fine) {
+	body.mz-has-wallpaper .cbi-section:focus-within {
+		outline: 1px solid var(--mz-color-primary);
+		outline-offset: 1px;
+	}
 }
 
 /* Disabled controls stay dim but legible */

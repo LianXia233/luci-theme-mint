@@ -1291,6 +1291,36 @@ return baseclass.extend({
       if (cv) cv.classList.add("mz-value-table");
     });
   },
+  /* Status tables that LuCI renders ABOVE the configuration sections
+     (e.g. UPnP "Active IPv4 port mappings" / "生效的 IPv4 端口映射") push
+     the settings below the fold on phones. Demote every matching status
+     section to the bottom of its map, in front of the page action bar.
+     Idempotent: a section already sitting in the last slot is untouched,
+     so the MutationObserver loop settles after one move. */
+  demoteStatusSections() {
+    const view = document.getElementById("mz-view") || document.getElementById("view");
+    if (!view) return;
+    view.querySelectorAll(".cbi-map").forEach((map) => {
+      const leases = Array.prototype.filter.call(
+        map.querySelectorAll(":scope > .cbi-section"),
+        (s) => {
+          const h = s.querySelector(".cbi-section-title, h2, h3");
+          return h && /port\s*mappings|端口映射/i.test(h.textContent || "");
+        }
+      );
+      if (!leases.length) return;
+      const actions = map.querySelector(":scope > .cbi-page-actions");
+      leases.forEach((s) => {
+        if (actions) {
+          if (s.nextElementSibling === actions) return;
+          map.insertBefore(s, actions);
+        } else {
+          if (!s.nextElementSibling) return;
+          map.appendChild(s);
+        }
+      });
+    });
+  },
   initDrawerScrollLock() {
     if (this._drawerLockInstalled) return;
     this._drawerLockInstalled = true;
@@ -1323,6 +1353,7 @@ return baseclass.extend({
     this._mzChromeTimer = window.setTimeout(() => {
       this._mzChromeTimer = null;
       this.wrapStatusTables();
+      this.demoteStatusSections();
       this.paintZoneColors();
     }, 120);
   },
