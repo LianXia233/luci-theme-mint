@@ -1249,7 +1249,11 @@ return baseclass.extend({
           if (cur !== null && cur.trim() !== "") return;
           const h = heads[i] || "";
           if (h) td.setAttribute("data-title", h);
-          else if (cur === null) td.setAttribute("data-title", "");
+          else if (cur === null) {
+            td.setAttribute("data-title", "");
+            if (td.querySelector(".btn, .cbi-button, button, input[type='button'], input[type='submit'], input[type='reset']"))
+              td.classList.add("mz-cell-actions");
+          }
         });
       });
     } catch (err) {}

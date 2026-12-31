@@ -285,19 +285,18 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 }
 
 /* ---------- 6b. Mobile stacked records (phones / small tablets) ----------
-   On phones a data table must not be a horizontally clipped strip. Every
-   wrapped table (see menu-mint.js wrapStatusTables) becomes a stack of
-   record cards: each <tr> is a card, each <td> is a full-width row whose
-   ::before prints the column header. menu-mint.js copies the <th> text into
-   td[data-title] for tables whose view did not provide it already (UPnP,
-   nftables, samba4, homeproxy, fm350 …), so the labels are always present.
-   Tables containing .ifacebox are NOT wrapped by wrapStatusTables() and
-   keep their dedicated layout (section D); .mz-kv-table keeps KV layout.
+   On phones a data table becomes a list of rounded record cards. Each <tr>
+   is a card; each labelled <td> is a compact two-column row: muted label in
+   the left column, value aligned in the right column (not stacked above the
+   value, which made cards needlessly tall). menu-mint.js copies <th> text into
+   td[data-title] and tags button-only cells with .mz-cell-actions.
+   Tables containing .ifacebox are NOT wrapped (section D owns their layout).
    Deliberately no :has() here: older Android WebViews drop the whole rule. */
 @media (max-width: 854px) {
 	html body .mz-view .mz-table-scroll {
 		overflow-x: auto !important;
-		border-radius: 0 !important;
+		border-radius: 12px !important;
+		margin: 8px 0 12px !important;
 	}
 	html body .mz-view .mz-table-scroll > table {
 		display: block !important;
@@ -331,67 +330,73 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		display: block !important;
 		width: 100% !important;
 	}
+	/* One record = one card. */
 	html body .mz-view .mz-table-scroll > table tr {
 		display: block !important;
+		position: relative !important;
 		box-sizing: border-box !important;
 		width: 100% !important;
 		max-width: 100% !important;
 		margin: 0 0 10px !important;
 		padding: 0 !important;
-		border: 1px solid rgba(15, 23, 42, .09) !important;
-		border-radius: 10px !important;
+		border: 1px solid rgba(15, 23, 42, .08) !important;
+		border-radius: 12px !important;
 		background: #ffffff !important;
+		box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
 		overflow: hidden !important;
 	}
 	html body .mz-view .mz-table-scroll > table tr:last-child { margin-bottom: 0 !important; }
 	html[data-theme="dark"] body .mz-view .mz-table-scroll > table tr {
 		background: #1c2532 !important;
 		border-color: rgba(255, 255, 255, .08) !important;
+		box-shadow: none !important;
 	}
 	html body .mz-view .mz-table-scroll > table td,
 	html body .mz-view .mz-table-scroll > table th {
-		display: block !important;
 		box-sizing: border-box !important;
 		width: auto !important;
 		max-width: 100% !important;
 		min-width: 0 !important;
-		padding: 8px 12px !important;
+		padding: 9px 14px !important;
 		border: 0 !important;
-		border-bottom: 1px solid rgba(15, 23, 42, .06) !important;
+		border-bottom: 1px solid rgba(15, 23, 42, .055) !important;
+		background: transparent !important;
 		white-space: normal !important;
 		overflow-wrap: anywhere !important;
 		word-break: break-word !important;
 		text-align: left !important;
 		font-size: 13px !important;
-		line-height: 1.5 !important;
-	}
-	html body .mz-view .mz-table-scroll > table td:last-child {
-		border-bottom: 0 !important;
+		font-weight: 500 !important;
+		line-height: 1.45 !important;
+		color: var(--mz-color-text) !important;
 	}
 	html[data-theme="dark"] body .mz-view .mz-table-scroll > table td {
 		border-bottom-color: rgba(255, 255, 255, .07) !important;
 	}
-	/* Column label printed above (or beside) the value. Only cells with a
-	   non-empty data-title get one; action cells without a header stay bare. */
+	html body .mz-view .mz-table-scroll > table td:last-child { border-bottom: 0 !important; }
+	/* Labelled cell -> two-column grid: label | value. Grid is used instead of
+	   flex so the legacy max-width:400px flex-direction:column rule cannot
+	   stack the label above the value on 360px phones. */
 	html body .mz-view .mz-table-scroll > table td[data-title]:not([data-title=""]):not([data-title=" "]) {
-		display: flex !important;
-		flex-wrap: wrap !important;
-		align-items: flex-start !important;
-		gap: 2px 12px !important;
+		display: grid !important;
+		grid-template-columns: minmax(0, 33%) minmax(0, 1fr) !important;
+		column-gap: 12px !important;
+		row-gap: 2px !important;
+		align-items: center !important;
+		flex-direction: row !important;
 	}
 	html body .mz-view .mz-table-scroll > table td[data-title]:not([data-title=""]):not([data-title=" "])::before {
 		content: attr(data-title) !important;
 		display: block !important;
-		box-sizing: border-box !important;
-		flex: 0 0 34% !important;
-		max-width: 34% !important;
-		min-width: 0 !important;
+		grid-column: 1 !important;
+		grid-row: 1 !important;
+		align-self: start !important;
 		margin: 0 !important;
 		padding: 0 !important;
 		background: none !important;
 		border: 0 !important;
 		font-size: 12px !important;
-		font-weight: 600 !important;
+		font-weight: 500 !important;
 		line-height: 1.55 !important;
 		color: var(--mz-color-text-muted) !important;
 		white-space: normal !important;
@@ -399,29 +404,63 @@ html body .mz-view table.mz-kv-table td:last-child { text-align: left !important
 		text-transform: none !important;
 		letter-spacing: 0 !important;
 	}
+	html body .mz-view .mz-table-scroll > table td[data-title]:not([data-title=""]):not([data-title=" "]) > * {
+		grid-column: 2 !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
+	}
+	/* First row acts as the card's headline row. */
+	html body .mz-view .mz-table-scroll > table tr > td[data-title]:first-child {
+		background: linear-gradient(180deg, rgba(15, 181, 165, .06), rgba(15, 181, 165, 0)) !important;
+		color: var(--mz-color-text) !important;
+		font-weight: 600 !important;
+	}
+	html body .mz-view .mz-table-scroll > table tr > td[data-title]:first-child::before {
+		color: var(--mz-color-text-muted) !important;
+	}
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table tr > td[data-title]:first-child {
+		background: linear-gradient(180deg, rgba(45, 212, 191, .10), rgba(45, 212, 191, 0)) !important;
+	}
+	/* Cells without a column header carry row actions: a compact footer bar. */
+	html body .mz-view .mz-table-scroll > table td.mz-cell-actions {
+		display: flex !important;
+		flex-direction: row !important;
+		flex-wrap: wrap !important;
+		justify-content: flex-end !important;
+		align-items: center !important;
+		gap: 8px !important;
+		padding: 8px 12px !important;
+		border-bottom: 0 !important;
+		border-top: 1px solid rgba(15, 23, 42, .05) !important;
+		background: rgba(15, 23, 42, .015) !important;
+	}
+	html[data-theme="dark"] body .mz-view .mz-table-scroll > table td.mz-cell-actions {
+		border-top-color: rgba(255, 255, 255, .06) !important;
+		background: rgba(255, 255, 255, .025) !important;
+	}
+	html body .mz-view .mz-table-scroll > table td.mz-cell-actions .btn,
+	html body .mz-view .mz-table-scroll > table td.mz-cell-actions .cbi-button {
+		min-height: 32px !important;
+		height: 32px !important;
+		line-height: 1 !important;
+		padding: 0 14px !important;
+		margin: 0 !important;
+		border-radius: 9px !important;
+		font-size: 12.5px !important;
+		white-space: nowrap !important;
+	}
 	html body .mz-view .mz-table-scroll > table td:not([data-title])::before,
 	html body .mz-view .mz-table-scroll > table td[data-title=""]::before,
 	html body .mz-view .mz-table-scroll > table td[data-title=" "]::before {
 		content: none !important;
 		display: none !important;
 	}
-	/* Values inside a cell: controls must shrink to the card width instead of
-	   forcing the row wider than the screen. */
-	html body .mz-view .mz-table-scroll > table td > * {
-		max-width: 100% !important;
-		min-width: 0 !important;
-		box-sizing: border-box !important;
-	}
+	/* Values inside a cell: controls shrink instead of forcing the row wider. */
 	html body .mz-view .mz-table-scroll > table td :is(input, select, textarea, .cbi-dropdown, .cbi-dynlist, .cbi-progressbar, .btn, .cbi-button) {
 		max-width: 100% !important;
 	}
 	html body .mz-view .mz-table-scroll > table td .cbi-dropdown {
 		width: 100% !important;
-	}
-	html body .mz-view .mz-table-scroll > table td .btn,
-	html body .mz-view .mz-table-scroll > table td .cbi-button {
-		margin-inline: 0 !important;
-		white-space: nowrap !important;
 	}
 	html body .mz-view .mz-table-scroll > table td .cbi-checkbox {
 		margin: 0 !important;
@@ -625,12 +664,66 @@ html body.mz-vt-shell .vt-topbar .vt-top-actions #indicators > span[data-indicat
 @media (max-width: 854px) {
 	html body.mz-vt-shell #mz-view ul.cbi-tabmenu,
 	html body.mz-vt-shell #mz-view .cbi-tabmenu {
+		display: flex !important;
 		flex-wrap: wrap !important;
-		overflow-x: visible !important;
-		overflow-y: visible !important;
-		width: auto !important;
+		overflow: visible !important;
+		width: 100% !important;
 		min-width: 0 !important;
 		max-width: 100% !important;
 		height: auto !important;
+		box-sizing: border-box !important;
+		padding: 5px !important;
+		gap: 4px !important;
+		border-radius: 12px !important;
+	}
+	html body.mz-vt-shell #mz-view ul.cbi-tabmenu > li,
+	html body.mz-vt-shell #mz-view .cbi-tabmenu > li {
+		flex: 1 1 auto !important;
+		min-width: 72px !important;
+	}
+	html body.mz-vt-shell #mz-view ul.cbi-tabmenu > li > a,
+	html body.mz-vt-shell #mz-view .cbi-tabmenu > li > a {
+		width: 100% !important;
+		justify-content: center !important;
+		height: 36px !important;
+		min-height: 36px !important;
+		max-height: 36px !important;
+		padding: 0 8px !important;
+		font-size: 13px !important;
+		border-radius: 9px !important;
+	}
+	/* Top page-tab bars generated by the menu layer (.vt-pagetabs) also wrap
+	   into equal-width rows instead of scrolling trailing tabs off-screen. */
+	html body.mz-vt-shell #mz-view > .vt-tabs > .vt-pagetabs,
+	html body #mz-view > .vt-tabs > .vt-pagetabs,
+	html body #mz-view .vt-pagetabs {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		overflow: visible !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		height: auto !important;
+		box-sizing: border-box !important;
+		padding: 5px !important;
+		gap: 4px !important;
+		border-radius: 12px !important;
+	}
+	html body.mz-vt-shell #mz-view > .vt-tabs > .vt-pagetabs > .vt-tab,
+	html body #mz-view > .vt-tabs > .vt-pagetabs > .vt-tab,
+	html body #mz-view .vt-pagetabs > .vt-tab {
+		flex: 1 1 auto !important;
+		min-width: 72px !important;
+		justify-content: center !important;
+		height: 36px !important;
+		min-height: 36px !important;
+		max-height: 36px !important;
+		padding: 0 8px !important;
+		font-size: 13px !important;
+		border-radius: 9px !important;
+	}
+	/* Round the section panels so nested plugin sections match the cards. */
+	html body .mz-view .cbi-map .cbi-section,
+	html body .mz-view .cbi-section {
+		border-radius: 12px !important;
 	}
 }
